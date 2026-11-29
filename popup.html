@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCLOM LeadHunter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>SCLOM <span>LeadHunter</span></h1>
+    <p>Find. Connect. Grow.</p>
+  </header>
+
+  <main>
+    <label>Search Industry</label>
+    <input id="industry" placeholder="e.g. Clothing Brands">
+
+    <label>Target Country</label>
+    <select id="country">
+      <option>USA</option>
+      <option>UK</option>
+      <option>Canada</option>
+      <option>Australia</option>
+      <option>Pakistan</option>
+    </select>
+
+    <label>Service to Offer</label>
+    <select id="service">
+      <option>Website Design</option>
+      <option>Data Entry</option>
+      <option>Virtual Assistant</option>
+      <option>Medical Billing</option>
+    </select>
+
+    <button id="searchBtn">Find Leads</button>
+
+    <div class="stats">
+      <div><strong id="leadCount">0</strong><small>Saved Leads</small></div>
+      <div><strong>6</strong><small>Platforms</small></div>
+    </div>
+
+    <button id="dashboardBtn" class="secondary">
+      Open Lead Dashboard
+    </button>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
