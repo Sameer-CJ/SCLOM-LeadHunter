@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCLOM LeadHunter Dashboard</title>
+<style>
+body {
+  margin: 0;
+  padding: 30px;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 { color: #e5b83b; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 25px;
+}
+th, td {
+  padding: 14px;
+  border-bottom: 1px solid #444;
+  text-align: left;
+}
+th { color: #e5b83b; }
+button {
+  padding: 10px 16px;
+  background: #e5b83b;
+  border: 0;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<h1>SCLOM LeadHunter</h1>
+<p>Find. Connect. Grow.</p>
+
+<h2>Lead Dashboard</h2>
+<button id="exportBtn">Export CSV</button>
+
+<table>
+<thead>
+<tr>
+<th>Business</th>
+<th>Website</th>
+<th>Email</th>
+<th>Country</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="leadTable"></tbody>
+</table>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
