@@ -3,7 +3,7 @@
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
   "version": "1.0.0",
-  "description": "AI-powered business lead discovery and outreach manager",
+  "description": "AI-powered business lead discovery and outreach manager.",
   "permissions": [
     "storage",
     "activeTab"
