@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("searchBtn").addEventListener("click", () => {
     const industry = document.getElementById("industry").value.trim();
     const country = document.getElementById("country").value;
-    const service = document.getElementById("service").value;
 
     if (!industry) {
       alert("Please enter an industry.");
@@ -22,6 +21,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     chrome.tabs.create({
       url: `https://www.google.com/search?q=${query}`
+    });
+  });
+
+  document.getElementById("dashboardBtn").addEventListener("click", () => {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("dashboard.html")
     });
   });
 });
