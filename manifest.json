@@ -1,0 +1,21 @@
+
+{
+  "manifest_version": 3,
+  "name": "SCLOM LeadHunter",
+  "version": "1.0.0",
+  "description": "AI-powered business lead discovery and outreach manager.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [],
+  "icons": {
+    "48": "assets/icon.png"
+  }
+}
