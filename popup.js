@@ -14,70 +14,77 @@ document.addEventListener("DOMContentLoaded", async () => {
   const email = document.getElementById("email");
   const leadCountry = document.getElementById("leadCountry");
 
-  // Update saved lead count
   async function updateCount() {
     const result = await chrome.storage.local.get("leads");
-    const leads = result.leads || [];
-    leadCount.textContent = leads.length;
+    leadCount.textContent = (result.leads || []).length;
   }
 
   await updateCount();
 
-  // Service-specific buyer search
-  function buildSearchQuery(selectedService, selectedCountry, niche) {
-    const countryTerm = `"${selectedCountry}"`;
-
-    if (selectedService === "Website Design") {
-      const businesses = niche
-        ? `"${niche}"`
-        : '("small business" OR restaurant OR clinic OR "real estate agency" OR "law firm")';
-
-      return `${businesses} ${countryTerm} ("contact us" OR "about us") -("web design agency" OR "web development company")`;
-    }
-
-    if (selectedService === "Data Entry") {
-      const businesses = niche
-        ? `"${niche}"`
-        : '("ecommerce store" OR "online retailer" OR wholesaler OR distributor)';
-
-      return `${businesses} ${countryTerm} ("product catalog" OR inventory OR "contact us") -("data entry service" OR "data entry company")`;
-    }
-
-    return `${niche} ${countryTerm} business contact`;
-  }
-
-  // Find potential buyers
-  searchBtn.addEventListener("click", () => {
-    const selectedCountry = country.value;
+  // Search across six channels
+  searchBtn.addEventListener("click", async () => {
     const selectedService = service.value;
-    const niche = industry.value.trim();
+    const selectedCountry = country.value;
+    const selectedIndustry = industry.value.trim();
 
-    const allowedCountries = [
-      "USA",
-      "UK",
-      "Canada",
-      "Australia"
+    const keywords = `"looking for" OR "need" OR "hiring" OR "seeking"`;
+    const location = selectedCountry === "Worldwide"
+      ? ""
+      : ` "${selectedCountry}"`;
+
+    const niche = selectedIndustry
+      ? ` "${selectedIndustry}"`
+      : "";
+
+    const query =
+      `${keywords} "${selectedService}"${niche}${location}`;
+
+    const searches = [
+      {
+        name: "Google",
+        url: "https://www.google.com/search?q=" +
+          encodeURIComponent(query + " business contact")
+      },
+      {
+        name: "LinkedIn",
+        url: "https://www.linkedin.com/search/results/content/?keywords=" +
+          encodeURIComponent(query)
+      },
+      {
+        name: "Facebook",
+        url: "https://www.facebook.com/search/posts/?q=" +
+          encodeURIComponent(query)
+      },
+      {
+        name: "Instagram",
+        url: "https://www.google.com/search?q=" +
+          encodeURIComponent(
+            `site:instagram.com ${query}`
+          )
+      },
+      {
+        name: "TikTok",
+        url: "https://www.tiktok.com/search?q=" +
+          encodeURIComponent(query)
+      },
+      {
+        name: "Business Email",
+        url: "https://www.google.com/search?q=" +
+          encodeURIComponent(
+            query + ' ("email" OR "contact us")'
+          )
+      }
     ];
 
-    if (!allowedCountries.includes(selectedCountry)) {
-      alert("Please select a target country.");
-      return;
+    for (const search of searches) {
+      await chrome.tabs.create({
+        url: search.url,
+        active: false
+      });
     }
-
-    const query = buildSearchQuery(
-      selectedService,
-      selectedCountry,
-      niche
-    );
-
-    const googleURL =
-      "https://www.google.com/search?q=" +
-      encodeURIComponent(query);
-
-    chrome.tabs.create({ url: googleURL });
   });
 
-  // Save a business lead manually
+  // Save lead
   addLeadBtn.addEventListener("click", async () => {
     const name = business.value.trim();
     const site = website.value.trim();
@@ -85,13 +92,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!name) {
       alert("Please enter business name.");
-      business.focus();
       return;
     }
 
     if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
       alert("Please enter a valid email.");
-      email.focus();
       return;
     }
 
@@ -114,8 +119,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       email: mail,
       country: leadCountry.value,
       service: service.value,
+      source: "Manual",
       status: "New",
-      source: "Manual"
+      createdAt: new Date().toISOString()
     });
 
     await chrome.storage.local.set({ leads });
@@ -125,11 +131,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     email.value = "";
 
     await updateCount();
-
-    alert("Business lead saved successfully!");
+    alert("Lead saved successfully!");
   });
 
-  // Open dashboard
   dashboardBtn.addEventListener("click", () => {
     chrome.tabs.create({
       url: chrome.runtime.getURL("dashboard.html")
