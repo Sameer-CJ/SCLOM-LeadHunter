@@ -17,6 +17,8 @@
   let activeView = "leads";
   let searchTerm = "";
   let statusFilter = "All";
+  let priorityFilter = "All";
+  let sortOrder = "score-desc";
   let draftsCount = 0;
 
   const escapeHTML = (value) =>
@@ -87,6 +89,22 @@
                 <option value="Not Interested">Not Interested</option>
               </select>
 
+              <select id="priorityFilter">
+                <option value="All">All Priorities</option>
+                <option value="High Potential">High Potential</option>
+                <option value="Qualified">Qualified</option>
+                <option value="Potential">Potential</option>
+                <option value="Low Potential">Low Potential</option>
+              </select>
+
+              <select id="sortOrder">
+                <option value="score-desc">Highest Score First</option>
+                <option value="score-asc">Lowest Score First</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="name">Business Name A–Z</option>
+              </select>
+
               <button id="exportBtn">Export CSV</button>
             </div>
 
@@ -113,29 +131,38 @@
     `).join("");
   }
 
-  function renderLeads() {
+  function getFilteredLeads() {
     const filtered = leads.filter(lead => {
-      const text = [
-        lead.business,
-        lead.email,
-        lead.website,
-        lead.country,
-        lead.platform,
-        lead.service
+      const searchable = [
+        lead.business, lead.email, lead.website, lead.country,
+        lead.platform, lead.service, lead.notes, lead.sourceUrl
       ].join(" ").toLowerCase();
 
-      const matchesSearch = text.includes(searchTerm.toLowerCase());
-      const matchesStatus =
-        statusFilter === "All" || lead.status === statusFilter;
+      const matchesSearch = searchable.includes(searchTerm.toLowerCase());
+      const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
+      const priority = lead.priority || lead.classification || "Low Potential";
+      const matchesPriority = priorityFilter === "All" || priority === priorityFilter;
 
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus && matchesPriority;
     });
+
+    return filtered.sort((a, b) => {
+      if (sortOrder === "score-asc") return Number(a.score || 0) - Number(b.score || 0);
+      if (sortOrder === "newest") return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      if (sortOrder === "oldest") return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+      if (sortOrder === "name") return String(a.business || "").localeCompare(String(b.business || ""));
+      return Number(b.score || 0) - Number(a.score || 0);
+    });
+  }
+
+  function renderLeads() {
+    const filtered = getFilteredLeads();
 
     if (!filtered.length) {
       $("#contentArea").innerHTML = `
         <div class="empty-state">
           <h3>No saved leads found</h3>
-          <p>Search for prospects and save relevant business leads.</p>
+          <p>Try changing your search, status or priority filters.</p>
         </div>
       `;
       return;
@@ -150,6 +177,8 @@
               <th>Email</th>
               <th>Country</th>
               <th>Service</th>
+              <th>Score</th>
+              <th>Priority</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -165,12 +194,13 @@
                 <td>${escapeHTML(lead.email || "—")}</td>
                 <td>${escapeHTML(lead.country || "—")}</td>
                 <td>${escapeHTML(lead.service || "—")}</td>
+                <td>${Number(lead.score || 0)}/100</td>
+                <td>${escapeHTML(lead.priority || lead.classification || "—")}</td>
                 <td>
                   <select data-status-id="${escapeHTML(lead.id)}">
                     ${["New", "Contacted", "Interested", "Not Interested"]
                       .map(status => `
-                        <option value="${status}"
-                          ${lead.status === status ? "selected" : ""}>
+                        <option value="${status}" ${lead.status === status ? "selected" : ""}>
                           ${status}
                         </option>
                       `).join("")}
@@ -358,6 +388,10 @@
 
     $("#statusFilter").style.display =
       activeView === "leads" ? "" : "none";
+    $("#priorityFilter").style.display =
+      activeView === "leads" ? "" : "none";
+    $("#sortOrder").style.display =
+      activeView === "leads" ? "" : "none";
 
     $("#exportBtn").style.display =
       activeView === "leads" ? "" : "none";
@@ -397,6 +431,9 @@
       country: candidate.country || "",
       platform: candidate.platform || "",
       service: candidate.service || candidate.services?.[0] || "",
+      services: candidate.services || [],
+      score: Math.max(0, Math.min(100, Number(candidate.score) || 0)),
+      priority: candidate.classification || candidate.priority || "Low Potential",
       sourceUrl: candidate.sourceUrl || "",
       notes: candidate.text || candidate.description || "",
       status: "New",
@@ -550,37 +587,33 @@
   }
 
   function exportCSV() {
+    const exportLeads = getFilteredLeads();
     const rows = [
-      ["Business", "Website", "Email", "Country", "Platform", "Service", "Status"],
-      ...leads.map(lead => [
-        lead.business,
-        lead.website,
-        lead.email,
-        lead.country,
-        lead.platform,
-        lead.service,
-        lead.status
+      ["Business", "Website", "Email", "Country", "Platform", "Service", "Score", "Priority", "Status", "Source URL", "Notes"],
+      ...exportLeads.map(lead => [
+        lead.business, lead.website, lead.email, lead.country, lead.platform,
+        lead.service, Number(lead.score || 0), lead.priority || lead.classification,
+        lead.status, lead.sourceUrl, lead.notes
       ])
     ];
 
-    const csv = rows.map(row =>
-      row.map(value =>
-        `"${String(value || "").replace(/"/g, '""')}"`
-      ).join(",")
-    ).join("\n");
+    const safeCell = value => {
+      let text = String(value ?? "");
+      if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+      return "\"" + text.replace(/"/g, '""') + "\"";
+    };
 
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;"
-    });
-
+    const csv = rows.map(row => row.map(safeCell).join(",")).join("\\n");
+    const blob = new Blob(["\\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
-    link.download = "sclom-leads.csv";
+    link.download = "sclom-leads-filtered.csv";
+    document.body.appendChild(link);
     link.click();
-
+    link.remove();
     URL.revokeObjectURL(url);
+    showMessage(`Exported ${exportLeads.length} filtered leads to CSV.`);
   }
 
   document.addEventListener("click", async event => {
@@ -670,6 +703,14 @@
   document.addEventListener("change", async event => {
     if (event.target.id === "statusFilter") {
       statusFilter = event.target.value;
+      renderLeads();
+    }
+    if (event.target.id === "priorityFilter") {
+      priorityFilter = event.target.value;
+      renderLeads();
+    }
+    if (event.target.id === "sortOrder") {
+      sortOrder = event.target.value;
       renderLeads();
     }
 
