@@ -224,6 +224,9 @@
           <button data-approve-id="${escapeHTML(candidate.id)}">
             Approve & Save
           </button>
+          <button data-draft-id="${escapeHTML(candidate.id)}">
+            Generate Message Draft
+          </button>
           <button data-reject-id="${escapeHTML(candidate.id)}">
             Reject
           </button>
@@ -385,6 +388,37 @@
     await render();
   }
 
+  async function generateCandidateDraft(id) {
+    const candidate = candidates.find(item => item.id === id);
+    if (!candidate) return;
+
+    if (!globalThis.SCLOM_AI_MESSAGE?.generateMessage ||
+        !globalThis.SCLOM_OUTREACH?.createDraft) {
+      showMessage("Message and outreach engines are not available.");
+      return;
+    }
+
+    const generated = globalThis.SCLOM_AI_MESSAGE.generateMessage({
+      business: candidate.business || candidate.name || "",
+      service: candidate.service || candidate.services?.[0] || "",
+      requirement: candidate.text || candidate.description || "",
+      platform: candidate.platform || ""
+    });
+
+    const draft = await globalThis.SCLOM_OUTREACH.createDraft({
+      channel: "message",
+      contact: candidate.sourceUrl || candidate.business || candidate.name || candidate.id,
+      businessName: candidate.business || candidate.name || "Prospect",
+      leadId: candidate.id,
+      subject: "",
+      message: generated.message
+    });
+
+    showMessage("Message draft created. Review and approve it before contacting the prospect.");
+    activeView = "drafts";
+    await render();
+  }
+
   async function rejectCandidate(id) {
     const candidate = candidates.find(item => item.id === id);
     if (!candidate) return;
@@ -450,6 +484,14 @@
 
     if (target.dataset.rejectId) {
       await rejectCandidate(target.dataset.rejectId);
+    }
+
+    if (target.dataset.draftId) {
+      try {
+        await generateCandidateDraft(target.dataset.draftId);
+      } catch (error) {
+        showMessage(error.message || "Could not create message draft.");
+      }
     }
 
     if (target.dataset.openId) {
