@@ -42,6 +42,28 @@
     }
   }
 
+  function extractEmail(text) {
+    const match = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+    return match ? match[0].toLowerCase() : "";
+  }
+
+  function extractWebsite(element) {
+    const links = Array.from(element.querySelectorAll("a[href]"));
+    for (const link of links) {
+      try {
+        const url = new URL(link.href, location.href);
+        if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+        const host = url.hostname.toLowerCase();
+        if (host === location.hostname.toLowerCase()) continue;
+        if (/google|linkedin|facebook|instagram|tiktok/.test(host)) continue;
+        return url.href;
+      } catch {
+        // Ignore malformed or non-web links.
+      }
+    }
+    return "";
+  }
+
   function extractCandidates() {
     const platform = getPlatform();
     const selectors = SELECTORS[platform.toLowerCase()] || [];
@@ -69,8 +91,8 @@
         sourceUrl,
         pageUrl: location.href,
         business: "",
-        website: "",
-        email: "",
+        website: extractWebsite(element),
+        email: extractEmail(text),
         country: "",
         service: "",
         collectedAt: new Date().toISOString()
