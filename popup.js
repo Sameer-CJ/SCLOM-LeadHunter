@@ -1,76 +1,40 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const industryInput = document.getElementById("industry");
+  const countrySelect = document.getElementById("country");
+  const serviceSelect = document.getElementById("service");
+  const searchBtn = document.getElementById("searchBtn");
+  const dashboardBtn = document.getElementById("dashboardBtn");
+  const leadCount = document.getElementById("leadCount");
 
   // Load saved leads
   const data = await chrome.storage.local.get("leads");
-  const leads = data.leads || [];
+  leadCount.textContent = (data.leads || []).length;
 
-  document.getElementById("leadCount").textContent = leads.length;
-
-  // Find Leads - Google Search
-  document.getElementById("searchBtn").addEventListener("click", () => {
-
-    const industry = document.getElementById("industry").value.trim();
-    const country = document.getElementById("country").value;
+  // Find leads on Google
+  searchBtn.addEventListener("click", () => {
+    const industry = industryInput.value.trim();
+    const country = countrySelect.value;
+    const service = serviceSelect.value;
 
     if (!industry) {
       alert("Please enter an industry.");
+      industryInput.focus();
       return;
     }
 
-    const query = encodeURIComponent(
-      `${industry} businesses in ${country}`
-    );
+    const query = `${industry} companies in ${country} offering opportunities for ${service} services contact email website`;
 
     chrome.tabs.create({
-      url: `https://www.google.com/search?q=${query}`
+      url: "https://www.google.com/search?q=" +
+        encodeURIComponent(query)
     });
-
   });
 
-  // Open Dashboard
-  document.getElementById("dashboardBtn").addEventListener("click", () => {
-
+  // Open dashboard
+  dashboardBtn.addEventListener("click", () => {
     chrome.tabs.create({
       url: chrome.runtime.getURL("dashboard.html")
     });
-
   });
-
-  // Add Test Lead Button
-  const testBtn = document.createElement("button");
-
-  testBtn.textContent = "Add Test Lead";
-  testBtn.style.background = "#e5b83b";
-  testBtn.style.padding = "10px";
-  testBtn.style.marginTop = "10px";
-  testBtn.style.width = "100%";
-
-  document.body.appendChild(testBtn);
-
-  // Save Test Lead
-  testBtn.addEventListener("click", async () => {
-
-    const result = await chrome.storage.local.get("leads");
-    const savedLeads = result.leads || [];
-
-    savedLeads.push({
-      business: "SCLOM Test Business",
-      website: "https://example.com",
-      email: "test@example.com",
-      country: "USA",
-      status: "New"
-    });
-
-    await chrome.storage.local.set({
-      leads: savedLeads
-    });
-
-    document.getElementById("leadCount").textContent =
-      savedLeads.length;
-
-    alert("Test lead saved successfully!");
-
-  });
-
 });
