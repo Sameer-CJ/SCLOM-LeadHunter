@@ -233,12 +233,51 @@ async function getScanResults() {
   return data.scanResults || [];
 }
 
+async function restoreFollowUpAlarms() {
+  const stored = await chrome.storage.local.get("sclom_outreach_data");
+  const outreach = stored.sclom_outreach_data || {};
+  const followUps = Array.isArray(outreach.followUps) ? outreach.followUps : [];
+  const now = Date.now();
+  let changed = false;
+
+  for (const item of followUps) {
+    if (item.status !== "scheduled" || !item.id) continue;
+
+    const dueTime = new Date(item.date).getTime();
+    if (!Number.isFinite(dueTime)) continue;
+
+    if (dueTime <= now) {
+      item.status = "due";
+      item.dueAt = item.dueAt || new Date().toISOString();
+      changed = true;
+    } else {
+      await chrome.alarms.create(`sclom-followup-${item.id}`, {
+        when: dueTime
+      });
+    }
+  }
+
+  if (changed) {
+    await chrome.storage.local.set({
+      sclom_outreach_data: {
+        ...outreach,
+        followUps
+      }
+    });
+  }
+}
+
+async function initializeAndRestore() {
+  await initializeStorage();
+  await restoreFollowUpAlarms();
+}
+
 chrome.runtime.onInstalled.addListener(() => {
-  initializeStorage();
+  initializeAndRestore();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  initializeStorage();
+  initializeAndRestore();
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -320,4 +359,4 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   });
 });
 
-initializeStorage();
+initializeAndRestore();
