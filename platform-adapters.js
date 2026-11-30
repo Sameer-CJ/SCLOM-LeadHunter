@@ -1,271 +1,230 @@
 
-/*
- * SCLOM LeadHunter
- * Platform Adapters
- *
- * Reads limited, currently visible page content only.
- * No private data access, hidden API calls or login bypass.
- */
-
 (() => {
   "use strict";
 
-  const MAX_ITEMS = 40;
-  const MAX_TEXT_LENGTH = 1500;
+  const REVIEW_KEY = "sclom_review_candidates";
 
-  const PLATFORM_CONFIG = {
-    linkedin: {
-      name: "LinkedIn",
-      selectors: [
-        "main",
-        "article",
-        '[role="article"]'
-      ]
-    },
+  const SELECTORS = {
+    linkedin: [
+      ".feed-shared-update-v2",
+      ".occludable-update",
+      ".search-result"
+    ],
 
-    facebook: {
-      name: "Facebook",
-      selectors: [
-        '[role="main"]',
-        '[role="article"]',
-        "main"
-      ]
-    },
+    facebook: [
+      '[role="article"]'
+    ],
 
-    instagram: {
-      name: "Instagram",
-      selectors: [
-        "main",
-        "article"
-      ]
-    },
+    instagram: [
+      "article"
+    ],
 
-    tiktok: {
-      name: "TikTok",
-      selectors: [
-        "main",
-        '[data-e2e="recommend-list-item-container"]',
-        '[data-e2e="search-card-container"]'
-      ]
-    },
+    tiktok: [
+      '[data-e2e="search-card"]',
+      '[data-e2e="recommend-list-item-container"]'
+    ],
 
-    google: {
-      name: "Google",
-      selectors: [
-        "#search",
-        "#rso",
-        "main"
-      ]
-    }
+    google: [
+      ".MjjYud",
+      ".g",
+      ".local-results"
+    ]
   };
 
   function getPlatform() {
     const host = location.hostname.toLowerCase();
 
-    if (host.includes("linkedin.com")) return "linkedin";
-    if (host.includes("facebook.com")) return "facebook";
-    if (host.includes("instagram.com")) return "instagram";
-    if (host.includes("tiktok.com")) return "tiktok";
-    if (host.includes("google.com")) return "google";
+    if (host.includes("linkedin.com")) return "LinkedIn";
+    if (host.includes("facebook.com")) return "Facebook";
+    if (host.includes("instagram.com")) return "Instagram";
+    if (host.includes("tiktok.com")) return "TikTok";
+    if (host.includes("google.")) return "Google";
 
-    return null;
+    return "Unknown";
   }
 
-  function isVisible(element) {
-    if (!element || !element.isConnected) {
-      return false;
-    }
+  function getSelectors(platform) {
+    const key = platform.toLowerCase();
+    return SELECTORS[key] || [];
+  }
 
-    const style = window.getComputedStyle(element);
+  function getVisibleText(element) {
+    if (!element) return "";
+
     const rect = element.getBoundingClientRect();
+    const style = window.getComputedStyle(element);
 
-    return (
-      style.display !== "none" &&
-      style.visibility !== "hidden" &&
-      Number(style.opacity) !== 0 &&
-      rect.width > 0 &&
-      rect.height > 0
-    );
-  }
-
-  function cleanText(value) {
-    return String(value || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, MAX_TEXT_LENGTH);
-  }
-
-  function collectVisibleContainers(platform) {
-    const config = PLATFORM_CONFIG[platform];
-
-    if (!config) return [];
-
-    const found = new Set();
-
-    for (const selector of config.selectors) {
-      document.querySelectorAll(selector).forEach(element => {
-        if (found.size >= MAX_ITEMS * 3) return;
-
-        if (isVisible(element)) {
-          found.add(element);
-        }
-      });
-    }
-
-    return [...found];
-  }
-
-  function extractText(container) {
-    if (!container) return "";
-
-    const text = cleanText(container.innerText);
-
-    if (!text || text.length < 25) {
+    if (
+      rect.width === 0 ||
+      rect.height === 0 ||
+      style.display === "none" ||
+      style.visibility === "hidden"
+    ) {
       return "";
     }
 
-    return text;
+    return (element.innerText || element.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 3000);
   }
 
-  function extractLinks(container) {
-    const links = [];
+  function getSourceUrl(element) {
+    const link = element.querySelector("a[href]");
 
-    if (!container) return links;
+    if (!link) return location.href;
 
-    container.querySelectorAll("a[href]").forEach(anchor => {
-      if (links.length >= 5) return;
-      if (!isVisible(anchor)) return;
+    try {
+      const url = new URL(link.href, location.origin);
 
+      if (!["http:", "https:"].includes(url.protocol)) {
+        return location.href;
+      }
+
+      return url.href;
+    } catch {
+      return location.href;
+    }
+  }
+
+  function extractCandidates() {
+    const platform = getPlatform();
+    const selectors = getSelectors(platform);
+
+    const elements = selectors.flatMap(selector => {
       try {
-        const url = new URL(anchor.href);
-
-        if (
-          url.protocol !== "https:" &&
-          url.protocol !== "http:"
-        ) {
-          return;
-        }
-
-        links.push({
-          text: cleanText(anchor.innerText).slice(0, 100),
-          url: url.href
-        });
+        return Array.from(document.querySelectorAll(selector));
       } catch {
-        // Ignore malformed links.
+        return [];
       }
     });
 
-    return links;
-  }
-
-  function extractCandidates(platform) {
-    const containers = collectVisibleContainers(platform);
-    const results = [];
+    const uniqueElements = [...new Set(elements)];
+    const candidates = [];
     const seen = new Set();
 
-    for (const container of containers) {
-      if (results.length >= MAX_ITEMS) break;
+    for (const element of uniqueElements) {
+      const text = getVisibleText(element);
 
-      const text = extractText(container);
+      if (text.length < 35) continue;
 
-      if (!text) continue;
+      const sourceUrl = getSourceUrl(element);
+      const uniqueKey = `${sourceUrl}|${text.slice(0, 120)}`;
 
-      const fingerprint = text.toLowerCase();
+      if (seen.has(uniqueKey)) continue;
+      seen.add(uniqueKey);
 
-      if (seen.has(fingerprint)) continue;
-
-      seen.add(fingerprint);
-
-      results.push({
-        platform,
-        platformName: PLATFORM_CONFIG[platform].name,
+      candidates.push({
+        id: crypto.randomUUID(),
         text,
-        links: extractLinks(container),
+        platform,
+        sourceUrl,
         pageUrl: location.href,
-        capturedAt: new Date().toISOString(),
-        sourceType: "visible_page_content",
-        requiresReview: true
+        business: "",
+        website: "",
+        email: "",
+        country: "",
+        service: "",
+        collectedAt: new Date().toISOString()
+      });
+
+      if (candidates.length >= 40) break;
+    }
+
+    return candidates;
+  }
+
+  async function saveForReview(candidates) {
+    const data = await chrome.storage.local.get(REVIEW_KEY);
+    const existing = data[REVIEW_KEY] || [];
+
+    const newCandidates = [];
+
+    for (const candidate of candidates) {
+      const duplicate = existing.some(item =>
+        item.sourceUrl === candidate.sourceUrl &&
+        item.text?.slice(0, 120) === candidate.text.slice(0, 120)
+      );
+
+      if (duplicate) continue;
+
+      const analysis = globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
+        ? globalThis.SCLOM_LEAD_ENGINE.analyzeLead(candidate)
+        : null;
+
+      const score = Number(analysis?.score || 0);
+
+      let classification = "Low Potential";
+
+      if (score >= 60) {
+        classification = "High Potential";
+      } else if (score >= 30) {
+        classification = "Medium Potential";
+      }
+
+      newCandidates.push({
+        ...candidate,
+        score,
+        classification,
+        reviewStatus: "Pending",
+        analyzedAt: new Date().toISOString()
       });
     }
 
-    return results;
+    await chrome.storage.local.set({
+      [REVIEW_KEY]: [...existing, ...newCandidates]
+    });
+
+    return {
+      savedCount: newCandidates.length,
+      duplicateCount: candidates.length - newCandidates.length
+    };
   }
 
-  function scanCurrentPage() {
+  async function scanCurrentPage() {
     const platform = getPlatform();
 
-    if (!platform) {
+    if (platform === "Unknown") {
       return {
         success: false,
-        error: "This website is not supported.",
-        candidates: []
+        error: "This website is not supported."
       };
     }
 
-    const candidates = extractCandidates(platform);
+    const candidates = extractCandidates();
+    const result = await saveForReview(candidates);
 
     return {
       success: true,
       platform,
-      platformName: PLATFORM_CONFIG[platform].name,
-      pageUrl: location.href,
-      totalFound: candidates.length,
-      candidates,
-      notice: "Review every result before saving it as a lead."
+      found: candidates.length,
+      ...result,
+      pageUrl: location.href
     };
   }
 
-  function sendScanResult() {
-    const result = scanCurrentPage();
-
-    if (!chrome?.runtime?.sendMessage) {
-      return Promise.resolve(result);
-    }
-
-    return new Promise(resolve => {
-      chrome.runtime.sendMessage(
-        {
-          type: "SCLOM_PLATFORM_SCAN_RESULT",
-          payload: result
-        },
-        response => {
-          if (chrome.runtime.lastError) {
-            resolve(result);
-            return;
-          }
-
-          resolve({
-            ...result,
-            backgroundResponse: response || null
-          });
-        }
-      );
-    });
-  }
-
-  globalThis.SCLOM_PLATFORM_ADAPTERS = {
-    getPlatform,
-    scanCurrentPage,
-    sendScanResult
-  };
-
-  chrome.runtime?.onMessage?.addListener(
+  chrome.runtime.onMessage.addListener(
     (message, sender, sendResponse) => {
-      if (message?.type !== "SCLOM_SCAN_VISIBLE_PAGE") {
+      if (message.type !== "SCLOM_SCAN_VISIBLE_PAGE") {
         return;
       }
 
-      sendScanResult()
+      scanCurrentPage()
         .then(sendResponse)
         .catch(error => {
           sendResponse({
             success: false,
-            error: error.message,
-            candidates: []
+            error: error.message
           });
         });
 
       return true;
     }
   );
+
+  globalThis.SCLOM_PLATFORM_ADAPTERS = {
+    getPlatform,
+    extractCandidates,
+    scanCurrentPage
+  };
 })();
