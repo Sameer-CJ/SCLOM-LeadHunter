@@ -1,40 +1,81 @@
 
-document.addEventListener("DOMContentLoaded", async () => {
-  const industryInput = document.getElementById("industry");
-  const countrySelect = document.getElementById("country");
-  const serviceSelect = document.getElementById("service");
-  const searchBtn = document.getElementById("searchBtn");
-  const dashboardBtn = document.getElementById("dashboardBtn");
-  const leadCount = document.getElementById("leadCount");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCLOM LeadHunter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>SCLOM <span>LeadHunter</span></h1>
+    <p>Find. Connect. Grow.</p>
+  </header>
 
-  // Load saved leads
-  const data = await chrome.storage.local.get("leads");
-  leadCount.textContent = (data.leads || []).length;
+  <main>
+    <label>Search Industry</label>
+    <input id="industry" placeholder="e.g. Clothing Brands">
 
-  // Find leads on Google
-  searchBtn.addEventListener("click", () => {
-    const industry = industryInput.value.trim();
-    const country = countrySelect.value;
-    const service = serviceSelect.value;
+    <label>Target Country</label>
+    <select id="country">
+      <option>USA</option>
+      <option>UK</option>
+      <option>Canada</option>
+      <option>Australia</option>
+      <option>Pakistan</option>
+    </select>
 
-    if (!industry) {
-      alert("Please enter an industry.");
-      industryInput.focus();
-      return;
-    }
+    <label>Service to Offer</label>
+    <select id="service">
+      <option>Website Design</option>
+      <option>Data Entry</option>
+      <option>Virtual Assistant</option>
+      <option>Medical Billing</option>
+    </select>
 
-    const query = `${industry} companies in ${country} offering opportunities for ${service} services contact email website`;
+    <button id="searchBtn">Find Leads</button>
 
-    chrome.tabs.create({
-      url: "https://www.google.com/search?q=" +
-        encodeURIComponent(query)
-    });
-  });
+    <div class="stats">
+      <div>
+        <strong id="leadCount">0</strong>
+        <small>Saved Leads</small>
+      </div>
+      <div>
+        <strong>6</strong>
+        <small>Platforms</small>
+      </div>
+    </div>
 
-  // Open dashboard
-  dashboardBtn.addEventListener("click", () => {
-    chrome.tabs.create({
-      url: chrome.runtime.getURL("dashboard.html")
-    });
-  });
-});
+    <hr>
+
+    <h3>Add Business Lead</h3>
+
+    <label>Business Name</label>
+    <input id="business" placeholder="Business name">
+
+    <label>Website</label>
+    <input id="website" placeholder="https://example.com">
+
+    <label>Business Email</label>
+    <input id="email" type="email" placeholder="contact@example.com">
+
+    <label>Country</label>
+    <select id="leadCountry">
+      <option>USA</option>
+      <option>UK</option>
+      <option>Canada</option>
+      <option>Australia</option>
+      <option>Pakistan</option>
+    </select>
+
+    <button id="addLeadBtn">+ Save Lead</button>
+
+    <button id="dashboardBtn" class="secondary">
+      Open Lead Dashboard
+    </button>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
