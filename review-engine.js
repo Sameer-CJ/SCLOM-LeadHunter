@@ -103,11 +103,14 @@
 
       const analyzed = analyzeCandidate(candidate);
 
-      const duplicate = existing.some(item =>
-        item.sourceUrl &&
-        analyzed.sourceUrl &&
-        item.sourceUrl === analyzed.sourceUrl
-      );
+      const normalizedText = normalize(analyzed.text).toLowerCase().slice(0, 180);
+      const duplicate = existing.some(item => {
+        const sameSource = item.sourceUrl &&
+          analyzed.sourceUrl &&
+          item.sourceUrl === analyzed.sourceUrl;
+        const sameText = normalize(item.text).toLowerCase().slice(0, 180) === normalizedText;
+        return sameSource && sameText;
+      });
 
       if (!duplicate) {
         existing.push(analyzed);
