@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const email = document.getElementById("email");
   const leadCountry = document.getElementById("leadCountry");
 
-  // Update saved lead counter
+  // Update saved lead count
   async function updateCount() {
     const result = await chrome.storage.local.get("leads");
     const leads = result.leads || [];
@@ -23,7 +23,61 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await updateCount();
 
-  // Save Business Lead
+  // Service-specific buyer search
+  function buildSearchQuery(selectedService, selectedCountry, niche) {
+    const countryTerm = `"${selectedCountry}"`;
+
+    if (selectedService === "Website Design") {
+      const businesses = niche
+        ? `"${niche}"`
+        : '("small business" OR restaurant OR clinic OR "real estate agency" OR "law firm")';
+
+      return `${businesses} ${countryTerm} ("contact us" OR "about us") -("web design agency" OR "web development company")`;
+    }
+
+    if (selectedService === "Data Entry") {
+      const businesses = niche
+        ? `"${niche}"`
+        : '("ecommerce store" OR "online retailer" OR wholesaler OR distributor)';
+
+      return `${businesses} ${countryTerm} ("product catalog" OR inventory OR "contact us") -("data entry service" OR "data entry company")`;
+    }
+
+    return `${niche} ${countryTerm} business contact`;
+  }
+
+  // Find potential buyers
+  searchBtn.addEventListener("click", () => {
+    const selectedCountry = country.value;
+    const selectedService = service.value;
+    const niche = industry.value.trim();
+
+    const allowedCountries = [
+      "USA",
+      "UK",
+      "Canada",
+      "Australia"
+    ];
+
+    if (!allowedCountries.includes(selectedCountry)) {
+      alert("Please select a target country.");
+      return;
+    }
+
+    const query = buildSearchQuery(
+      selectedService,
+      selectedCountry,
+      niche
+    );
+
+    const googleURL =
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(query);
+
+    chrome.tabs.create({ url: googleURL });
+  });
+
+  // Save a business lead manually
   addLeadBtn.addEventListener("click", async () => {
     const name = business.value.trim();
     const site = website.value.trim();
@@ -54,15 +108,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    const newLead = {
+    leads.push({
       business: name,
       website: site,
       email: mail,
       country: leadCountry.value,
-      status: "New"
-    };
-
-    leads.push(newLead);
+      service: service.value,
+      status: "New",
+      source: "Manual"
+    });
 
     await chrome.storage.local.set({ leads });
 
@@ -72,29 +126,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await updateCount();
 
-    alert("Lead saved successfully!");
+    alert("Business lead saved successfully!");
   });
 
-  // Google Lead Search
-  searchBtn.addEventListener("click", () => {
-    const industryName = industry.value.trim();
-
-    if (!industryName) {
-      alert("Please enter an industry.");
-      industry.focus();
-      return;
-    }
-
-    const query = `${industryName} companies in ${country.value} contact email website`;
-
-    const googleURL =
-      "https://www.google.com/search?q=" +
-      encodeURIComponent(query);
-
-    chrome.tabs.create({ url: googleURL });
-  });
-
-  // Open Dashboard
+  // Open dashboard
   dashboardBtn.addEventListener("click", () => {
     chrome.tabs.create({
       url: chrome.runtime.getURL("dashboard.html")
