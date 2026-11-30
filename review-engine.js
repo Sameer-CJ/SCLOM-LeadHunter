@@ -69,6 +69,8 @@
     else if (score >= 60) classification = "Qualified";
     else if (score >= 40) classification = "Potential";
 
+    const priority = classification;
+
     return {
       ...candidate,
       id: candidate.id || crypto.randomUUID(),
@@ -79,6 +81,7 @@
       country: analyzedLead?.country || candidate.country || "Unknown",
       score,
       classification,
+      priority,
       qualificationReason: serviceResult?.reason || "",
       reviewStatus: "Pending",
       analyzedAt: new Date().toISOString()
