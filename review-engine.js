@@ -1,227 +1,223 @@
 
-/*
- * SCLOM LeadHunter
- * Lead Review & Approval Engine
- *
- * Every prospect requires human review before being saved.
- */
-
 (() => {
   "use strict";
 
-  const MINIMUM_SCORE = 25;
+  const STORAGE_KEY = "sclom_review_candidates";
 
-  function clean(value, maxLength = 1500) {
-    return String(value || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, maxLength);
+  function normalize(value) {
+    return String(value || "").trim();
   }
 
-  function analyzeCandidate(candidate = {}) {
-    const text = clean(candidate.text).toLowerCase();
+  function getIntentScore(text) {
+    const content = normalize(text).toLowerCase();
 
-    if (!text) {
-      return {
-        score: 0,
-        classification: "invalid",
-        reason: "No readable content."
-      };
-    }
-
-    let analysis = {
-      score: 0,
-      services: [],
-      buyingSignals: [],
-      urgencySignals: [],
-      classification: "cold",
-      reason: ""
-    };
-
-    const engine = globalThis.SCLOM_LEAD_ENGINE;
-
-    if (engine?.analyzeLead) {
-      try {
-        const result = engine.analyzeLead({
-          text,
-          platform: candidate.platform || "unknown",
-          source: candidate.pageUrl || ""
-        });
-
-        analysis = {
-          ...analysis,
-          ...result
-        };
-      } catch {
-        // Continue with basic keyword analysis.
-      }
-    }
-
-    const buyingWords = [
+    const strongIntent = [
       "looking for",
       "need a",
       "need help",
       "hiring",
       "seeking",
+      "recommend a",
+      "anyone know",
       "looking to hire",
-      "recommend someone",
-      "service required",
-      "freelancer needed"
+      "want to build",
+      "need someone"
     ];
 
-    const urgencyWords = [
-      "urgent",
-      "asap",
-      "immediately",
-      "this week",
-      "deadline"
+    const weakIntent = [
+      "interested in",
+      "thinking about",
+      "planning to",
+      "suggestions for"
     ];
 
-    const buyingSignals = buyingWords.filter(
-      word => text.includes(word)
+    let score = 0;
+
+    for (const phrase of strongIntent) {
+      if (content.includes(phrase)) score += 15;
+    }
+
+    for (const phrase of weakIntent) {
+      if (content.includes(phrase)) score += 5;
+    }
+
+    return Math.min(score, 60);
+  }
+
+  function analyzeCandidate(candidate) {
+    const text = normalize(
+      candidate.text || candidate.description || candidate.content
     );
 
-    const urgencySignals = urgencyWords.filter(
-      word => text.includes(word)
+    const intentScore = getIntentScore(text);
+
+    const serviceResult =
+      globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
+        ? globalThis.SCLOM_LEAD_ENGINE.analyzeLead({
+            ...candidate,
+            text
+          })
+        : null;
+
+    const serviceScore = Number(serviceResult?.score || 0);
+    const score = Math.min(
+      100,
+      Math.max(intentScore, serviceScore)
     );
 
-    const score = Math.max(
-      0,
-      Math.min(
-        100,
-        Number(analysis.score) +
-          Math.min(buyingSignals.length * 8, 24) +
-          Math.min(urgencySignals.length * 4, 8)
-      )
-    );
+    let classification = "Low Potential";
 
-    let classification = "cold";
-
-    if (score >= 70) {
-      classification = "hot";
-    } else if (score >= 45) {
-      classification = "warm";
+    if (score >= 60) {
+      classification = "High Potential";
+    } else if (score >= 30) {
+      classification = "Medium Potential";
     }
 
     return {
-      ...analysis,
+      ...candidate,
+      id: candidate.id || crypto.randomUUID(),
+      text,
       score,
-      buyingSignals: [
-        ...new Set([
-          ...(analysis.buyingSignals || []),
-          ...buyingSignals
-        ])
-      ],
-      urgencySignals: [
-        ...new Set([
-          ...(analysis.urgencySignals || []),
-          ...urgencySignals
-        ])
-      ],
       classification,
-      reason: score >= MINIMUM_SCORE
-        ? "Potential prospect. Human verification required."
-        : "Weak buying signals. Review carefully."
+      reviewStatus: "Pending",
+      analyzedAt: new Date().toISOString()
     };
   }
 
-  function createLead(candidate, analysis) {
-    const links = Array.isArray(candidate.links)
-      ? candidate.links
-      : [];
+  async function getCandidates() {
+    const data = await chrome.storage.local.get(STORAGE_KEY);
+    return data[STORAGE_KEY] || [];
+  }
 
-    const websiteLink = links.find(link => {
-      try {
-        const url = new URL(link.url);
-        return ![
-          "linkedin.com",
-          "facebook.com",
-          "instagram.com",
-          "tiktok.com"
-        ].some(domain => url.hostname.includes(domain));
-      } catch {
-        return false;
+  async function saveCandidates(candidates) {
+    const existing = await getCandidates();
+    const incoming = Array.isArray(candidates)
+      ? candidates
+      : [candidates];
+
+    const added = [];
+
+    for (const candidate of incoming) {
+      if (!candidate || typeof candidate !== "object") continue;
+
+      const analyzed = analyzeCandidate(candidate);
+
+      const duplicate = existing.some(item =>
+        item.sourceUrl &&
+        analyzed.sourceUrl &&
+        item.sourceUrl === analyzed.sourceUrl
+      );
+
+      if (!duplicate) {
+        existing.push(analyzed);
+        added.push(analyzed);
       }
-    });
-
-    return {
-      businessName: clean(candidate.businessName || "", 150),
-      name: clean(candidate.name || "", 100),
-      email: clean(candidate.email || "", 150),
-      website: websiteLink?.url || clean(candidate.website || "", 500),
-      country: clean(candidate.country || "Unknown", 100),
-      platform: clean(candidate.platform || "Unknown", 50),
-      sourceUrl: clean(candidate.pageUrl || "", 1000),
-      description: clean(candidate.text || "", 1500),
-      services: analysis.services || [],
-      score: analysis.score,
-      classification: analysis.classification,
-      status: "reviewed",
-      approvedByUser: true,
-      createdAt: new Date().toISOString()
-    };
-  }
-
-  async function approveCandidate(candidate) {
-    if (!candidate || !candidate.text) {
-      throw new Error("Candidate content is missing.");
     }
 
-    const analysis = analyzeCandidate(candidate);
-
-    if (analysis.score < MINIMUM_SCORE) {
-      throw new Error(
-        "Low relevance score. Review the prospect manually before saving."
-      );
-    }
-
-    const lead = createLead(candidate, analysis);
-
-    const response = await new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage(
-        {
-          type: "SAVE_LEADS",
-          leads: [lead]
-        },
-        result => {
-          if (chrome.runtime.lastError) {
-            reject(new Error(chrome.runtime.lastError.message));
-            return;
-          }
-
-          if (!result || result.success === false) {
-            reject(new Error(
-              result?.error || "Could not save lead."
-            ));
-            return;
-          }
-
-          resolve(result);
-        }
-      );
+    await chrome.storage.local.set({
+      [STORAGE_KEY]: existing
     });
 
     return {
       success: true,
-      lead,
-      response
+      addedCount: added.length,
+      candidates: added
     };
   }
 
-  function reviewMultiple(candidates = []) {
-    if (!Array.isArray(candidates)) {
-      throw new Error("Candidates must be an array.");
+  async function approveCandidate(id) {
+    const candidates = await getCandidates();
+    const candidate = candidates.find(item => item.id === id);
+
+    if (!candidate) {
+      return { success: false, error: "Candidate not found" };
     }
 
-    return candidates.map(candidate => ({
-      candidate,
-      analysis: analyzeCandidate(candidate)
-    }));
+    if (candidate.reviewStatus === "Approved") {
+      return { success: false, error: "Already approved" };
+    }
+
+    const lead = {
+      business: normalize(candidate.business || candidate.name),
+      website: normalize(candidate.website),
+      email: normalize(candidate.email),
+      country: normalize(candidate.country),
+      platform: normalize(candidate.platform),
+      service: normalize(candidate.service),
+      sourceUrl: normalize(candidate.sourceUrl),
+      notes: normalize(candidate.text),
+      status: "New"
+    };
+
+    if (!lead.business && !lead.email && !lead.website) {
+      return {
+        success: false,
+        error: "Candidate needs a business name, website or email"
+      };
+    }
+
+    const response = await chrome.runtime.sendMessage({
+      type: "SAVE_LEADS",
+      lead
+    });
+
+    if (!response?.success || response.savedCount !== 1) {
+      return {
+        success: false,
+        error: response?.savedCount === 0
+          ? "Lead already exists or could not be saved"
+          : "Could not save lead"
+      };
+    }
+
+    candidate.reviewStatus = "Approved";
+    candidate.approvedAt = new Date().toISOString();
+
+    await chrome.storage.local.set({
+      [STORAGE_KEY]: candidates
+    });
+
+    return {
+      success: true,
+      lead: response.saved[0]
+    };
+  }
+
+  async function rejectCandidate(id) {
+    const candidates = await getCandidates();
+    const candidate = candidates.find(item => item.id === id);
+
+    if (!candidate) {
+      return { success: false, error: "Candidate not found" };
+    }
+
+    candidate.reviewStatus = "Rejected";
+    candidate.rejectedAt = new Date().toISOString();
+
+    await chrome.storage.local.set({
+      [STORAGE_KEY]: candidates
+    });
+
+    return { success: true };
+  }
+
+  async function deleteCandidate(id) {
+    const candidates = await getCandidates();
+    const updated = candidates.filter(item => item.id !== id);
+
+    await chrome.storage.local.set({
+      [STORAGE_KEY]: updated
+    });
+
+    return { success: true };
   }
 
   globalThis.SCLOM_REVIEW_ENGINE = {
     analyzeCandidate,
-    reviewMultiple,
-    approveCandidate
+    saveCandidates,
+    getCandidates,
+    approveCandidate,
+    rejectCandidate,
+    deleteCandidate
   };
 })();
