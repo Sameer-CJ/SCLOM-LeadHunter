@@ -43,7 +43,7 @@
   }
 
   function extractEmail(text) {
-    const match = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+    const match = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     return match ? match[0].toLowerCase() : "";
   }
 
