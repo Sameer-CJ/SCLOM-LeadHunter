@@ -229,6 +229,7 @@
           <button data-draft-id="${escapeHTML(candidate.id)}">
             Generate Message Draft
           </button>
+          ${candidate.email ? `<button data-email-draft-id="${escapeHTML(candidate.id)}">Generate Email Draft</button>` : ""}
           <button data-reject-id="${escapeHTML(candidate.id)}">
             Reject
           </button>
@@ -266,6 +267,7 @@
             <button data-mark-sent-id="${escapeHTML(draft.id)}">Mark as Manually Sent</button>
           ` : ""}
           <button data-delete-draft-id="${escapeHTML(draft.id)}">Delete</button>
+          ${draft.channel === "email" && draft.recipient ? `<button data-unsubscribe-draft-id="${escapeHTML(draft.id)}">Opt out email</button>` : ""}
         </div>
       </article>
     `).join("");
@@ -490,7 +492,47 @@
     } else if (action === "delete") {
       await globalThis.SCLOM_OUTREACH.deleteDraft(id);
       showMessage("Draft deleted.");
+    } else if (action === "unsubscribe") {
+      const draft = (await globalThis.SCLOM_OUTREACH.getDrafts()).find(item => item.id === id);
+      if (!draft?.recipient) throw new Error("Email recipient was not found.");
+      await globalThis.SCLOM_OUTREACH.unsubscribeEmail(draft.recipient);
+      showMessage("Email added to the opt-out list; its pending drafts were removed.");
     }
+    await render();
+  }
+
+
+  async function generateCandidateEmailDraft(id) {
+    const candidate = candidates.find(item => item.id === id);
+    if (!candidate) return;
+    if (!candidate.email) {
+      showMessage("No email address is available for this prospect.");
+      return;
+    }
+    if (!globalThis.SCLOM_AI_MESSAGE?.generateEmail ||
+        !globalThis.SCLOM_OUTREACH?.createDraft) {
+      showMessage("Email and outreach engines are not available.");
+      return;
+    }
+
+    const generated = globalThis.SCLOM_AI_MESSAGE.generateEmail({
+      business: candidate.business || candidate.name || "there",
+      service: candidate.service || candidate.services?.[0] || "",
+      requirement: candidate.text || candidate.description || ""
+    });
+
+    await globalThis.SCLOM_OUTREACH.createDraft({
+      channel: "email",
+      recipient: candidate.email,
+      contact: candidate.sourceUrl || candidate.business || candidate.name || "",
+      businessName: candidate.business || candidate.name || "Prospect",
+      leadId: candidate.id,
+      subject: generated.subject,
+      message: generated.body
+    });
+
+    showMessage("Email draft created with opt-out protection. Review and approve it before sending manually.");
+    activeView = "drafts";
     await render();
   }
 
@@ -569,6 +611,14 @@
       }
     }
 
+    if (target.dataset.emailDraftId) {
+      try {
+        await generateCandidateEmailDraft(target.dataset.emailDraftId);
+      } catch (error) {
+        showMessage(error.message || "Could not create email draft.");
+      }
+    }
+
     if (target.dataset.followupId) {
       try { await scheduleFollowUp(target.dataset.followupId); }
       catch (error) { showMessage(error.message || "Could not schedule follow-up."); }
@@ -589,6 +639,10 @@
     if (target.dataset.deleteDraftId) {
       try { await handleDraftAction("delete", target.dataset.deleteDraftId); }
       catch (error) { showMessage(error.message || "Could not delete draft."); }
+    }
+    if (target.dataset.unsubscribeDraftId) {
+      try { await handleDraftAction("unsubscribe", target.dataset.unsubscribeDraftId); }
+      catch (error) { showMessage(error.message || "Could not process opt-out."); }
     }
     if (target.dataset.completeFollowupId) {
       try {
