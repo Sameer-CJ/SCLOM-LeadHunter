@@ -57,6 +57,7 @@
           <button data-view="leads">Saved Leads</button>
           <button data-view="review">Review Prospects</button>
           <button data-view="drafts">Outreach Drafts</button>
+          <button data-view="followups">Follow-ups</button>
           <button data-view="warmup">Account Safety</button>
         </aside>
 
@@ -178,6 +179,7 @@
                 <td>
                   <div class="action-buttons">
                     <button data-open-id="${escapeHTML(lead.id)}">Open</button>
+                    <button data-followup-id="${escapeHTML(lead.id)}">Follow-up</button>
                     <button data-delete-id="${escapeHTML(lead.id)}">Delete</button>
                   </div>
                 </td>
@@ -236,14 +238,13 @@
   }
 
   async function renderDrafts() {
-    const data = await chrome.storage.local.get([STORAGE.outreach, STORAGE.drafts]);
-    const drafts = data[STORAGE.outreach]?.drafts || data[STORAGE.drafts] || [];
+    const drafts = await globalThis.SCLOM_OUTREACH.getDrafts();
 
     if (!drafts.length) {
       $("#contentArea").innerHTML = `
         <div class="empty-state">
           <h3>No outreach drafts</h3>
-          <p>Generated messages and email drafts will appear here when created.</p>
+          <p>Generated messages will appear here for manual review.</p>
         </div>
       `;
       return;
@@ -251,11 +252,52 @@
 
     $("#contentArea").innerHTML = drafts.map(draft => `
       <article class="panel">
-        <h3>${escapeHTML(draft.subject || "Message Draft")}</h3>
-        <p>${escapeHTML(draft.body || draft.message || "")}</p>
-        <p>Status: ${escapeHTML(draft.status || "Draft")}</p>
+        <h3>${escapeHTML(draft.subject || draft.businessName || "Message Draft")}</h3>
+        <p><strong>Channel:</strong> ${escapeHTML(draft.channel || "message")}
+          | <strong>Status:</strong> ${escapeHTML(draft.status || "pending_approval")}</p>
+        <p><strong>Contact:</strong> ${escapeHTML(draft.recipient || draft.contact || "—")}</p>
+        <div class="message-preview">${escapeHTML(draft.message || draft.body || "")}</div>
+        <div class="action-buttons" style="margin-top:12px">
+          ${draft.status === "pending_approval" ? `
+            <button data-approve-draft-id="${escapeHTML(draft.id)}">Approve Draft</button>
+            <button data-reject-draft-id="${escapeHTML(draft.id)}">Reject Draft</button>
+          ` : ""}
+          ${draft.status === "approved" ? `
+            <button data-mark-sent-id="${escapeHTML(draft.id)}">Mark as Manually Sent</button>
+          ` : ""}
+          <button data-delete-draft-id="${escapeHTML(draft.id)}">Delete</button>
+        </div>
       </article>
     `).join("");
+  }
+
+  async function renderFollowUps() {
+    const followUps = await globalThis.SCLOM_OUTREACH.getFollowUps();
+
+    if (!followUps.length) {
+      $("#contentArea").innerHTML = `
+        <div class="empty-state">
+          <h3>No follow-ups scheduled</h3>
+          <p>Schedule a reminder from any saved lead.</p>
+        </div>
+      `;
+      return;
+    }
+
+    $("#contentArea").innerHTML = followUps.map(item => {
+      const lead = leads.find(entry => entry.id === item.leadId);
+      return `
+        <article class="panel">
+          <h3>${escapeHTML(lead?.business || "Saved lead")}</h3>
+          <p><strong>Due:</strong> ${escapeHTML(new Date(item.date).toLocaleString())}</p>
+          <p>${escapeHTML(item.note || "Follow up with this prospect.")}</p>
+          <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+          ${item.status === "scheduled" ? `
+            <button data-complete-followup-id="${escapeHTML(item.id)}">Mark Complete</button>
+          ` : ""}
+        </article>
+      `;
+    }).join("");
   }
 
   function renderWarmup() {
@@ -297,6 +339,7 @@
       leads: "Saved Leads",
       review: "Review Prospects",
       drafts: "Outreach Drafts",
+      followups: "Follow-ups",
       warmup: "Account Safety"
     };
 
@@ -305,6 +348,7 @@
     if (activeView === "leads") renderLeads();
     if (activeView === "review") renderReview();
     if (activeView === "drafts") await renderDrafts();
+    if (activeView === "followups") await renderFollowUps();
     if (activeView === "warmup") renderWarmup();
 
     $("#searchInput").style.display =
@@ -419,6 +463,37 @@
     await render();
   }
 
+  async function scheduleFollowUp(leadId) {
+    const dateInput = prompt("Follow-up date and time (YYYY-MM-DDTHH:MM):");
+    if (!dateInput) return;
+    const note = prompt("Reminder note (optional):") || "";
+    await globalThis.SCLOM_OUTREACH.addFollowUp({
+      leadId,
+      date: dateInput,
+      note
+    });
+    showMessage("Follow-up reminder scheduled.");
+    activeView = "followups";
+    await render();
+  }
+
+  async function handleDraftAction(action, id) {
+    if (action === "approve") {
+      await globalThis.SCLOM_OUTREACH.approveDraft(id);
+      showMessage("Draft approved. It has not been sent.");
+    } else if (action === "reject") {
+      await globalThis.SCLOM_OUTREACH.rejectDraft(id, "Rejected from dashboard");
+      showMessage("Draft rejected.");
+    } else if (action === "sent") {
+      await globalThis.SCLOM_OUTREACH.markSent(id, { provider: "manual" });
+      showMessage("Marked as manually sent. No email was sent by the extension.");
+    } else if (action === "delete") {
+      await globalThis.SCLOM_OUTREACH.deleteDraft(id);
+      showMessage("Draft deleted.");
+    }
+    await render();
+  }
+
   async function rejectCandidate(id) {
     const candidate = candidates.find(item => item.id === id);
     if (!candidate) return;
@@ -491,6 +566,37 @@
         await generateCandidateDraft(target.dataset.draftId);
       } catch (error) {
         showMessage(error.message || "Could not create message draft.");
+      }
+    }
+
+    if (target.dataset.followupId) {
+      try { await scheduleFollowUp(target.dataset.followupId); }
+      catch (error) { showMessage(error.message || "Could not schedule follow-up."); }
+    }
+
+    if (target.dataset.approveDraftId) {
+      try { await handleDraftAction("approve", target.dataset.approveDraftId); }
+      catch (error) { showMessage(error.message || "Could not approve draft."); }
+    }
+    if (target.dataset.rejectDraftId) {
+      try { await handleDraftAction("reject", target.dataset.rejectDraftId); }
+      catch (error) { showMessage(error.message || "Could not reject draft."); }
+    }
+    if (target.dataset.markSentId) {
+      try { await handleDraftAction("sent", target.dataset.markSentId); }
+      catch (error) { showMessage(error.message || "Could not update draft."); }
+    }
+    if (target.dataset.deleteDraftId) {
+      try { await handleDraftAction("delete", target.dataset.deleteDraftId); }
+      catch (error) { showMessage(error.message || "Could not delete draft."); }
+    }
+    if (target.dataset.completeFollowupId) {
+      try {
+        await globalThis.SCLOM_OUTREACH.completeFollowUp(target.dataset.completeFollowupId);
+        showMessage("Follow-up marked complete.");
+        await render();
+      } catch (error) {
+        showMessage(error.message || "Could not complete follow-up.");
       }
     }
 
