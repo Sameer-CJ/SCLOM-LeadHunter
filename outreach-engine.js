@@ -325,6 +325,10 @@
       throw new Error("A valid follow-up date is required.");
     }
 
+    if (date.getTime() <= Date.now()) {
+      throw new Error("Choose a future date and time for the follow-up.");
+    }
+
     const data = await getChromeStorage();
 
     const followUp = {
