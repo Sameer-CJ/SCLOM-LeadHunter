@@ -298,4 +298,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+chrome.alarms.onAlarm.addListener(async alarm => {
+  if (!alarm.name.startsWith("sclom-followup-")) return;
+
+  const followUpId = alarm.name.slice("sclom-followup-".length);
+  const stored = await chrome.storage.local.get("sclom_outreach_data");
+  const outreach = stored.sclom_outreach_data || {};
+  const followUps = Array.isArray(outreach.followUps) ? outreach.followUps : [];
+  const item = followUps.find(entry => entry.id === followUpId);
+
+  if (!item || item.status !== "scheduled") return;
+
+  item.status = "due";
+  item.dueAt = new Date().toISOString();
+
+  await chrome.storage.local.set({
+    sclom_outreach_data: {
+      ...outreach,
+      followUps
+    }
+  });
+});
+
 initializeStorage();
