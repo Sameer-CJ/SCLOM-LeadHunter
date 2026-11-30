@@ -14,11 +14,12 @@
   </header>
 
   <main>
-    <label>Search Industry</label>
-    <input id="industry" placeholder="e.g. Clothing Brands">
+    <label>Search Industry (Optional)</label>
+    <input id="industry" placeholder="e.g. Small Businesses">
 
     <label>Target Country</label>
     <select id="country">
+      <option>Worldwide</option>
       <option>USA</option>
       <option>UK</option>
       <option>Canada</option>
@@ -28,13 +29,22 @@
 
     <label>Service to Offer</label>
     <select id="service">
-      <option>Website Design</option>
+      <option>Online Media Management</option>
+      <option>Digital Marketing</option>
+      <option>Digital Direct Marketing</option>
+      <option>PDF Conversion</option>
+      <option>Document Formatting</option>
+      <option>Copy Paste Tasks</option>
+      <option>Web Development</option>
+      <option>Excel to PDF</option>
+      <option>Web Design</option>
       <option>Data Entry</option>
-      <option>Virtual Assistant</option>
-      <option>Medical Billing</option>
+      <option>Microsoft Office</option>
+      <option>Account Management</option>
+      <option>Typing</option>
     </select>
 
-    <button id="searchBtn">Find Leads</button>
+    <button id="searchBtn">Find Worldwide Clients</button>
 
     <div class="stats">
       <div>
@@ -43,7 +53,7 @@
       </div>
       <div>
         <strong>6</strong>
-        <small>Platforms</small>
+        <small>Search Channels</small>
       </div>
     </div>
 
@@ -62,11 +72,13 @@
 
     <label>Country</label>
     <select id="leadCountry">
+      <option>Unknown</option>
       <option>USA</option>
       <option>UK</option>
       <option>Canada</option>
       <option>Australia</option>
       <option>Pakistan</option>
+      <option>Other</option>
     </select>
 
     <button id="addLeadBtn">+ Save Lead</button>
