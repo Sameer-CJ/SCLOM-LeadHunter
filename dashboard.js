@@ -294,7 +294,7 @@
           <p><strong>Due:</strong> ${escapeHTML(new Date(item.date).toLocaleString())}</p>
           <p>${escapeHTML(item.note || "Follow up with this prospect.")}</p>
           <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
-          ${item.status === "scheduled" ? `
+          ${["scheduled", "due"].includes(item.status) ? `
             <button data-complete-followup-id="${escapeHTML(item.id)}">Mark Complete</button>
           ` : ""}
         </article>
