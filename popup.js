@@ -1,81 +1,103 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCLOM LeadHunter</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <header>
-    <h1>SCLOM <span>LeadHunter</span></h1>
-    <p>Find. Connect. Grow.</p>
-  </header>
+document.addEventListener("DOMContentLoaded", async () => {
+  const industry = document.getElementById("industry");
+  const country = document.getElementById("country");
+  const service = document.getElementById("service");
 
-  <main>
-    <label>Search Industry</label>
-    <input id="industry" placeholder="e.g. Clothing Brands">
+  const searchBtn = document.getElementById("searchBtn");
+  const addLeadBtn = document.getElementById("addLeadBtn");
+  const dashboardBtn = document.getElementById("dashboardBtn");
+  const leadCount = document.getElementById("leadCount");
 
-    <label>Target Country</label>
-    <select id="country">
-      <option>USA</option>
-      <option>UK</option>
-      <option>Canada</option>
-      <option>Australia</option>
-      <option>Pakistan</option>
-    </select>
+  const business = document.getElementById("business");
+  const website = document.getElementById("website");
+  const email = document.getElementById("email");
+  const leadCountry = document.getElementById("leadCountry");
 
-    <label>Service to Offer</label>
-    <select id="service">
-      <option>Website Design</option>
-      <option>Data Entry</option>
-      <option>Virtual Assistant</option>
-      <option>Medical Billing</option>
-    </select>
+  // Update saved lead counter
+  async function updateCount() {
+    const result = await chrome.storage.local.get("leads");
+    const leads = result.leads || [];
+    leadCount.textContent = leads.length;
+  }
 
-    <button id="searchBtn">Find Leads</button>
+  await updateCount();
 
-    <div class="stats">
-      <div>
-        <strong id="leadCount">0</strong>
-        <small>Saved Leads</small>
-      </div>
-      <div>
-        <strong>6</strong>
-        <small>Platforms</small>
-      </div>
-    </div>
+  // Save Business Lead
+  addLeadBtn.addEventListener("click", async () => {
+    const name = business.value.trim();
+    const site = website.value.trim();
+    const mail = email.value.trim().toLowerCase();
 
-    <hr>
+    if (!name) {
+      alert("Please enter business name.");
+      business.focus();
+      return;
+    }
 
-    <h3>Add Business Lead</h3>
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      alert("Please enter a valid email.");
+      email.focus();
+      return;
+    }
 
-    <label>Business Name</label>
-    <input id="business" placeholder="Business name">
+    const result = await chrome.storage.local.get("leads");
+    const leads = result.leads || [];
 
-    <label>Website</label>
-    <input id="website" placeholder="https://example.com">
+    const duplicate = leads.some(lead =>
+      (mail && lead.email?.toLowerCase() === mail) ||
+      (site && lead.website?.toLowerCase() === site.toLowerCase())
+    );
 
-    <label>Business Email</label>
-    <input id="email" type="email" placeholder="contact@example.com">
+    if (duplicate) {
+      alert("This lead already exists!");
+      return;
+    }
 
-    <label>Country</label>
-    <select id="leadCountry">
-      <option>USA</option>
-      <option>UK</option>
-      <option>Canada</option>
-      <option>Australia</option>
-      <option>Pakistan</option>
-    </select>
+    const newLead = {
+      business: name,
+      website: site,
+      email: mail,
+      country: leadCountry.value,
+      status: "New"
+    };
 
-    <button id="addLeadBtn">+ Save Lead</button>
+    leads.push(newLead);
 
-    <button id="dashboardBtn" class="secondary">
-      Open Lead Dashboard
-    </button>
-  </main>
+    await chrome.storage.local.set({ leads });
 
-  <script src="popup.js"></script>
-</body>
-</html>
+    business.value = "";
+    website.value = "";
+    email.value = "";
+
+    await updateCount();
+
+    alert("Lead saved successfully!");
+  });
+
+  // Google Lead Search
+  searchBtn.addEventListener("click", () => {
+    const industryName = industry.value.trim();
+
+    if (!industryName) {
+      alert("Please enter an industry.");
+      industry.focus();
+      return;
+    }
+
+    const query = `${industryName} companies in ${country.value} contact email website`;
+
+    const googleURL =
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(query);
+
+    chrome.tabs.create({ url: googleURL });
+  });
+
+  // Open Dashboard
+  dashboardBtn.addEventListener("click", () => {
+    chrome.tabs.create({
+      url: chrome.runtime.getURL("dashboard.html")
+    });
+  });
+});
