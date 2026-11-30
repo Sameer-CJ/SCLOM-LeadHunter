@@ -46,39 +46,40 @@
 
   function analyzeCandidate(candidate) {
     const text = normalize(
-      candidate.text || candidate.description || candidate.content
+      candidate.text || candidate.description || candidate.content ||
+      candidate.requirement
     );
 
+    const serviceResult = globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
+      ? globalThis.SCLOM_LEAD_ENGINE.analyzeLead({
+          ...candidate,
+          requirement: text,
+          text
+        })
+      : null;
+
+    const analyzedLead = serviceResult?.qualified ? serviceResult.lead : null;
     const intentScore = getIntentScore(text);
-
-    const serviceResult =
-      globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
-        ? globalThis.SCLOM_LEAD_ENGINE.analyzeLead({
-            ...candidate,
-            text
-          })
-        : null;
-
-    const serviceScore = Number(serviceResult?.score || 0);
-    const score = Math.min(
-      100,
-      Math.max(intentScore, serviceScore)
-    );
+    const score = analyzedLead
+      ? Number(analyzedLead.score || 0)
+      : Math.min(intentScore, 35);
 
     let classification = "Low Potential";
-
-    if (score >= 60) {
-      classification = "High Potential";
-    } else if (score >= 30) {
-      classification = "Medium Potential";
-    }
+    if (score >= 80) classification = "High Potential";
+    else if (score >= 60) classification = "Qualified";
+    else if (score >= 40) classification = "Potential";
 
     return {
       ...candidate,
       id: candidate.id || crypto.randomUUID(),
       text,
+      requirement: text,
+      services: analyzedLead?.services || candidate.services || [],
+      service: analyzedLead?.service || candidate.service || "",
+      country: analyzedLead?.country || candidate.country || "Unknown",
       score,
       classification,
+      qualificationReason: serviceResult?.reason || "",
       reviewStatus: "Pending",
       analyzedAt: new Date().toISOString()
     };
