@@ -81,54 +81,43 @@
   }
 
   async function saveForReview(candidates) {
-    const data = await chrome.storage.local.get(REVIEW_KEY);
-    const existing = data[REVIEW_KEY] || [];
-    const newCandidates = [];
-
-    for (const candidate of candidates) {
-      const duplicate = existing.some(item =>
-        item.sourceUrl === candidate.sourceUrl &&
-        item.text?.slice(0, 120) === candidate.text.slice(0, 120)
+    if (globalThis.SCLOM_REVIEW_ENGINE?.saveCandidates) {
+      const result = await globalThis.SCLOM_REVIEW_ENGINE.saveCandidates(
+        candidates.map(candidate => ({
+          ...candidate,
+          requirement: candidate.text
+        }))
       );
-      if (duplicate) continue;
-
-      const analysis = globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
-        ? globalThis.SCLOM_LEAD_ENGINE.analyzeLead({
-            ...candidate,
-            requirement: candidate.text
-          })
-        : null;
-
-      const analyzedLead = analysis?.qualified ? analysis.lead : null;
-      const score = Number(analyzedLead?.score || 0);
-      const classification = score >= 80 ? "High Potential"
-        : score >= 60 ? "Qualified"
-        : score >= 40 ? "Potential"
-        : "Low Potential";
-
-      newCandidates.push({
-        ...candidate,
-        ...(analyzedLead ? {
-          service: analyzedLead.service,
-          services: analyzedLead.services,
-          country: analyzedLead.country,
-          score: analyzedLead.score,
-          priority: analyzedLead.priority
-        } : {}),
-        score,
-        classification,
-        reviewStatus: "Pending",
-        analyzedAt: new Date().toISOString()
-      });
+      return {
+        savedCount: result.addedCount || 0,
+        duplicateCount: candidates.length - (result.addedCount || 0)
+      };
     }
 
+    // Fallback keeps the same review storage format if the review engine
+    // has not loaded for any reason.
+    const data = await chrome.storage.local.get(REVIEW_KEY);
+    const existing = data[REVIEW_KEY] || [];
+    const additions = candidates.filter(candidate =>
+      !existing.some(item =>
+        item.sourceUrl === candidate.sourceUrl &&
+        item.text?.slice(0, 120) === candidate.text.slice(0, 120)
+      )
+    ).map(candidate => ({
+      ...candidate,
+      score: 0,
+      classification: "Unclassified",
+      reviewStatus: "Pending",
+      analyzedAt: new Date().toISOString()
+    }));
+
     await chrome.storage.local.set({
-      [REVIEW_KEY]: [...existing, ...newCandidates]
+      [REVIEW_KEY]: [...existing, ...additions]
     });
 
     return {
-      savedCount: newCandidates.length,
-      duplicateCount: candidates.length - newCandidates.length
+      savedCount: additions.length,
+      duplicateCount: candidates.length - additions.length
     };
   }
 
