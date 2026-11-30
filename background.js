@@ -1,272 +1,273 @@
 
-/* =====================================
-   SCLOM LEADHUNTER
-   BACKGROUND SERVICE WORKER
-   ===================================== */
-
-const DEFAULT_SETTINGS = {
-  targetCountry: "Worldwide",
-  searchPlatforms: [
-    "Google",
-    "LinkedIn",
-    "Facebook",
-    "Instagram",
-    "TikTok",
-    "Email"
-  ],
-  autoSend: false,
-  requireApproval: true,
-  duplicateProtection: true
+const DEFAULT_DATA = {
+  leads: [],
+  scanResults: [],
+  settings: {
+    country: "Worldwide",
+    service: "",
+    industry: ""
+  }
 };
 
-// Installation and initialization
-chrome.runtime.onInstalled.addListener(async () => {
-  const existing = await chrome.storage.local.get([
+async function initializeStorage() {
+  const data = await chrome.storage.local.get([
     "leads",
-    "settings",
-    "outreachQueue"
+    "scanResults",
+    "settings"
   ]);
 
-  await chrome.storage.local.set({
-    leads: existing.leads || [],
-    settings: existing.settings || DEFAULT_SETTINGS,
-    outreachQueue: existing.outreachQueue || [],
-    systemStatus: "ready"
-  });
+  const updates = {};
 
-  console.log("SCLOM LeadHunter initialized.");
-});
+  for (const [key, value] of Object.entries(DEFAULT_DATA)) {
+    if (data[key] === undefined) {
+      updates[key] = value;
+    }
+  }
 
-// Normalize lead information
+  if (Object.keys(updates).length) {
+    await chrome.storage.local.set(updates);
+  }
+}
+
+function normalizeText(value) {
+  return String(value || "").trim();
+}
+
 function normalizeLead(lead) {
   return {
     id: lead.id || crypto.randomUUID(),
-    business: String(lead.business || "").trim(),
-    website: String(lead.website || "").trim(),
-    email: String(lead.email || "").trim().toLowerCase(),
-    country: lead.country || "Unknown",
-    service: lead.service || "",
-    source: lead.source || "Unknown",
-    requirement: lead.requirement || "",
-    score: Number(lead.score || 0),
+    business: normalizeText(lead.business || lead.name),
+    website: normalizeText(lead.website),
+    email: normalizeText(lead.email).toLowerCase(),
+    country: normalizeText(lead.country),
+    platform: normalizeText(lead.platform),
+    service: normalizeText(lead.service),
+    sourceUrl: normalizeText(lead.sourceUrl),
+    notes: normalizeText(lead.notes),
     status: lead.status || "New",
-    createdAt: lead.createdAt || new Date().toISOString()
+    createdAt: lead.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   };
 }
 
-// Duplicate detection
-function isDuplicate(lead, existingLeads) {
-  return existingLeads.some(existing => {
-    const sameEmail =
-      lead.email &&
-      existing.email &&
-      lead.email === existing.email.toLowerCase();
+function isDuplicate(existing, incoming) {
+  const emailMatch =
+    incoming.email &&
+    existing.email &&
+    incoming.email.toLowerCase() === existing.email.toLowerCase();
 
-    const sameWebsite =
-      lead.website &&
-      existing.website &&
-      lead.website.toLowerCase() ===
-      existing.website.toLowerCase();
+  const websiteMatch =
+    incoming.website &&
+    existing.website &&
+    incoming.website.toLowerCase().replace(/\/$/, "") ===
+      existing.website.toLowerCase().replace(/\/$/, "");
 
-    return sameEmail || sameWebsite;
-  });
+  return emailMatch || websiteMatch;
 }
 
-// Save leads
-async function saveLeads(newLeads) {
-  if (!Array.isArray(newLeads)) {
-    throw new Error("Invalid lead data.");
-  }
+async function getLeads() {
+  const data = await chrome.storage.local.get("leads");
+  return data.leads || [];
+}
 
-  const result = await chrome.storage.local.get("leads");
-  const leads = result.leads || [];
+async function saveLeads(input) {
+  const incoming = Array.isArray(input) ? input : [input];
+  const existing = await getLeads();
 
-  let added = 0;
-  let duplicates = 0;
+  const saved = [];
+  const skipped = [];
 
-  for (const item of newLeads) {
-    if (!item || typeof item !== "object") continue;
+  for (const item of incoming) {
+    if (!item || typeof item !== "object") {
+      skipped.push(item);
+      continue;
+    }
 
     const lead = normalizeLead(item);
 
     if (!lead.business && !lead.email && !lead.website) {
+      skipped.push(item);
       continue;
     }
 
-    if (isDuplicate(lead, leads)) {
-      duplicates++;
+    if (existing.some(oldLead => isDuplicate(oldLead, lead))) {
+      skipped.push(lead);
       continue;
     }
 
-    leads.push(lead);
-    added++;
+    existing.push(lead);
+    saved.push(lead);
   }
 
-  await chrome.storage.local.set({ leads });
+  await chrome.storage.local.set({ leads: existing });
 
   return {
     success: true,
-    added,
-    duplicates,
-    total: leads.length
+    savedCount: saved.length,
+    skippedCount: skipped.length,
+    saved
   };
 }
 
-// Read saved leads
-async function getLeads() {
-  const result = await chrome.storage.local.get("leads");
-  return result.leads || [];
-}
-
-// Update lead status
-async function updateLead(id, updates) {
+async function updateLead(id, changes) {
   const leads = await getLeads();
-
   const index = leads.findIndex(lead => lead.id === id);
 
   if (index === -1) {
-    throw new Error("Lead not found.");
+    return { success: false, error: "Lead not found" };
   }
 
-  const allowedFields = [
-    "status",
-    "notes",
-    "score",
-    "requirement",
-    "service"
-  ];
-
-  for (const field of allowedFields) {
-    if (Object.hasOwn(updates, field)) {
-      leads[index][field] = updates[field];
-    }
-  }
+  leads[index] = {
+    ...leads[index],
+    ...changes,
+    id,
+    updatedAt: new Date().toISOString()
+  };
 
   await chrome.storage.local.set({ leads });
 
-  return {
-    success: true,
-    lead: leads[index]
-  };
+  return { success: true, lead: leads[index] };
 }
 
-// Delete a lead
 async function deleteLead(id) {
   const leads = await getLeads();
   const updated = leads.filter(lead => lead.id !== id);
 
-  await chrome.storage.local.set({
-    leads: updated
-  });
+  await chrome.storage.local.set({ leads: updated });
 
   return {
     success: true,
-    deleted: leads.length - updated.length
+    deleted: leads.length !== updated.length
   };
 }
 
-// Create an outreach draft
 async function createDraft(data) {
-  const name = String(data.business || "there").trim();
-  const service = String(data.service || "our services").trim();
-  const requirement = String(data.requirement || "").trim();
-
-  const message = `Hello ${name},
-
-I came across your business and noticed your requirement${requirement ? ": " + requirement : ""}.
-
-I'm reaching out from SCLOM | Office & Web Solutions.
-
-We provide professional ${service} services to help businesses improve their operations and achieve their goals.
-
-Would you be interested in discussing your requirements?
-
-Best regards,
-SCLOM Team`;
+  const drafts = (await chrome.storage.local.get("drafts")).drafts || [];
 
   const draft = {
     id: crypto.randomUUID(),
-    business: name,
-    service,
-    message,
-    status: "Pending Approval",
+    ...data,
+    status: "Draft",
     createdAt: new Date().toISOString()
   };
 
-  const result = await chrome.storage.local.get("outreachQueue");
-  const queue = result.outreachQueue || [];
+  drafts.push(draft);
+  await chrome.storage.local.set({ drafts });
 
-  queue.push(draft);
-
-  await chrome.storage.local.set({
-    outreachQueue: queue
-  });
-
-  return {
-    success: true,
-    draft
-  };
+  return { success: true, draft };
 }
 
-// Dashboard statistics
 async function getStats() {
-  const result = await chrome.storage.local.get([
+  const data = await chrome.storage.local.get([
     "leads",
-    "outreachQueue"
+    "scanResults",
+    "drafts"
   ]);
 
-  const leads = result.leads || [];
-  const queue = result.outreachQueue || [];
+  const leads = data.leads || [];
+  const scans = data.scanResults || [];
+  const drafts = data.drafts || [];
 
   return {
     totalLeads: leads.length,
-    newLeads: leads.filter(l => l.status === "New").length,
-    contacted: leads.filter(l => l.status === "Contacted").length,
-    replied: leads.filter(l => l.status === "Replied").length,
-    interested: leads.filter(l => l.status === "Interested").length,
-    pendingDrafts: queue.filter(
-      d => d.status === "Pending Approval"
-    ).length
+    totalScans: scans.length,
+    totalDrafts: drafts.length,
+    newLeads: leads.filter(lead => lead.status === "New").length
   };
 }
 
-// Central message handler
-chrome.runtime.onMessage.addListener(
-  (request, sender, sendResponse) => {
+async function saveScanResult(result) {
+  const data = await chrome.storage.local.get("scanResults");
+  const results = data.scanResults || [];
 
-    const actions = {
-      SAVE_LEADS: () => saveLeads(request.leads),
-      GET_LEADS: () => getLeads(),
-      UPDATE_LEAD: () => updateLead(request.id, request.updates),
-      DELETE_LEAD: () => deleteLead(request.id),
-      CREATE_DRAFT: () => createDraft(request.data),
-      GET_STATS: () => getStats()
-    };
+  const record = {
+    id: crypto.randomUUID(),
+    platform: normalizeText(result.platform),
+    pageUrl: normalizeText(result.pageUrl),
+    candidates: Array.isArray(result.candidates)
+      ? result.candidates
+      : [],
+    scannedAt: new Date().toISOString()
+  };
 
-    const action = actions[request?.type];
+  results.unshift(record);
 
-    if (!action) {
+  // Keep only the latest 100 scan records.
+  await chrome.storage.local.set({
+    scanResults: results.slice(0, 100)
+  });
+
+  return { success: true, record };
+}
+
+async function getScanResults() {
+  const data = await chrome.storage.local.get("scanResults");
+  return data.scanResults || [];
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  initializeStorage();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  initializeStorage();
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    try {
+      let result;
+
+      switch (message.type) {
+        case "SAVE_LEADS":
+          result = await saveLeads(message.leads || message.lead);
+          break;
+
+        case "GET_LEADS":
+          result = await getLeads();
+          break;
+
+        case "UPDATE_LEAD":
+          result = await updateLead(message.id, message.changes || {});
+          break;
+
+        case "DELETE_LEAD":
+          result = await deleteLead(message.id);
+          break;
+
+        case "CREATE_DRAFT":
+          result = await createDraft(message.data || {});
+          break;
+
+        case "GET_STATS":
+          result = await getStats();
+          break;
+
+        case "SCLOM_PLATFORM_SCAN_RESULT":
+          result = await saveScanResult(message.data || {});
+          break;
+
+        case "GET_SCAN_RESULTS":
+          result = await getScanResults();
+          break;
+
+        default:
+          result = {
+            success: false,
+            error: "Unknown message type"
+          };
+      }
+
+      sendResponse(result);
+    } catch (error) {
       sendResponse({
         success: false,
-        error: "Unknown action."
+        error: error.message || "Background operation failed"
       });
-      return false;
     }
+  })();
 
-    action()
-      .then(result => {
-        sendResponse({
-          success: true,
-          data: result
-        });
-      })
-      .catch(error => {
-        sendResponse({
-          success: false,
-          error: error.message
-        });
-      });
+  return true;
+});
 
-    return true;
-  }
-);
+initializeStorage();
