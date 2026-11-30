@@ -37,9 +37,39 @@
     <button id="searchBtn">Find Leads</button>
 
     <div class="stats">
-      <div><strong id="leadCount">0</strong><small>Saved Leads</small></div>
-      <div><strong>6</strong><small>Platforms</small></div>
+      <div>
+        <strong id="leadCount">0</strong>
+        <small>Saved Leads</small>
+      </div>
+      <div>
+        <strong>6</strong>
+        <small>Platforms</small>
+      </div>
     </div>
+
+    <hr>
+
+    <h3>Add Business Lead</h3>
+
+    <label>Business Name</label>
+    <input id="business" placeholder="Business name">
+
+    <label>Website</label>
+    <input id="website" placeholder="https://example.com">
+
+    <label>Business Email</label>
+    <input id="email" type="email" placeholder="contact@example.com">
+
+    <label>Country</label>
+    <select id="leadCountry">
+      <option>USA</option>
+      <option>UK</option>
+      <option>Canada</option>
+      <option>Australia</option>
+      <option>Pakistan</option>
+    </select>
+
+    <button id="addLeadBtn">+ Save Lead</button>
 
     <button id="dashboardBtn" class="secondary">
       Open Lead Dashboard
