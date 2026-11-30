@@ -1,21 +1,23 @@
 
-/*
- * SCLOM LeadHunter
- * Dashboard Controller
- */
-
-document.addEventListener("DOMContentLoaded", () => {
+(() => {
   "use strict";
 
-  const app = document.createElement("div");
-  app.id = "sclomDashboard";
-  app.className = "dashboard";
+  const $ = (selector) => document.querySelector(selector);
 
-  document.body.replaceChildren(app);
+  const STORAGE = {
+    leads: "leads",
+    candidates: "sclom_review_candidates",
+    drafts: "drafts",
+    scans: "scanResults"
+  };
 
-  let allLeads = [];
+  let leads = [];
+  let candidates = [];
+  let activeView = "leads";
+  let searchTerm = "";
+  let statusFilter = "All";
 
-  const escapeHTML = value =>
+  const escapeHTML = (value) =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -24,492 +26,473 @@ document.addEventListener("DOMContentLoaded", () => {
       "'": "&#39;"
     })[char]);
 
-  function formatDate(value) {
-    if (!value) return "Unknown";
+  async function readStorage() {
+    const data = await chrome.storage.local.get(Object.values(STORAGE));
 
-    const date = new Date(value);
+    leads = data[STORAGE.leads] || [];
+    candidates = data[STORAGE.candidates] || [];
 
-    return Number.isNaN(date.getTime())
-      ? "Unknown"
-      : date.toLocaleDateString();
+    return data;
   }
 
-  function renderLayout() {
-    app.innerHTML = `
-      <aside class="sidebar">
-        <div class="logo">
-          <h1>SCLOM</h1>
-          <p>LeadHunter | Office & Web Solutions</p>
-        </div>
+  async function saveStorage(key, value) {
+    await chrome.storage.local.set({ [key]: value });
+  }
 
-        <nav class="nav-menu">
-          <a href="#overview" class="active">Dashboard</a>
-          <a href="#leads">Saved Leads</a>
-          <a href="#settings">Settings</a>
-        </nav>
-      </aside>
+  function showMessage(message) {
+    const element = $("#dashboardMessage");
+    if (element) element.textContent = message;
+  }
 
-      <main class="main-content">
-        <header class="topbar">
-          <div>
-            <h2>Lead Dashboard</h2>
-            <p>Manage and review your worldwide prospects.</p>
-          </div>
+  function createLayout() {
+    document.body.innerHTML = `
+      <div class="dashboard">
+        <aside class="sidebar">
+          <h2>SCLOM</h2>
+          <p>LeadHunter</p>
 
-          <div class="topbar-actions">
-            <button class="button secondary" id="refreshBtn">
-              Refresh
-            </button>
-          </div>
-        </header>
+          <button data-view="leads">Saved Leads</button>
+          <button data-view="review">Review Prospects</button>
+          <button data-view="drafts">Outreach Drafts</button>
+          <button data-view="warmup">Account Safety</button>
+        </aside>
 
-        <section id="overview">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span>Total Leads</span>
-              <strong id="totalLeads">0</strong>
-              <small>Saved prospects</small>
-            </div>
+        <main class="main-content">
+          <header>
+            <h1 id="pageTitle">Lead Dashboard</h1>
+            <p>Worldwide Client Discovery Management</p>
+          </header>
 
-            <div class="stat-card">
-              <span>Hot Leads</span>
-              <strong id="hotLeads">0</strong>
-              <small>High relevance score</small>
-            </div>
+          <section class="stats-grid" id="statsGrid"></section>
 
-            <div class="stat-card">
-              <span>Warm Leads</span>
-              <strong id="warmLeads">0</strong>
-              <small>Potential prospects</small>
-            </div>
+          <div id="dashboardMessage" role="status"></div>
 
-            <div class="stat-card">
-              <span>Unreviewed</span>
-              <strong id="unreviewedLeads">0</strong>
-              <small>Require attention</small>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel" id="leads">
-          <div class="panel-header">
-            <div>
-              <h3>Saved Leads</h3>
-              <p>Search and manage your prospect list.</p>
-            </div>
-
-            <button class="button secondary" id="exportBtn">
-              Export CSV
-            </button>
-          </div>
-
-          <div class="filters">
-            <div>
-              <label for="searchInput">Search leads</label>
+          <section class="panel">
+            <div class="filters">
               <input
                 id="searchInput"
                 type="search"
-                placeholder="Business, email or website..."
+                placeholder="Search business, email or website"
               >
-            </div>
 
-            <div>
-              <label for="countryFilter">Country</label>
-              <select id="countryFilter">
-                <option value="">All Countries</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="statusFilter">Classification</label>
               <select id="statusFilter">
-                <option value="">All Leads</option>
-                <option value="hot">Hot</option>
-                <option value="warm">Warm</option>
-                <option value="cold">Cold</option>
-                <option value="unreviewed">Unreviewed</option>
+                <option value="All">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Interested">Interested</option>
+                <option value="Not Interested">Not Interested</option>
               </select>
+
+              <button id="exportBtn">Export CSV</button>
             </div>
-          </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Business</th>
-                  <th>Email</th>
-                  <th>Country</th>
-                  <th>Service</th>
-                  <th>Score</th>
-                  <th>Classification</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-
-              <tbody id="leadsTable">
-                <tr>
-                  <td colspan="8">Loading leads...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p id="dashboardMessage" class="status-message"></p>
-        </section>
-
-        <section class="panel" id="settings">
-          <div class="panel-header">
-            <div>
-              <h3>LeadHunter Information</h3>
-              <p>Current system information.</p>
-            </div>
-          </div>
-
-          <div class="notice">
-            Leads are stored locally in your browser.
-            Review prospect details before contacting anyone.
-            Outreach must be approved by you before sending.
-          </div>
-
-          <p style="color:#aaa;font-size:12px;">
-            SCLOM LeadHunter — Worldwide Prospect Management
-          </p>
-        </section>
-      </main>
+            <div id="contentArea"></div>
+          </section>
+        </main>
+      </div>
     `;
   }
 
-  function showMessage(message, isError = false) {
-    const element = document.getElementById("dashboardMessage");
+  function renderStats() {
+    const stats = [
+      ["Saved Leads", leads.length],
+      ["Pending Review", candidates.filter(c => c.reviewStatus === "Pending").length],
+      ["Approved Prospects", candidates.filter(c => c.reviewStatus === "Approved").length],
+      ["Outreach Drafts", 0]
+    ];
 
-    if (!element) return;
-
-    element.textContent = message;
-    element.className = isError
-      ? "status-message error-message"
-      : "status-message";
-  }
-
-  function sendMessage(message) {
-    return new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage(message, response => {
-        if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message));
-          return;
-        }
-
-        if (!response || response.success === false) {
-          reject(new Error(
-            response?.error || "Extension request failed."
-          ));
-          return;
-        }
-
-        resolve(response);
-      });
-    });
-  }
-
-  async function loadLeads() {
-    try {
-      const response = await sendMessage({
-        type: "GET_LEADS"
-      });
-
-      allLeads = Array.isArray(response.leads)
-        ? response.leads
-        : [];
-
-      updateStatistics();
-      populateCountries();
-      renderLeads();
-
-      showMessage("Dashboard data updated.");
-    } catch (error) {
-      allLeads = [];
-      updateStatistics();
-      renderLeads();
-
-      showMessage(error.message, true);
-    }
-  }
-
-  function updateStatistics() {
-    const total = allLeads.length;
-
-    const hot = allLeads.filter(
-      lead => lead.classification === "hot"
-    ).length;
-
-    const warm = allLeads.filter(
-      lead => lead.classification === "warm"
-    ).length;
-
-    const unreviewed = allLeads.filter(
-      lead =>
-        lead.classification === "unreviewed" ||
-        lead.status === "unreviewed"
-    ).length;
-
-    document.getElementById("totalLeads").textContent = total;
-    document.getElementById("hotLeads").textContent = hot;
-    document.getElementById("warmLeads").textContent = warm;
-    document.getElementById("unreviewedLeads").textContent =
-      unreviewed;
-  }
-
-  function populateCountries() {
-    const select = document.getElementById("countryFilter");
-    const previous = select.value;
-
-    const countries = [
-      ...new Set(
-        allLeads
-          .map(lead => lead.country)
-          .filter(Boolean)
-      )
-    ].sort();
-
-    select.innerHTML =
-      '<option value="">All Countries</option>';
-
-    countries.forEach(country => {
-      const option = document.createElement("option");
-      option.value = country;
-      option.textContent = country;
-      select.appendChild(option);
-    });
-
-    select.value = previous;
-  }
-
-  function getFilteredLeads() {
-    const search = document
-      .getElementById("searchInput")
-      .value.toLowerCase()
-      .trim();
-
-    const country = document.getElementById("countryFilter").value;
-    const status = document.getElementById("statusFilter").value;
-
-    return allLeads.filter(lead => {
-      const searchable = [
-        lead.businessName,
-        lead.name,
-        lead.email,
-        lead.website,
-        lead.country,
-        lead.service
-      ].join(" ").toLowerCase();
-
-      const matchesSearch = !search ||
-        searchable.includes(search);
-
-      const matchesCountry = !country ||
-        lead.country === country;
-
-      const classification =
-        lead.classification || "unreviewed";
-
-      const matchesStatus = !status ||
-        classification === status;
-
-      return (
-        matchesSearch &&
-        matchesCountry &&
-        matchesStatus
-      );
-    });
+    $("#statsGrid").innerHTML = stats.map(([label, value]) => `
+      <article class="stat-card">
+        <h3>${escapeHTML(label)}</h3>
+        <strong>${value}</strong>
+      </article>
+    `).join("");
   }
 
   function renderLeads() {
-    const tbody = document.getElementById("leadsTable");
-    const leads = getFilteredLeads();
+    const filtered = leads.filter(lead => {
+      const text = [
+        lead.business,
+        lead.email,
+        lead.website,
+        lead.country,
+        lead.platform,
+        lead.service
+      ].join(" ").toLowerCase();
 
-    if (!leads.length) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="8" class="empty-state">
-            No leads found.
-          </td>
-        </tr>
+      const matchesSearch = text.includes(searchTerm.toLowerCase());
+      const matchesStatus =
+        statusFilter === "All" || lead.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    if (!filtered.length) {
+      $("#contentArea").innerHTML = `
+        <div class="empty-state">
+          <h3>No saved leads found</h3>
+          <p>Search for prospects and save relevant business leads.</p>
+        </div>
       `;
       return;
     }
 
-    tbody.innerHTML = leads.map(lead => {
-      const classification =
-        lead.classification || "unreviewed";
+    $("#contentArea").innerHTML = `
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Business</th>
+              <th>Email</th>
+              <th>Country</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(lead => `
+              <tr>
+                <td>
+                  <strong>${escapeHTML(lead.business || "Unnamed")}</strong>
+                  <br>
+                  <small>${escapeHTML(lead.website || "")}</small>
+                </td>
+                <td>${escapeHTML(lead.email || "—")}</td>
+                <td>${escapeHTML(lead.country || "—")}</td>
+                <td>${escapeHTML(lead.service || "—")}</td>
+                <td>
+                  <select data-status-id="${escapeHTML(lead.id)}">
+                    ${["New", "Contacted", "Interested", "Not Interested"]
+                      .map(status => `
+                        <option value="${status}"
+                          ${lead.status === status ? "selected" : ""}>
+                          ${status}
+                        </option>
+                      `).join("")}
+                  </select>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button data-open-id="${escapeHTML(lead.id)}">Open</button>
+                    <button data-delete-id="${escapeHTML(lead.id)}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
 
-      const allowedStatuses = [
-        "hot",
-        "warm",
-        "cold",
-        "unreviewed"
-      ];
+  function renderReview() {
+    const pending = candidates.filter(
+      candidate => candidate.reviewStatus === "Pending"
+    );
 
-      const badge = allowedStatuses.includes(classification)
-        ? classification
-        : "unreviewed";
-
-      return `
-        <tr>
-          <td>${escapeHTML(lead.businessName || lead.name || "Unknown")}</td>
-          <td>${escapeHTML(lead.email || "—")}</td>
-          <td>${escapeHTML(lead.country || "Unknown")}</td>
-          <td>${escapeHTML(lead.service || "—")}</td>
-          <td>${Number(lead.score) || 0}</td>
-          <td>
-            <span class="status ${badge}">
-              ${escapeHTML(badge.toUpperCase())}
-            </span>
-          </td>
-          <td>${formatDate(lead.createdAt)}</td>
-          <td>
-            <div class="action-buttons">
-              <button data-action="view" data-id="${escapeHTML(lead.id)}">
-                View
-              </button>
-
-              <button data-action="delete" data-id="${escapeHTML(lead.id)}">
-                Delete
-              </button>
-            </div>
-          </td>
-        </tr>
+    if (!pending.length) {
+      $("#contentArea").innerHTML = `
+        <div class="empty-state">
+          <h3>No pending prospects</h3>
+          <p>Scanned prospects will appear here for your review.</p>
+        </div>
       `;
-    }).join("");
+      return;
+    }
+
+    $("#contentArea").innerHTML = pending.map(candidate => `
+      <article class="panel">
+        <h3>${escapeHTML(candidate.business || candidate.name || "Unknown prospect")}</h3>
+
+        <p>${escapeHTML(candidate.text || candidate.description || "")}</p>
+
+        <p>
+          Platform: ${escapeHTML(candidate.platform || "Unknown")}
+          |
+          Score: ${Number(candidate.score || 0)}/100
+          |
+          ${escapeHTML(candidate.classification || "Unclassified")}
+        </p>
+
+        <p>${escapeHTML(candidate.sourceUrl || "")}</p>
+
+        <div class="action-buttons">
+          <button data-approve-id="${escapeHTML(candidate.id)}">
+            Approve & Save
+          </button>
+          <button data-reject-id="${escapeHTML(candidate.id)}">
+            Reject
+          </button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  async function renderDrafts() {
+    const data = await chrome.storage.local.get("drafts");
+    const drafts = data.drafts || [];
+
+    if (!drafts.length) {
+      $("#contentArea").innerHTML = `
+        <div class="empty-state">
+          <h3>No outreach drafts</h3>
+          <p>Generated messages and email drafts will appear here when created.</p>
+        </div>
+      `;
+      return;
+    }
+
+    $("#contentArea").innerHTML = drafts.map(draft => `
+      <article class="panel">
+        <h3>${escapeHTML(draft.subject || "Message Draft")}</h3>
+        <p>${escapeHTML(draft.body || draft.message || "")}</p>
+        <p>Status: ${escapeHTML(draft.status || "Draft")}</p>
+      </article>
+    `).join("");
+  }
+
+  function renderWarmup() {
+    $("#contentArea").innerHTML = `
+      <div class="panel">
+        <h2>Manual Account Safety Checklist</h2>
+        <p>Use your accounts normally and follow each platform's rules.</p>
+
+        <label>
+          <input type="checkbox">
+          Review account security and login alerts
+        </label>
+
+        <label>
+          <input type="checkbox">
+          Check profile information is accurate
+        </label>
+
+        <label>
+          <input type="checkbox">
+          Review messages and respond personally
+        </label>
+
+        <label>
+          <input type="checkbox">
+          Respect opt-outs and platform limits
+        </label>
+
+        <p>No automated likes, follows, comments or fake engagement.</p>
+      </div>
+    `;
+  }
+
+  async function render() {
+    await readStorage();
+    renderStats();
+
+    const titles = {
+      leads: "Saved Leads",
+      review: "Review Prospects",
+      drafts: "Outreach Drafts",
+      warmup: "Account Safety"
+    };
+
+    $("#pageTitle").textContent = titles[activeView];
+
+    if (activeView === "leads") renderLeads();
+    if (activeView === "review") renderReview();
+    if (activeView === "drafts") await renderDrafts();
+    if (activeView === "warmup") renderWarmup();
+
+    $("#searchInput").style.display =
+      activeView === "leads" ? "" : "none";
+
+    $("#statusFilter").style.display =
+      activeView === "leads" ? "" : "none";
+
+    $("#exportBtn").style.display =
+      activeView === "leads" ? "" : "none";
+  }
+
+  async function updateLeadStatus(id, status) {
+    const lead = leads.find(item => item.id === id);
+    if (!lead) return;
+
+    lead.status = status;
+    lead.updatedAt = new Date().toISOString();
+
+    await saveStorage(STORAGE.leads, leads);
+    showMessage("Lead status updated.");
+    await render();
   }
 
   async function deleteLead(id) {
-    if (!confirm("Are you sure you want to delete this lead?")) {
+    if (!confirm("Delete this saved lead?")) return;
+
+    leads = leads.filter(lead => lead.id !== id);
+
+    await saveStorage(STORAGE.leads, leads);
+    showMessage("Lead deleted.");
+    await render();
+  }
+
+  async function approveCandidate(id) {
+    const candidate = candidates.find(item => item.id === id);
+    if (!candidate) return;
+
+    const lead = {
+      id: crypto.randomUUID(),
+      business: candidate.business || candidate.name || "",
+      website: candidate.website || "",
+      email: candidate.email || "",
+      country: candidate.country || "",
+      platform: candidate.platform || "",
+      service: candidate.service || "",
+      sourceUrl: candidate.sourceUrl || "",
+      notes: candidate.text || candidate.description || "",
+      status: "New",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    if (!lead.business && !lead.email && !lead.website) {
+      showMessage("This prospect needs a business name, email or website.");
       return;
     }
 
-    try {
-      await sendMessage({
-        type: "DELETE_LEAD",
-        id
-      });
+    const duplicate = leads.some(existing =>
+      (lead.email && existing.email?.toLowerCase() === lead.email.toLowerCase()) ||
+      (lead.website && existing.website?.replace(/\/$/, "") === lead.website.replace(/\/$/, ""))
+    );
 
-      await loadLeads();
-      showMessage("Lead deleted.");
-    } catch (error) {
-      showMessage(error.message, true);
+    if (duplicate) {
+      showMessage("This lead already exists.");
+      return;
     }
+
+    if (!confirm("Approve this prospect and save it as a lead?")) return;
+
+    leads.push(lead);
+    candidate.reviewStatus = "Approved";
+    candidate.approvedAt = new Date().toISOString();
+
+    await chrome.storage.local.set({
+      leads,
+      [STORAGE.candidates]: candidates
+    });
+
+    showMessage("Prospect approved and saved.");
+    await render();
   }
 
-  function viewLead(id) {
-    const lead = allLeads.find(item => item.id === id);
+  async function rejectCandidate(id) {
+    const candidate = candidates.find(item => item.id === id);
+    if (!candidate) return;
 
-    if (!lead) return;
+    candidate.reviewStatus = "Rejected";
+    candidate.rejectedAt = new Date().toISOString();
 
-    const details = [
-      `Business: ${lead.businessName || "Unknown"}`,
-      `Name: ${lead.name || "Unknown"}`,
-      `Email: ${lead.email || "Not available"}`,
-      `Website: ${lead.website || "Not available"}`,
-      `Country: ${lead.country || "Unknown"}`,
-      `Service: ${lead.service || "Unknown"}`,
-      `Platform: ${lead.platform || "Unknown"}`,
-      `Score: ${lead.score ?? 0}`,
-      `Description: ${lead.description || "Not available"}`,
-      `Source: ${lead.sourceUrl || "Not available"}`
-    ].join("\n\n");
+    await saveStorage(STORAGE.candidates, candidates);
 
-    alert(details);
+    showMessage("Prospect rejected.");
+    await render();
   }
 
   function exportCSV() {
-    if (!allLeads.length) {
-      showMessage("There are no leads to export.", true);
-      return;
-    }
-
-    const columns = [
-      "businessName",
-      "name",
-      "email",
-      "website",
-      "country",
-      "service",
-      "platform",
-      "score",
-      "classification",
-      "createdAt"
-    ];
-
-    const escapeCSV = value => {
-      let text = String(value ?? "");
-
-      if (/^[=+\-@\t\r]/.test(text)) {
-        text = "'" + text;
-      }
-
-      return `"${text.replace(/"/g, '""')}"`;
-    };
-
     const rows = [
-      columns.join(","),
-      ...allLeads.map(lead =>
-        columns.map(column => escapeCSV(lead[column])).join(",")
-      )
+      ["Business", "Website", "Email", "Country", "Platform", "Service", "Status"],
+      ...leads.map(lead => [
+        lead.business,
+        lead.website,
+        lead.email,
+        lead.country,
+        lead.platform,
+        lead.service,
+        lead.status
+      ])
     ];
 
-    const blob = new Blob(
-      ["\uFEFF" + rows.join("\r\n")],
-      { type: "text/csv;charset=utf-8;" }
-    );
+    const csv = rows.map(row =>
+      row.map(value =>
+        `"${String(value || "").replace(/"/g, '""')}"`
+      ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;"
+    });
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "SCLOM-Leads.csv";
+    link.download = "sclom-leads.csv";
     link.click();
 
     URL.revokeObjectURL(url);
-
-    showMessage("CSV export prepared.");
   }
 
-  function attachEvents() {
-    document.getElementById("refreshBtn")
-      .addEventListener("click", loadLeads);
+  document.addEventListener("click", async event => {
+    const target = event.target;
 
-    document.getElementById("searchInput")
-      .addEventListener("input", renderLeads);
+    if (target.dataset.view) {
+      activeView = target.dataset.view;
+      await render();
+    }
 
-    document.getElementById("countryFilter")
-      .addEventListener("change", renderLeads);
+    if (target.dataset.deleteId) {
+      await deleteLead(target.dataset.deleteId);
+    }
 
-    document.getElementById("statusFilter")
-      .addEventListener("change", renderLeads);
+    if (target.dataset.approveId) {
+      await approveCandidate(target.dataset.approveId);
+    }
 
-    document.getElementById("exportBtn")
-      .addEventListener("click", exportCSV);
+    if (target.dataset.rejectId) {
+      await rejectCandidate(target.dataset.rejectId);
+    }
 
-    document.getElementById("leadsTable")
-      .addEventListener("click", event => {
-        const button = event.target.closest("button[data-action]");
+    if (target.dataset.openId) {
+      const lead = leads.find(item => item.id === target.dataset.openId);
 
-        if (!button) return;
+      if (lead?.website) {
+        chrome.tabs.create({ url: lead.website });
+      } else if (lead?.sourceUrl) {
+        chrome.tabs.create({ url: lead.sourceUrl });
+      } else {
+        showMessage("No website or source link is available.");
+      }
+    }
+  });
 
-        const id = button.dataset.id;
-        const action = button.dataset.action;
+  document.addEventListener("change", async event => {
+    if (event.target.id === "statusFilter") {
+      statusFilter = event.target.value;
+      renderLeads();
+    }
 
-        if (action === "view") {
-          viewLead(id);
-        }
+    if (event.target.dataset.statusId) {
+      await updateLeadStatus(
+        event.target.dataset.statusId,
+        event.target.value
+      );
+    }
+  });
 
-        if (action === "delete") {
-          deleteLead(id);
-        }
-      });
+  document.addEventListener("input", event => {
+    if (event.target.id === "searchInput") {
+      searchTerm = event.target.value;
+      renderLeads();
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (event.target.id === "exportBtn") {
+      exportCSV();
+    }
+  });
+
+  async function initialize() {
+    createLayout();
+    await render();
   }
 
-  renderLayout();
-  attachEvents();
-  loadLeads();
-});
+  document.addEventListener("DOMContentLoaded", initialize);
+})();
