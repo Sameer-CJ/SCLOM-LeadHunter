@@ -1,4 +1,3 @@
-
 {
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
@@ -47,6 +46,7 @@
       "js": [
         "lead-engine.js",
         "content.js",
+        "review-engine.js",
         "platform-adapters.js"
       ],
       "run_at": "document_idle",
