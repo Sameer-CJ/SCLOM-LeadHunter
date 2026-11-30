@@ -16,6 +16,7 @@
   let activeView = "leads";
   let searchTerm = "";
   let statusFilter = "All";
+  let draftsCount = 0;
 
   const escapeHTML = (value) =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -31,6 +32,7 @@
 
     leads = data[STORAGE.leads] || [];
     candidates = data[STORAGE.candidates] || [];
+    draftsCount = (data[STORAGE.drafts] || []).length;
 
     return data;
   }
@@ -98,7 +100,7 @@
       ["Saved Leads", leads.length],
       ["Pending Review", candidates.filter(c => c.reviewStatus === "Pending").length],
       ["Approved Prospects", candidates.filter(c => c.reviewStatus === "Approved").length],
-      ["Outreach Drafts", 0]
+      ["Outreach Drafts", draftsCount]
     ];
 
     $("#statsGrid").innerHTML = stats.map(([label, value]) => `
@@ -339,12 +341,12 @@
 
     const lead = {
       id: crypto.randomUUID(),
-      business: candidate.business || candidate.name || "",
+      business: candidate.business || candidate.name || `${candidate.platform || "Public"} Prospect`,
       website: candidate.website || "",
       email: candidate.email || "",
       country: candidate.country || "",
       platform: candidate.platform || "",
-      service: candidate.service || "",
+      service: candidate.service || candidate.services?.[0] || "",
       sourceUrl: candidate.sourceUrl || "",
       notes: candidate.text || candidate.description || "",
       status: "New",
@@ -352,8 +354,8 @@
       updatedAt: new Date().toISOString()
     };
 
-    if (!lead.business && !lead.email && !lead.website) {
-      showMessage("This prospect needs a business name, email or website.");
+    if (!lead.sourceUrl && !lead.email && !lead.website) {
+      showMessage("This prospect needs a source link, email or website before approval.");
       return;
     }
 
