@@ -446,10 +446,17 @@
       return;
     }
 
-    const duplicate = leads.some(existing =>
-      (lead.email && existing.email?.toLowerCase() === lead.email.toLowerCase()) ||
-      (lead.website && existing.website?.replace(/\/$/, "") === lead.website.replace(/\/$/, ""))
-    );
+    const duplicate = leads.some(existing => {
+      const sameEmail = lead.email &&
+        existing.email?.toLowerCase() === lead.email.toLowerCase();
+      const sameWebsite = lead.website &&
+        existing.website?.replace(/\/$/, "") === lead.website.replace(/\/$/, "");
+      const sameSourcePost = lead.sourceUrl &&
+        existing.sourceUrl === lead.sourceUrl &&
+        String(existing.notes || "").slice(0, 180).toLowerCase() ===
+          String(lead.notes || "").slice(0, 180).toLowerCase();
+      return sameEmail || sameWebsite || sameSourcePost;
+    });
 
     if (duplicate) {
       showMessage("This lead already exists.");
@@ -599,12 +606,12 @@
 
     const safeCell = value => {
       let text = String(value ?? "");
-      if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+      if (/^[\\s]*[=+\\-@]/.test(text)) text = "'" + text;
       return "\"" + text.replace(/"/g, '""') + "\"";
     };
 
-    const csv = rows.map(row => row.map(safeCell).join(",")).join("\\n");
-    const blob = new Blob(["\\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const csv = rows.map(row => row.map(safeCell).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -613,9 +620,8 @@
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showMessage(`Exported ${exportLeads.length} filtered leads to CSV.`);
+    showMessage("Exported " + exportLeads.length + " filtered leads to CSV.");
   }
-
   document.addEventListener("click", async event => {
     const target = event.target;
 
