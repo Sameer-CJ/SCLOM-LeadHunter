@@ -8,7 +8,8 @@
     leads: "leads",
     candidates: "sclom_review_candidates",
     drafts: "drafts",
-    scans: "scanResults"
+    scans: "scanResults",
+    outreach: "sclom_outreach_data"
   };
 
   let leads = [];
@@ -32,7 +33,7 @@
 
     leads = data[STORAGE.leads] || [];
     candidates = data[STORAGE.candidates] || [];
-    draftsCount = (data[STORAGE.drafts] || []).length;
+    draftsCount = (data[STORAGE.outreach]?.drafts || data[STORAGE.drafts] || []).length;
 
     return data;
   }
@@ -232,8 +233,8 @@
   }
 
   async function renderDrafts() {
-    const data = await chrome.storage.local.get("drafts");
-    const drafts = data.drafts || [];
+    const data = await chrome.storage.local.get([STORAGE.outreach, STORAGE.drafts]);
+    const drafts = data[STORAGE.outreach]?.drafts || data[STORAGE.drafts] || [];
 
     if (!drafts.length) {
       $("#contentArea").innerHTML = `
