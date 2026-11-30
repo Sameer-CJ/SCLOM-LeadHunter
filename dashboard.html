@@ -9,121 +9,21 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>SCLOM LeadHunter</title>
+  <meta
+    name="description"
+    content="SCLOM LeadHunter worldwide prospect management dashboard."
+  >
 
-  <link rel="stylesheet" href="popup.css">
+  <title>SCLOM LeadHunter Dashboard</title>
 
-  <!-- Engines load before popup controller -->
-  <script src="lead-engine.js" defer></script>
-  <script src="search-engine.js" defer></script>
-  <script src="popup.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css">
+
+  <script src="dashboard.js" defer></script>
 </head>
 
 <body>
-  <div class="container">
-
-    <header>
-      <h1>SCLOM</h1>
-      <p>LeadHunter | Worldwide Client Discovery</p>
-    </header>
-
-    <section class="section">
-      <h2>Find Worldwide Clients</h2>
-
-      <label for="industry">Industry / Custom Keyword</label>
-      <input
-        type="text"
-        id="industry"
-        placeholder="Example: Clothing business"
-      >
-
-      <label for="country">Target Country</label>
-      <select id="country">
-        <option value="Worldwide">Worldwide</option>
-        <option value="United States">United States</option>
-        <option value="United Kingdom">United Kingdom</option>
-        <option value="Canada">Canada</option>
-        <option value="Australia">Australia</option>
-        <option value="Pakistan">Pakistan</option>
-        <option value="United Arab Emirates">UAE</option>
-        <option value="Saudi Arabia">Saudi Arabia</option>
-        <option value="Germany">Germany</option>
-        <option value="France">France</option>
-        <option value="Netherlands">Netherlands</option>
-        <option value="New Zealand">New Zealand</option>
-      </select>
-
-      <label for="service">SCLOM Service</label>
-      <select id="service">
-        <option value="">Select a Service</option>
-        <option value="Online Media Management">Online Media Management</option>
-        <option value="Digital Marketing">Digital Marketing</option>
-        <option value="Digital Direct Marketing">Digital Direct Marketing</option>
-        <option value="PDF Conversion">PDF Conversion</option>
-        <option value="Document Formatting">Document Formatting</option>
-        <option value="Copy Paste Tasks">Copy Paste Tasks</option>
-        <option value="Web Development">Web Development</option>
-        <option value="Excel to PDF">Excel to PDF</option>
-        <option value="Web Design">Web Design</option>
-        <option value="Data Entry">Data Entry</option>
-        <option value="Microsoft Office">Microsoft Office</option>
-        <option value="Account Management">Account Management</option>
-        <option value="Typing">Typing</option>
-      </select>
-
-      <button id="searchBtn">
-        Find Worldwide Clients
-      </button>
-    </section>
-
-    <div class="stats">
-      <span>Saved Leads</span>
-      <strong id="leadCount">0</strong>
-    </div>
-
-    <section class="section">
-      <h2>Add Business Lead</h2>
-
-      <label for="business">Business Name</label>
-      <input
-        type="text"
-        id="business"
-        placeholder="Business name"
-      >
-
-      <label for="website">Website</label>
-      <input
-        type="text"
-        id="website"
-        placeholder="https://example.com"
-      >
-
-      <label for="email">Business Email</label>
-      <input
-        type="email"
-        id="email"
-        placeholder="business@example.com"
-      >
-
-      <button id="saveLeadBtn">
-        Save Lead
-      </button>
-    </section>
-
-    <button id="dashboardBtn">
-      Open Lead Dashboard
-    </button>
-
-    <p
-      id="statusMessage"
-      class="status-message"
-      aria-live="polite"
-    ></p>
-
-    <footer>
-      SCLOM LeadHunter | Smart Client Discovery
-    </footer>
-
-  </div>
+  <noscript>
+    SCLOM LeadHunter requires JavaScript to operate.
+  </noscript>
 </body>
 </html>
