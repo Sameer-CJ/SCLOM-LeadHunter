@@ -76,12 +76,14 @@ function isDuplicate(existing, incoming) {
     incoming.website.toLowerCase().replace(/\/$/, "") ===
       existing.website.toLowerCase().replace(/\/$/, "");
 
-  const sourceMatch =
+  const sourceAndContentMatch =
     incoming.sourceUrl &&
     existing.sourceUrl &&
-    incoming.sourceUrl === existing.sourceUrl;
+    incoming.sourceUrl === existing.sourceUrl &&
+    normalizeText(incoming.notes).slice(0, 180).toLowerCase() ===
+      normalizeText(existing.notes).slice(0, 180).toLowerCase();
 
-  return emailMatch || websiteMatch || sourceMatch;
+  return emailMatch || websiteMatch || sourceAndContentMatch;
 }
 
 async function getLeads() {
