@@ -340,6 +340,12 @@
 
     await saveChromeStorage(data);
 
+    if (globalThis.chrome?.alarms?.create) {
+      await chrome.alarms.create(`sclom-followup-${followUp.id}`, {
+        when: date.getTime()
+      });
+    }
+
     return followUp;
   }
 
@@ -366,6 +372,10 @@
     item.completedAt = new Date().toISOString();
 
     await saveChromeStorage(data);
+
+    if (globalThis.chrome?.alarms?.clear) {
+      await chrome.alarms.clear(`sclom-followup-${id}`);
+    }
 
     return item;
   }
