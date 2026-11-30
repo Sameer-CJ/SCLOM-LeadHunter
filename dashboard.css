@@ -221,7 +221,7 @@ button {
 
 .filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(130px, 1fr));
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -261,7 +261,7 @@ select option {
   background: var(--panel);
 }
 
-.table-wrap {
+.table-wrapper {
   width: 100%;
   overflow-x: auto;
 }
