@@ -33,17 +33,31 @@ function normalizeText(value) {
   return String(value || "").trim();
 }
 
+function normalizeWebUrl(value) {
+  const input = normalizeText(value);
+  if (!input) return "";
+  try {
+    const url = new URL(input);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function normalizeLead(lead) {
   return {
     id: lead.id || crypto.randomUUID(),
     business: normalizeText(lead.business || lead.name),
-    website: normalizeText(lead.website),
+    website: normalizeWebUrl(lead.website),
     email: normalizeText(lead.email).toLowerCase(),
     country: normalizeText(lead.country),
-    platform: normalizeText(lead.platform),
-    service: normalizeText(lead.service),
-    sourceUrl: normalizeText(lead.sourceUrl),
-    notes: normalizeText(lead.notes),
+    platform: normalizeText(lead.platform || lead.source),
+    service: normalizeText(lead.service || lead.services?.[0]),
+    services: Array.isArray(lead.services) ? lead.services : [],
+    score: Math.max(0, Math.min(100, Number(lead.score) || 0)),
+    priority: normalizeText(lead.priority || lead.classification),
+    sourceUrl: normalizeWebUrl(lead.sourceUrl),
+    notes: normalizeText(lead.notes || lead.requirement || lead.text),
     status: lead.status || "New",
     createdAt: lead.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -62,7 +76,12 @@ function isDuplicate(existing, incoming) {
     incoming.website.toLowerCase().replace(/\/$/, "") ===
       existing.website.toLowerCase().replace(/\/$/, "");
 
-  return emailMatch || websiteMatch;
+  const sourceMatch =
+    incoming.sourceUrl &&
+    existing.sourceUrl &&
+    incoming.sourceUrl === existing.sourceUrl;
+
+  return emailMatch || websiteMatch || sourceMatch;
 }
 
 async function getLeads() {
@@ -161,17 +180,24 @@ async function getStats() {
   const data = await chrome.storage.local.get([
     "leads",
     "scanResults",
+    "sclom_outreach_data",
     "drafts"
   ]);
 
   const leads = data.leads || [];
   const scans = data.scanResults || [];
-  const drafts = data.drafts || [];
+  const outreachDrafts = data.sclom_outreach_data?.drafts;
+  const drafts = Array.isArray(outreachDrafts)
+    ? outreachDrafts
+    : (data.drafts || []);
 
   return {
     totalLeads: leads.length,
     totalScans: scans.length,
     totalDrafts: drafts.length,
+    pendingDrafts: drafts.filter(draft =>
+      ["pending_approval", "Pending Approval"].includes(draft.status)
+    ).length,
     newLeads: leads.filter(lead => lead.status === "New").length
   };
 }
