@@ -13,7 +13,9 @@
 
   async function refreshCount() {
     const data = await chrome.storage.local.get("leads");
-    $("leadCount").textContent = (data.leads || []).length;
+    const leads = Array.isArray(data.leads) ? data.leads : [];
+    const count = $("leadCount");
+    if (count) count.textContent = String(leads.length);
   }
 
   function selectedOptions() {
@@ -71,32 +73,44 @@
   }
 
   async function saveManualLead() {
-    const business = value("business");
-    const website = value("website");
-    const email = value("email");
-    if (!business && !website && !email) {
-      status("Enter a business name, website or email.", true);
-      return;
+    try {
+      const business = value("business");
+      const website = value("website");
+      const email = value("email");
+      if (!business && !website && !email) {
+        status("Enter a business name, website or email.", true);
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status("Enter a valid email address.", true);
+        return;
+      }
+      if (website) {
+        let parsed;
+        try { parsed = new URL(website); }
+        catch { throw new Error("Enter a valid website URL including https://."); }
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("Website must use http:// or https://.");
+        }
+      }
+      const lead = {
+        business, website, email: email.toLowerCase(),
+        country: value("country"), service: value("service"),
+        platform: "Manual", status: "New"
+      };
+      const result = await chrome.runtime.sendMessage({ type: "SAVE_LEADS", lead });
+      if (!result?.success || result.savedCount !== 1) {
+        status("Lead already exists or could not be saved.", true);
+        return;
+      }
+      $("business").value = "";
+      $("website").value = "";
+      $("email").value = "";
+      await refreshCount();
+      status("Lead saved successfully.");
+    } catch (error) {
+      status(error?.message || "Could not save this lead. Please try again.", true);
     }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      status("Enter a valid email address.", true);
-      return;
-    }
-    const lead = {
-      business, website, email: email.toLowerCase(),
-      country: value("country"), service: value("service"),
-      platform: "Manual", status: "New"
-    };
-    const result = await chrome.runtime.sendMessage({ type: "SAVE_LEADS", lead });
-    if (!result?.success || result.savedCount !== 1) {
-      status("Lead already exists or could not be saved.", true);
-      return;
-    }
-    $("business").value = "";
-    $("website").value = "";
-    $("email").value = "";
-    await refreshCount();
-    status("Lead saved successfully.");
   }
 
   function initialize() {
@@ -106,7 +120,9 @@
     $("dashboardBtn").addEventListener("click", () => {
       chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
     });
-    refreshCount();
+    refreshCount().catch(error => {
+      status(error?.message || "Could not load saved lead count.", true);
+    });
   }
   document.addEventListener("DOMContentLoaded", initialize);
 })();
