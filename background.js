@@ -90,7 +90,9 @@ function isDuplicate(existing, incoming) {
 
 async function getLeads() {
   const data = await chrome.storage.local.get("leads");
-  return Array.isArray(data.leads) ? data.leads : [];
+  return Array.isArray(data.leads)
+    ? data.leads.filter(lead => lead && typeof lead === "object" && !Array.isArray(lead))
+    : [];
 }
 
 async function saveLeads(input) {
@@ -212,12 +214,17 @@ async function getStats() {
     "drafts"
   ]);
 
-  const leads = Array.isArray(data.leads) ? data.leads : [];
-  const scans = Array.isArray(data.scanResults) ? data.scanResults : [];
+  const leads = Array.isArray(data.leads)
+    ? data.leads.filter(lead => lead && typeof lead === "object" && !Array.isArray(lead))
+    : [];
+  const scans = Array.isArray(data.scanResults)
+    ? data.scanResults.filter(scan => scan && typeof scan === "object" && !Array.isArray(scan))
+    : [];
   const outreachDrafts = data.sclom_outreach_data?.drafts;
-  const drafts = Array.isArray(outreachDrafts)
+  const rawDrafts = Array.isArray(outreachDrafts)
     ? outreachDrafts
     : (Array.isArray(data.drafts) ? data.drafts : []);
+  const drafts = rawDrafts.filter(draft => draft && typeof draft === "object" && !Array.isArray(draft));
 
   return {
     totalLeads: leads.length,
@@ -231,15 +238,20 @@ async function getStats() {
 }
 
 async function saveScanResult(result) {
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    return { success: false, error: "Invalid scan result." };
+  }
   const data = await chrome.storage.local.get("scanResults");
-  const results = Array.isArray(data.scanResults) ? data.scanResults : [];
+  const results = Array.isArray(data.scanResults)
+    ? data.scanResults.filter(scan => scan && typeof scan === "object" && !Array.isArray(scan))
+    : [];
 
   const record = {
     id: crypto.randomUUID(),
     platform: normalizeText(result.platform),
-    pageUrl: normalizeText(result.pageUrl),
+    pageUrl: normalizeWebUrl(result.pageUrl),
     candidates: Array.isArray(result.candidates)
-      ? result.candidates
+      ? result.candidates.filter(candidate => candidate && typeof candidate === "object" && !Array.isArray(candidate)).slice(0, 500)
       : [],
     scannedAt: new Date().toISOString()
   };
@@ -256,7 +268,9 @@ async function saveScanResult(result) {
 
 async function getScanResults() {
   const data = await chrome.storage.local.get("scanResults");
-  return Array.isArray(data.scanResults) ? data.scanResults : [];
+  return Array.isArray(data.scanResults)
+    ? data.scanResults.filter(scan => scan && typeof scan === "object" && !Array.isArray(scan))
+    : [];
 }
 
 async function restoreFollowUpAlarms() {
