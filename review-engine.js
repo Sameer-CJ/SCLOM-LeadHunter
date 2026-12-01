@@ -90,7 +90,7 @@
 
   async function getCandidates() {
     const data = await chrome.storage.local.get(STORAGE_KEY);
-    return data[STORAGE_KEY] || [];
+    return Array.isArray(data[STORAGE_KEY]) ? data[STORAGE_KEY] : [];
   }
 
   async function saveCandidates(candidates) {
