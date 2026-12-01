@@ -610,3 +610,27 @@ a:focus-visible {
     display: none;
   }
 }
+
+
+/* Backup and restore workspace */
+.backup-panel {
+  margin-bottom: 18px;
+}
+.backup-panel h2 {
+  margin-bottom: 10px;
+}
+.backup-panel input[type="file"] {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: var(--panel-light);
+  color: var(--white);
+}
+.backup-warning {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
