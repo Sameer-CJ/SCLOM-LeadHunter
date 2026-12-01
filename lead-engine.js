@@ -321,7 +321,8 @@ const SCLOM_LEAD_ENGINE = (() => {
     return {
       qualified,
       rejected,
-      total: Math.min(leads.length, 500),
+      total: leads.length,
+      processedCount: Math.min(leads.length, 500),
       truncated: leads.length > 500,
       qualifiedCount: qualified.length,
       rejectedCount: rejected.length
