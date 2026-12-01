@@ -37,7 +37,7 @@
     const p = PLATFORMS.find(item => item.id === platform);
     if (!p) throw new Error("Unknown search channel.");
     const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, COUNTRIES, "-course -tutorial -training"].filter(Boolean).join(" ");
-    return {businessType:"SCLOM",service,platform:p.name,query,url:searchUrl(query),country:"Worldwide"};
+    return {businessType:"SCLOM",service,serviceTerms:row[1],platform:p.name,query,url:searchUrl(query),country:"Worldwide"};
   }
   function buildBajwa(platform) {
     const p = PLATFORMS.find(item => item.id === platform);
