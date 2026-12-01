@@ -36,6 +36,24 @@
     }
     try {
       status("Preparing targeted public searches for USA, UK, Canada and Australia...");
+      // Persist the user's latest discovery preferences and a bounded search history.
+      const stored = await chrome.storage.local.get(["settings", "searchHistory"]);
+      const previousSettings = stored.settings && typeof stored.settings === "object" && !Array.isArray(stored.settings)
+        ? stored.settings
+        : {};
+      const previousHistory = Array.isArray(stored.searchHistory) ? stored.searchHistory : [];
+      const searchRecord = {
+        id: crypto.randomUUID(),
+        keyword: options.keyword,
+        country: options.country,
+        service: options.service,
+        platform: "All 6 channels",
+        createdAt: new Date().toISOString()
+      };
+      await chrome.storage.local.set({
+        settings: { ...previousSettings, country: options.country, service: options.service, industry: options.keyword },
+        searchHistory: [searchRecord, ...previousHistory].slice(0, 200)
+      });
       const opened = await globalThis.SCLOM_SEARCH_ENGINE.openAllSearches(options);
       const failed = Array.isArray(opened.failed) ? opened.failed : [];
       if (!opened.length) {
