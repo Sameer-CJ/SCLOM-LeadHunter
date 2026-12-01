@@ -409,8 +409,8 @@ async function handleCampaignPage(tabId) {
   const index = tasks.findIndex(item => item && item.tabId === tabId);
   if (index < 0) return;
   const [task] = tasks.splice(index, 1);
-  await new Promise(resolve => setTimeout(resolve, 1500));
   await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks});
+  await new Promise(resolve => setTimeout(resolve, 1500));
   try {
     const response = await chrome.tabs.sendMessage(tabId, {type:"SCLOM_AUTO_COLLECT_PAGE",task});
     const candidates = Array.isArray(response?.candidates) ? response.candidates : [];
@@ -431,6 +431,10 @@ async function handleCampaignPage(tabId) {
     const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
     for (const lead of (savedResult.saved || [])) {
       if (drafts.some(d => d && d.leadId === lead.id && d.status !== "rejected")) continue;
+      const normalizedEmail = String(lead.email || "").trim().toLowerCase();
+      const normalizedContact = String(lead.sourceUrl || "").trim().toLowerCase();
+      if (normalizedEmail && (outreach.unsubscribedEmails || []).map(x => String(x).toLowerCase()).includes(normalizedEmail)) continue;
+      if (normalizedContact && (outreach.unsubscribedContacts || []).map(x => String(x).toLowerCase()).includes(normalizedContact)) continue;
       const message = lead.messageDraft;
       if (!message) continue;
       if (lead.email) {
