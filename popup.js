@@ -142,6 +142,13 @@
     }
   }
 
+  async function recordCampaignSearch(businessType, country, service) {
+    const stored = await chrome.storage.local.get("searchHistory");
+    const history = Array.isArray(stored.searchHistory) ? stored.searchHistory : [];
+    history.unshift({id:crypto.randomUUID(),businessType,country,service,keyword:"",platform:"All 6 channels",createdAt:new Date().toISOString()});
+    await chrome.storage.local.set({searchHistory:history.slice(0,200)});
+  }
+
   async function runCampaign() {
     const node=$("campaignStatus"); if(node) node.textContent="Searching SCLOM service buyers in "+(value("country")||"Worldwide")+"...";
     try {
