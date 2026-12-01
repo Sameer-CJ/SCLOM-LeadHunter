@@ -53,20 +53,29 @@
     document.body.innerHTML = `
       <div class="dashboard">
         <aside class="sidebar">
-          <h2>SCLOM</h2>
-          <p>LeadHunter</p>
+          <div class="logo">
+            <h1>SCLOM</h1>
+            <p>LeadHunter · Client Workspace</p>
+          </div>
 
-          <button data-view="leads">Saved Leads</button>
-          <button data-view="review">Review Prospects</button>
-          <button data-view="drafts">Outreach Drafts</button>
-          <button data-view="followups">Follow-ups</button>
-          <button data-view="warmup">Account Safety</button>
+          <nav class="nav-menu" aria-label="Dashboard navigation">
+            <button type="button" data-view="leads" class="active">Saved Leads</button>
+            <button type="button" data-view="review">Review Prospects</button>
+            <button type="button" data-view="drafts">Outreach Drafts</button>
+            <button type="button" data-view="followups">Follow-ups</button>
+            <button type="button" data-view="warmup">Account Safety</button>
+          </nav>
         </aside>
 
         <main class="main-content">
-          <header>
-            <h1 id="pageTitle">Lead Dashboard</h1>
-            <p>Worldwide Client Discovery Management</p>
+          <header class="topbar">
+            <div>
+              <h2 id="pageTitle">Lead Dashboard</h2>
+              <p>Worldwide Client Discovery Management</p>
+            </div>
+            <div class="topbar-actions">
+              <span class="workspace-label">SCLOM Workspace</span>
+            </div>
           </header>
 
           <section class="stats-grid" id="statsGrid"></section>
