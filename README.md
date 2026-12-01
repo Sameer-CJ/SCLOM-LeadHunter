@@ -39,7 +39,8 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 - Drafts remain pending approval until explicitly approved.
 - Approval does not send a message. Sending is manual; the dashboard can record a manually completed send.
 - Email drafts require a valid address and respect the opt-out list.
-- Follow-up reminders are stored locally and can be marked complete.\n- Account-safety checklist progress is saved locally between dashboard sessions.
+- Follow-up reminders are stored locally and can be marked complete.
+- Account-safety checklist progress is saved locally between dashboard sessions.
 - No automated likes, follows, comments, bulk messaging or fake engagement.
 
 ## Installation (developer mode)
