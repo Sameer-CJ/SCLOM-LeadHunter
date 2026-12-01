@@ -2,8 +2,6 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const value = id => ($(id)?.value || "").trim();
-  const TARGET_COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan"];
-
   function status(message, error = false) {
     const node = $("statusMessage");
     if (!node) return;
@@ -18,87 +16,6 @@
       : [];
     const count = $("leadCount");
     if (count) count.textContent = String(leads.length);
-  }
-
-  function selectedOptions() {
-    return {
-      keyword: value("industry"),
-      country: value("country") || "Worldwide",
-      service: value("service")
-    };
-  }
-
-  async function findBuyers() {
-    const options = selectedOptions();
-    if (!options.service) {
-      status("Select one of the 13 SCLOM services first.", true);
-      return;
-    }
-    try {
-      status("Preparing SCLOM searches for " + options.country + "...");
-      // Persist the user's latest discovery preferences and a bounded search history.
-      const stored = await chrome.storage.local.get(["settings", "searchHistory"]);
-      const previousSettings = stored.settings && typeof stored.settings === "object" && !Array.isArray(stored.settings)
-        ? stored.settings
-        : {};
-      const previousHistory = Array.isArray(stored.searchHistory) ? stored.searchHistory : [];
-      const searchRecord = {
-        id: crypto.randomUUID(),
-        keyword: options.keyword,
-        country: options.country,
-        service: options.service,
-        platform: "All 6 channels",
-        businessType: "SCLOM",
-        createdAt: new Date().toISOString()
-      };
-      await chrome.storage.local.set({
-        settings: { ...previousSettings, country: options.country, targetCountry: options.country, service: options.service, industry: options.keyword },
-        searchHistory: [searchRecord, ...previousHistory].slice(0, 200)
-      });
-      const opened = await globalThis.SCLOM_SEARCH_ENGINE.openAllSearches(options);
-      const failed = Array.isArray(opened.failed) ? opened.failed : [];
-      if (!opened.length) {
-        status("No search tabs could be opened. Check Chrome permissions and try again.", true);
-        return;
-      }
-      const summary = opened.length + " of 6 search tabs opened successfully.";
-      status(failed.length
-        ? summary + " " + failed.length + " could not open: " + failed.map(item => item.platform).join(", ") + ". Review the available results manually."
-        : summary + " Review the results manually.");
-    } catch (error) {
-      status(error.message || "Could not open search tabs.", true);
-    }
-  }
-
-  async function scanCurrentPage() {
-    try {
-      if (!value("service")) throw new Error("Select a SCLOM service before scanning.");
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.id || !tab.url) throw new Error("No active browser tab found.");
-      const supported = ["google.com", "linkedin.com", "facebook.com", "instagram.com", "tiktok.com"];
-      const host = new URL(tab.url).hostname;
-      if (!supported.some(domain => host === domain || host.endsWith("." + domain))) {
-        throw new Error("Open a Google, LinkedIn, Facebook, Instagram or TikTok page first.");
-      }
-      status("Reviewing visible public page content...");
-      const result = await chrome.tabs.sendMessage(tab.id, {
-        type: "SCLOM_SCAN_VISIBLE_PAGE",
-        country: value("country"),
-        service: value("service")
-      });
-      if (!result?.success) throw new Error(result?.error || "No matching buyer posts found.");
-      // Keep only a country detected from the prospect itself.
-      // The selected country is a search preference, not proof of a prospect's location.
-      const candidates = result.leads || [];
-      if (!candidates.length) {
-        status("No clear buyer-intent posts matching the selected service were found.");
-        return;
-      }
-      const saved = await globalThis.SCLOM_REVIEW_ENGINE.saveCandidates(candidates);
-      status("Found " + candidates.length + " possible buyers. " + saved.addedCount + " new prospects added to Review Prospects.");
-    } catch (error) {
-      status(error.message || "Could not scan this page. Refresh the page and try again.", true);
-    }
   }
 
   async function saveManualLead() {
@@ -142,31 +59,6 @@
     }
   }
 
-  async function recordCampaignSearch(businessType, country, service) {
-    const stored = await chrome.storage.local.get("searchHistory");
-    const history = Array.isArray(stored.searchHistory) ? stored.searchHistory : [];
-    history.unshift({id:crypto.randomUUID(),businessType,country,service,keyword:"",platform:"All 6 channels",createdAt:new Date().toISOString()});
-    await chrome.storage.local.set({searchHistory:history.slice(0,200)});
-  }
-
-  async function runCampaign() {
-    const node=$("campaignStatus"); if(node) node.textContent="Searching SCLOM service buyers in "+(value("country")||"Worldwide")+"...";
-    try {
-      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_SCLOM",country:value("country")||"Worldwide"});
-      if(!result?.opened) throw new Error(result?.error||"SCLOM search could not start.");
-      await recordCampaignSearch("SCLOM",value("country")||"Worldwide","All 13 SCLOM services");
-      if(node) node.textContent=result.opened.length+" of "+result.total+" SCLOM search tabs opened. Bajwa data is kept separate.";
-    } catch(error) { if(node) node.textContent=error.message||"SCLOM search failed."; }
-  }
-  async function runBajwa() {
-    const node=$("campaignStatus"); if(node) node.textContent="Searching Pakistan-only Bajwa fabric and garment buyers...";
-    try {
-      const result=await chrome.runtime.sendMessage({type:"BAJWA_CAMPAIGN_RUN_NOW"});
-      if(!result?.opened) throw new Error(result?.error||"Bajwa search could not start.");
-      await recordCampaignSearch("BAJWA","Pakistan","Fabric & Garments");
-      if(node) node.textContent=result.opened.length+" of "+result.total+" Bajwa search tabs opened. These prospects go only to the Bajwa Industries workspace.";
-    } catch(error) { if(node) node.textContent=error.message||"Bajwa search failed."; }
-  }
   async function runFullCycle() {
     const node=$("campaignStatus");
     const button=$("fullCycleBtn");
