@@ -614,7 +614,7 @@
     ];
     const escapeCell = value => {
       let safe = String(value ?? "");
-      if (/^[\\s]*[=+\\-@\\t\\r]/.test(safe)) safe = "'" + safe;
+      if (/^[\s]*[=+\-@\t\r]/.test(safe)) safe = "'" + safe;
       return safe.replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[char]);
@@ -626,7 +626,7 @@
     }).join("") + "</tr>").join("");
     const html = '<html><head><meta charset="UTF-8"></head><body><table><thead><tr>' +
       header + '</tr></thead><tbody>' + body + '</tbody></table></body></html>';
-    const blob = new Blob(["\\uFEFF", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
