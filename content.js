@@ -102,10 +102,14 @@
   ]
 };
   const BUYING_INTENT = [
-    "looking for", "need a", "need someone", "need help", "hiring",
-    "want to hire", "seeking", "recommend someone", "anyone know",
-    "looking to hire", "project", "require a", "freelancer needed"
+    "looking to hire","want to hire","need to hire","freelancer needed",
+    "need someone to build","need someone to design","need a website",
+    "website redesign needed","need social media manager","need data entry help",
+    "need a virtual assistant","need document formatting","need pdf conversion",
+    "looking for a freelancer","need a freelancer","looking for an agency",
+    "need an agency","want to outsource","request for proposal","need help with"
   ];
+  const SELLER_INTENT = ["we offer","our services","our portfolio","hire our team","we provide services","our agency offers","looking for clients","seeking clients","available for work","fabric supplier","textile supplier","we sell fabric","we supply fabric","fabric for sale","buy fabric online","fabric shop","fabric store"];
   const WEAK_INTENT = ["learn web design", "web design course", "tutorial", "tips for", "how to become"];
 
   function platform() {
@@ -140,6 +144,7 @@
       const lower = normalize(text);
       const service = getService(text, requestedService);
       if (!service || !BUYING_INTENT.some(term => lower.includes(term))) continue;
+      if (SELLER_INTENT.some(term => lower.includes(term))) continue;
       if (WEAK_INTENT.some(term => lower.includes(term)) && !/need|hiring|looking to hire|freelancer needed/.test(lower)) continue;
       const score = Math.min(100, 45 + (lower.length > 150 ? 10 : 0) + (/(budget|paid|urgent|asap|deadline)/.test(lower) ? 15 : 0));
       const heading = node.querySelector("h1, h2, h3, [role='heading']");
