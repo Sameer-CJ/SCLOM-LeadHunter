@@ -90,7 +90,9 @@
 
   async function getCandidates() {
     const data = await chrome.storage.local.get(STORAGE_KEY);
-    return Array.isArray(data[STORAGE_KEY]) ? data[STORAGE_KEY] : [];
+    return Array.isArray(data[STORAGE_KEY])
+      ? data[STORAGE_KEY].filter(item => item && typeof item === "object" && !Array.isArray(item))
+      : [];
   }
 
   async function saveCandidates(candidates) {
@@ -102,7 +104,7 @@
     const added = [];
 
     for (const candidate of incoming) {
-      if (!candidate || typeof candidate !== "object") continue;
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) continue;
 
       const analyzed = analyzeCandidate(candidate);
 
@@ -133,6 +135,9 @@
   }
 
   async function approveCandidate(id) {
+    if (typeof id !== "string" || !id.trim()) {
+      return { success: false, error: "Invalid candidate ID." };
+    }
     const candidates = await getCandidates();
     const candidate = candidates.find(item => item.id === id);
 
@@ -194,6 +199,9 @@
   }
 
   async function rejectCandidate(id) {
+    if (typeof id !== "string" || !id.trim()) {
+      return { success: false, error: "Invalid candidate ID." };
+    }
     const candidates = await getCandidates();
     const candidate = candidates.find(item => item.id === id);
 
@@ -212,6 +220,9 @@
   }
 
   async function deleteCandidate(id) {
+    if (typeof id !== "string" || !id.trim()) {
+      return { success: false, error: "Invalid candidate ID." };
+    }
     const candidates = await getCandidates();
     const updated = candidates.filter(item => item.id !== id);
 
