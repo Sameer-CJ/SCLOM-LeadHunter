@@ -249,7 +249,7 @@
 
   function renderReview() {
     const pending = candidates.filter(
-      candidate => candidate.reviewStatus === "Pending"
+      candidate => candidate && typeof candidate === "object" && candidate.reviewStatus === "Pending"
     );
 
     if (!pending.length) {
@@ -295,7 +295,8 @@
   }
 
   async function renderDrafts() {
-    const drafts = await globalThis.SCLOM_OUTREACH.getDrafts();
+    const drafts = (await globalThis.SCLOM_OUTREACH.getDrafts())
+      .filter(draft => draft && typeof draft === "object");
 
     if (!drafts.length) {
       $("#contentArea").innerHTML = `
@@ -330,7 +331,8 @@
   }
 
   async function renderFollowUps() {
-    const followUps = await globalThis.SCLOM_OUTREACH.getFollowUps();
+    const followUps = (await globalThis.SCLOM_OUTREACH.getFollowUps())
+      .filter(item => item && typeof item === "object");
 
     if (!followUps.length) {
       $("#contentArea").innerHTML = `
@@ -360,7 +362,10 @@
 
   async function renderWarmup() {
     const stored = await chrome.storage.local.get("sclom_account_safety");
-    const checklist = stored.sclom_account_safety || {};
+    const rawChecklist = stored.sclom_account_safety;
+    const checklist = rawChecklist && typeof rawChecklist === "object" && !Array.isArray(rawChecklist)
+      ? rawChecklist
+      : {};
     const items = [
       ["security", "Review account security and login alerts"],
       ["profile", "Check profile information is accurate"],
@@ -933,7 +938,10 @@
   document.addEventListener("change", async event => {
     if (event.target.dataset.safetyKey) {
       const stored = await chrome.storage.local.get("sclom_account_safety");
-      const checklist = stored.sclom_account_safety || {};
+      const rawChecklist = stored.sclom_account_safety;
+      const checklist = rawChecklist && typeof rawChecklist === "object" && !Array.isArray(rawChecklist)
+        ? rawChecklist
+        : {};
       checklist[event.target.dataset.safetyKey] = event.target.checked;
       checklist.updatedAt = new Date().toISOString();
       await chrome.storage.local.set({ sclom_account_safety: checklist });
