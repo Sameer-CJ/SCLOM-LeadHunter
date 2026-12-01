@@ -1,5 +1,10 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAIL } from "./supabase-config.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+let currentProfile = null;
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = "sclom_leadhunter_guest_leads_v1";
+let STORAGE_KEY = "sclom_leadhunter_user_";
 let activeWorkspace = "SCLOM";
 let activePage = "Dashboard";
 let leads = [];
@@ -9,6 +14,7 @@ const pageCopy = {
   "Businesses":["Businesses","Manage your two business workspaces and saved prospects."],
   "AI Reply Prompts":["AI Reply Prompts","Create and manage AI reply templates when this module is connected."],
   "Content":["Content","Content planning and publishing are not connected yet."],
+  "Admin Access":["Admin Access","Invite users and control who can access this workspace."]
 };
 function message(id,text,error=false){const el=$(id);if(el){el.textContent=text;el.style.color=error?"#ff7777":"var(--lime)";}}
 function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
@@ -18,7 +24,7 @@ function persistLeads(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(lead
 function serviceDetails(service,workspace){if(workspace==="BAJWA")return "knitted fabrics including fleece, rib, single jersey and interlock, with dyeing and finishing options";const map={"Digital Marketing":"digital marketing and online business promotion","Web Development":"website development and web solutions","Web Design":"responsive website design","Data Entry":"data entry and spreadsheet management","Microsoft Office":"Word, Excel and office documentation support","PDF Conversion":"accurate PDF conversion and document processing"};return map[service]||"professional office and business support services";}
 function generateMessage(lead){const brand=lead.workspace==="BAJWA"?"Bajwa Industries, Faisalabad":"SCLOM | Office & Web Solutions";const requirement=lead.requirement?"\n\nI noticed your public post mentioning: "+lead.requirement.slice(0,500):"";return "Hello "+(lead.business_name||"there")+",\n\nI came across your public post and noticed you may have a requirement related to "+(lead.service||"business support")+"."+requirement+"\n\nI'm reaching out from "+brand+". We provide "+serviceDetails(lead.service,lead.workspace)+".\n\nWould you be open to sharing a little more about the scope and timeline so we can see whether we may be able to help?\n\nBest regards,\n"+brand;}
 function currentLeads(){return leads.filter(x=>x.workspace===activeWorkspace);}
-function setPage(name){activePage=name;document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));document.querySelectorAll("[data-platform]").forEach(b=>b.classList.toggle("active",false));const copy=pageCopy[name]||[name,name+" saved in this workspace."];$("pageTitle").textContent=copy[0];$("crumbCurrent").textContent=copy[0];$("pageSubtitle").textContent=copy[1];$("dashboardView").hidden=!(name==="Dashboard");$("businessView").hidden=name!=="Businesses";$("featureView").hidden=!(["AI Reply Prompts","Content"].includes(name));if(!$("featureView").hidden){$("featureTitle").textContent=copy[0];$("featureText").textContent=copy[1]+" This module is not active in the current browser-only version.";}if(name==="Businesses")renderLeads();if(name==="Dashboard")renderDashboard();}
+function setPage(name){activePage=name;document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));document.querySelectorAll("[data-platform]").forEach(b=>b.classList.toggle("active",false));const copy=pageCopy[name]||[name,name+" saved in this workspace."];$("pageTitle").textContent=copy[0];$("crumbCurrent").textContent=copy[0];$("pageSubtitle").textContent=copy[1];$("dashboardView").hidden=name!=="Dashboard";$("businessView").hidden=name!=="Businesses";$("adminView").hidden=name!=="Admin Access";$("featureView").hidden=!["AI Reply Prompts","Content"].includes(name);if(!$("featureView").hidden){$("featureTitle").textContent=copy[0];$("featureText").textContent=copy[1]+" This module is not active yet.";}if(name==="Businesses")renderLeads();if(name==="Dashboard")renderDashboard();if(name==="Admin Access"&&currentProfile?.role==="admin")loadAdminUsers();}
 function renderDashboard(){const rows=currentLeads();const pending=rows.filter(x=>["Needs Review","New"].includes(x.status)).length;const contacted=rows.filter(x=>x.status==="Contacted").length;const interested=rows.filter(x=>x.status==="Interested").length;const total=rows.length;$("totalCount").textContent=total;$("reviewCount").textContent=pending;$("contactedCount").textContent=contacted;$("interestedCount").textContent=interested;$("flowTotal").textContent=total;$("flowPending").textContent=pending;$("flowContacted").textContent=contacted;$("focusReady").textContent=pending;$("replyRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";$("performanceContacted").textContent=contacted;$("performanceInterested").textContent=interested;$("performancePending").textContent=pending;$("performanceRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";
 const breakdown=platforms.concat(["Other"]).map(p=>({name:p,count:rows.filter(x=>x.platform===p).length}));const max=Math.max(1,...breakdown.map(x=>x.count));$("platformBreakdown").innerHTML=breakdown.map(x=>`<div class="platform-row"><span class="platform-name">${escapeHtml(x.name)}</span><strong class="platform-count">${x.count}</strong><div class="platform-track"><div class="platform-fill" style="width:${x.count?Math.max(3,x.count/max*100):0}%"></div></div></div>`).join("");
 const chartRows=[{name:"Review",count:pending,cls:"review"},{name:"Contacted",count:contacted,cls:"contacted"},{name:"Interested",count:interested,cls:"interested"}];const chartMax=Math.max(1,...chartRows.map(x=>x.count));$("flowChart").innerHTML=total?chartRows.map(x=>`<div class="chart-bar-group"><div class="chart-bar ${x.cls}" style="height:${Math.max(3,x.count/chartMax*100)}%"></div><small>${x.name}</small></div>`).join(""):'<div class="chart-empty">Your lead activity will appear here after you add leads.</div>';
@@ -31,4 +37,41 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",e=
 document.addEventListener("click",e=>{const p=e.target.closest("[data-platform]");if(p){const platform=p.dataset.platform;setPage("Businesses");$("platformFilter").value=platform;$("platformFilter").dispatchEvent(new Event("change"));}});
 document.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>{activeWorkspace=b.dataset.workspace;document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x.dataset.workspace===activeWorkspace));renderDashboard();renderLeads();}));
 $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener("click",handleLeadAction);$("leadList").addEventListener("change",handleLeadAction);$("searchInput").addEventListener("input",renderLeads);$("platformFilter").addEventListener("change",renderLeads);$("statusFilter").addEventListener("change",renderLeads);
-const today=new Date();$("todayLabel").textContent=today.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});leads=readSavedLeads();renderDashboard();renderLeads();setPage("Dashboard");
+
+function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
+function showAuth(text){$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
+async function activateSession(session){
+  if(!session){currentUser=null;currentProfile=null;showAuth();return;}
+  if(location.hash.includes("type=invite")||location.hash.includes("type=recovery")){
+    $("loginForm").hidden=true;$("adminMagicBtn").hidden=true;$("setPasswordForm").hidden=false;
+    showAuth("Set a password to activate your invited account.");return;
+  }
+  const {data:profile,error}=await supabase.from("profiles").select("id,email,role,active").eq("id",session.user.id).single();
+  if(error||!profile||!profile.active){await supabase.auth.signOut();showAuth("This account has no active permission. Ask the administrator for access.",true);return;}
+  currentUser=session.user;currentProfile=profile;STORAGE_KEY="sclom_leadhunter_user_"+currentUser.id;
+  leads=readSavedLeads();$("authGate").hidden=true;$("appShell").hidden=false;
+  $("adminNav").hidden=profile.role!=="admin";
+  document.querySelector(".profile strong").textContent=profile.email;
+  document.querySelector(".profile small").textContent=profile.role==="admin"?"Administrator":"Invited user";
+  $("signOutBtn").hidden=false;
+  setPage("Dashboard");renderLeads();
+}
+async function loadAdminUsers(){
+  if(currentProfile?.role!=="admin")return;
+  const box=$("adminUserList");box.innerHTML='<p class="empty">Loading users…</p>';
+  const {data,error}=await supabase.from("profiles").select("id,email,role,active,created_at").order("created_at",{ascending:true});
+  if(error){box.innerHTML='<p class="empty">Could not load accounts. Check the profiles table and RLS policies.</p>';return;}
+  box.innerHTML=(data||[]).map(user=>`<div class="admin-user"><div class="admin-user-info"><strong>${escapeHtml(user.email)}</strong><small>${user.role==="admin"?"Workspace owner":"Invited account"} · ${user.active?"Active":"Access revoked"}</small></div><span class="admin-role">${user.role.toUpperCase()}</span><button class="${user.active?"revoke":""}" data-user-access="${escapeHtml(user.id)}" data-active="${user.active}" ${user.role==="admin"?"disabled":""}>${user.active?"Revoke access":"Restore access"}</button></div>`).join("")||'<p class="empty">No user accounts found.</p>';
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim().toLowerCase();const password=$("authPassword").value;if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Signing in…");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)authNotice(error.message,true);});
+$("adminMagicBtn").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(email!==ADMIN_EMAIL){authNotice("Admin passwordless access is only for the registered owner email.",true);return;}if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Sending secure sign-in link…");const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});authNotice(error?error.message:"Secure login link sent to your administrator email.",!!error);});
+$("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("newAccountPassword").value;if(password.length<8){authNotice("Password must be at least 8 characters.",true);return;}const {error}=await supabase.auth.updateUser({password});if(error){authNotice(error.message,true);return;}history.replaceState(null,"",location.pathname);authNotice("Password saved. Opening your workspace…");const {data}=await supabase.auth.getSession();await activateSession(data.session);});
+$("signOutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();});
+$("inviteForm").addEventListener("submit",async e=>{e.preventDefault();if(currentProfile?.role!=="admin")return;const email=$("inviteEmail").value.trim().toLowerCase();$("inviteMessage").textContent="Sending invitation…";const {data,error}=await supabase.functions.invoke("invite-user",{body:{email}});if(error||data?.error){$("inviteMessage").textContent=data?.error||error.message;$("inviteMessage").style.color="#ff7777";return;}$("inviteForm").reset();$("inviteMessage").textContent="Invitation sent to "+email;$("inviteMessage").style.color="var(--lime)";loadAdminUsers();});
+$("adminUserList").addEventListener("click",async e=>{const btn=e.target.closest("[data-user-access]");if(!btn||currentProfile?.role!=="admin")return;const id=btn.dataset.userAccess;const active=btn.dataset.active!=="true";if(id===currentUser.id)return;btn.disabled=true;const {error}=await supabase.from("profiles").update({active}).eq("id",id);if(error){btn.disabled=false;alert(error.message);return;}loadAdminUsers();});
+$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){showAuth("Add your Supabase publishable/anon key in supabase-config.js before login can work.");}
+else{
+  supabase.auth.onAuthStateChange((_event,session)=>{queueMicrotask(()=>activateSession(session));});
+  supabase.auth.getSession().then(({data})=>activateSession(data.session));
+}
