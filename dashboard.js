@@ -907,7 +907,7 @@
       const columns = ["Date", "Keyword", "Country", "Service", "Channels"];
       const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
       const lines = [columns, ...searchHistory.map(item => [item.createdAt || "", item.keyword || "", item.country || "", item.service || "", item.platform || ""])].map(row => row.map(quote).join(","));
-      const blob = new Blob(["\\uFEFF" + lines.join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
