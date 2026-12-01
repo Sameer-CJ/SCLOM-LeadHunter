@@ -68,7 +68,7 @@
       try {
         const tab = await createTab(item.url);
         if (tab && Number.isInteger(tab.id)) {
-          tasks.push({tabId:tab.id,businessType:item.businessType,service:item.service,platform:item.platform,country:item.country,createdAt:new Date().toISOString()});
+          tasks.push({tabId:tab.id,businessType:item.businessType,service:item.service,serviceTerms:item.serviceTerms||[],platform:item.platform,country:item.country,createdAt:new Date().toISOString()});
           opened.push({tabId:tab.id,platform:item.platform,businessType:item.businessType,service:item.service});
         }
       } catch (error) { failed.push({platform:item.platform,error:String(error.message||error)}); }
