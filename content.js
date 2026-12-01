@@ -144,23 +144,33 @@
       const score = Math.min(100, 45 + (lower.length > 150 ? 10 : 0) + (/(budget|paid|urgent|asap|deadline)/.test(lower) ? 15 : 0));
       const heading = node.querySelector("h1, h2, h3, [role='heading']");
       const business = (heading?.innerText || "").trim().slice(0, 160);
-      const candidateLink = [...node.querySelectorAll("a[href]")]
-        .map(link => link.href)
-        .find(href => {
-          try {
-            const url = new URL(href);
-            return ["http:", "https:"].includes(url.protocol) &&
-              !url.hostname.endsWith("google.com") &&
-              url.href !== location.href;
-          } catch {
-            return false;
-          }
-        }) || "";
+      const links = [...node.querySelectorAll("a[href]")].map(link => link.href);
+      const candidateLink = links.find(href => {
+        try {
+          const url = new URL(href);
+          return ["http:", "https:"].includes(url.protocol) &&
+            !url.hostname.endsWith("google.com") &&
+            url.href !== location.href;
+        } catch {
+          return false;
+        }
+      }) || "";
+      const websiteLink = links.find(href => {
+        try {
+          const url = new URL(href);
+          const host = url.hostname.toLowerCase();
+          const platformHosts = ["google.com", "linkedin.com", "facebook.com", "instagram.com", "tiktok.com"];
+          return ["http:", "https:"].includes(url.protocol) &&
+            !platformHosts.some(domain => host === domain || host.endsWith("." + domain));
+        } catch {
+          return false;
+        }
+      }) || "";
       const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
       found.push({
         business,
         email: emailMatch ? emailMatch[0].toLowerCase() : "",
-        website: candidateLink,
+        website: websiteLink,
         requirement: text,
         text,
         service,
