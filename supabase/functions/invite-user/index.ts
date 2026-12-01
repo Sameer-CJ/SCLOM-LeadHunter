@@ -16,12 +16,12 @@ Deno.serve(async (req) => {
   if(callerError||!callerData.user) return json({error:"Invalid session"},401);
   const adminClient=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const {data:profile,error:profileError}=await adminClient.from("profiles").select("email,role,active").eq("id",callerData.user.id).single();
-  if(profileError||!profile||profile.role!=="admin"||!profile.active||(profile.email||"").toLowerCase()!=="naqvivlog@gmail.com")
+  if(profileError||!profile||profile.role!=="admin"||!profile.active||(profile.email||"").toLowerCase()!=="naqvishahvlog@gmail.com")
     return json({error:"Only the workspace owner can invite users"},403);
   let body:{email?:string}; try{body=await req.json();}catch{return json({error:"Invalid request body"},400);}
   const email=(body.email||"").trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"Enter a valid email address"},400);
-  if(email==="naqvivlog@gmail.com") return json({error:"This email is already the administrator"},400);
+  if(email==="naqvishahvlog@gmail.com") return json({error:"This email is already the administrator"},400);
   const {error:inviteError}=await adminClient.auth.admin.inviteUserByEmail(email,{redirectTo:"https://sameer-cj.github.io/SCLOM-LeadHunter/?setup=1",data:{invited_by:callerData.user.id,role:"user"}});
   if(inviteError) return json({error:inviteError.message},400);
   const {error:recordError}=await adminClient.from("access_invites").upsert({email,invited_by:callerData.user.id,status:"pending"},{onConflict:"email"});
