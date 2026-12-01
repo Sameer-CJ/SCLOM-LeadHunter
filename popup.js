@@ -51,7 +51,7 @@
         createdAt: new Date().toISOString()
       };
       await chrome.storage.local.set({
-        settings: { ...previousSettings, country: options.country, service: options.service, industry: options.keyword },
+        settings: { ...previousSettings, country: options.country, targetCountry: options.country, service: options.service, industry: options.keyword },
         searchHistory: [searchRecord, ...previousHistory].slice(0, 200)
       });
       const opened = await globalThis.SCLOM_SEARCH_ENGINE.openAllSearches(options);
