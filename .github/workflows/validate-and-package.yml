@@ -62,8 +62,7 @@ jobs:
 
       - name: Create extension ZIP
         run: |
-          zip -r SCLOM-LeadHunter.zip . \
-            -x '.git/*' '.github/*' 'node_modules/*' '*.zip'
+          zip SCLOM-LeadHunter.zip README.md *.js *.json *.html *.css
 
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
