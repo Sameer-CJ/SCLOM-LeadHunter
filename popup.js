@@ -173,12 +173,16 @@
     if (button) button.disabled = true;
     if(node) node.textContent="Step 1/3: Searching SCLOM and Bajwa buyer results...";
     try {
-      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW"});
-      if(!result?.opened) throw new Error(result?.error||"Buyer search could not start.");
-      if(node) node.textContent="Step 2/3: Search tabs opened. Collecting public buyer results...";
+      const selectedCountry = value("country") || "Worldwide";
+      const savedSettings = await chrome.storage.local.get("settings");
+      const oldSettings = savedSettings.settings && typeof savedSettings.settings === "object" ? savedSettings.settings : {};
+      await chrome.storage.local.set({settings:{...oldSettings,country:selectedCountry,targetCountry:selectedCountry,service:value("service"),industry:value("industry")}});
+      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW",country:selectedCountry});
+      if(!result?.opened || result.opened.length === 0) throw new Error(result?.error || "No buyer search tabs could be opened.");
+      if(node) node.textContent="Step 2/3: " + result.opened.length + " search pages opened. Collecting and filtering results automatically...";
       const collection=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_COLLECT_PENDING"});
       if(!collection?.success) throw new Error(collection?.error||"Could not start collection.");
-      if(node) node.textContent="Step 3/3: Collection is running. Qualified, non-duplicate buyers will be saved automatically. Check Search History for Found / Qualified / Saved counts.";
+      if(node) node.textContent="Step 3/3: " + collection.queued + " completed pages queued. Other pages will be collected as they finish loading. Qualified, non-duplicate buyers are saved automatically; review Search History for the final counts.";
     } catch(error) {
       if(node) node.textContent=error?.message||"Full buyer cycle failed.";
     } finally {
@@ -197,13 +201,9 @@
     catch(error){if(node)node.textContent=error.message||"Could not stop daily search.";}
   }
   function initialize() {
-    $("searchBtn").addEventListener("click", findBuyers);
-    $("runCampaignBtn")?.addEventListener("click", runCampaign);
     $("fullCycleBtn")?.addEventListener("click", runFullCycle);
-    $("runBajwaBtn")?.addEventListener("click", runBajwa);
     $("enableDailyBtn")?.addEventListener("click", enableDaily);
     $("disableDailyBtn")?.addEventListener("click", disableDaily);
-    $("scanCurrentPageBtn").addEventListener("click", scanCurrentPage);
     $("saveLeadBtn").addEventListener("click", saveManualLead);
     $("dashboardBtn").addEventListener("click", () => {
       chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
