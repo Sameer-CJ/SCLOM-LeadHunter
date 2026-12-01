@@ -54,6 +54,8 @@ function normalizeLead(lead) {
     country: normalizeText(lead.country),
     platform: normalizeText(lead.platform || lead.source),
     service: normalizeText(lead.service || lead.services?.[0]),
+    businessType: normalizeText(lead.businessType || "SCLOM"),
+    messageDraft: normalizeText(lead.messageDraft),
     services: Array.isArray(lead.services)
       ? lead.services.filter(service => typeof service === "string").slice(0, 13)
       : [],
@@ -427,7 +429,7 @@ async function handleCampaignPage(tabId) {
     const outreachStored = await chrome.storage.local.get("sclom_outreach_data");
     const outreach = outreachStored.sclom_outreach_data && typeof outreachStored.sclom_outreach_data === "object" ? outreachStored.sclom_outreach_data : {};
     const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
-    for (const lead of leads) {
+    for (const lead of (savedResult.saved || [])) {
       if (drafts.some(d => d && d.leadId === lead.id && d.status !== "rejected")) continue;
       const message = lead.messageDraft;
       if (!message) continue;
