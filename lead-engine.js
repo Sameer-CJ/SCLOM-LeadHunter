@@ -9,143 +9,18 @@ const SCLOM_LEAD_ENGINE = (() => {
   "use strict";
 
   const SERVICES = {
-    "Online Media Management": {
-      keywords: [
-        "social media manager",
-        "social media management",
-        "manage social media",
-        "social media assistant",
-        "content management",
-        "instagram management",
-        "facebook management"
-      ]
-    },
-
-    "Digital Marketing": {
-      keywords: [
-        "digital marketing",
-        "digital marketer",
-        "marketing specialist",
-        "online marketing",
-        "marketing campaign",
-        "marketing strategy"
-      ]
-    },
-
-    "Digital Direct Marketing": {
-      keywords: [
-        "direct marketing",
-        "email marketing",
-        "cold email",
-        "lead generation",
-        "email outreach",
-        "marketing outreach"
-      ]
-    },
-
-    "PDF Conversion": {
-      keywords: [
-        "pdf conversion",
-        "pdf to word",
-        "word to pdf",
-        "convert pdf",
-        "pdf editing",
-        "pdf formatting"
-      ]
-    },
-
-    "Document Formatting": {
-      keywords: [
-        "document formatting",
-        "format word document",
-        "document editing",
-        "ms word formatting",
-        "professional formatting",
-        "report formatting"
-      ]
-    },
-
-    "Copy Paste Tasks": {
-      keywords: [
-        "copy paste",
-        "copy and paste",
-        "copy typing",
-        "data copying",
-        "manual data transfer"
-      ]
-    },
-
-    "Web Development": {
-      keywords: [
-        "web developer",
-        "website development",
-        "website developer",
-        "build a website",
-        "website creation",
-        "web development services"
-      ]
-    },
-
-    "Excel to PDF": {
-      keywords: [
-        "excel to pdf",
-        "convert excel to pdf",
-        "spreadsheet conversion",
-        "excel conversion"
-      ]
-    },
-
     "Web Design": {
       keywords: [
-        "web designer",
-        "website design",
-        "redesign website",
-        "website redesign",
-        "ui design",
-        "business website design"
+        "web designer", "website design", "redesign website",
+        "website redesign", "business website", "build a website",
+        "need a website", "website developer"
       ]
     },
-
     "Data Entry": {
       keywords: [
-        "data entry",
-        "data entry specialist",
-        "data entry operator",
-        "data processing",
-        "enter data",
-        "database updating"
-      ]
-    },
-
-    "Microsoft Office": {
-      keywords: [
-        "microsoft office",
-        "ms office",
-        "excel assistance",
-        "word assistance",
-        "powerpoint presentation",
-        "office documentation"
-      ]
-    },
-
-    "Account Management": {
-      keywords: [
-        "account manager",
-        "account management",
-        "manage business accounts",
-        "account assistant",
-        "business account management"
-      ]
-    },
-
-    "Typing": {
-      keywords: [
-        "typing work",
-        "typing services",
-        "document typing",
-        "transcription",
-        "typing assistant",
-        "audio transcription"
+        "data entry", "data entry specialist", "data processing",
+        "enter data", "spreadsheet data", "database updating",
+        "data management"
       ]
     }
   };
@@ -199,22 +74,7 @@ const SCLOM_LEAD_ENGINE = (() => {
     "United Kingdom",
     "UK",
     "Canada",
-    "Australia",
-    "Pakistan",
-    "Germany",
-    "France",
-    "United Arab Emirates",
-    "UAE",
-    "Saudi Arabia",
-    "India",
-    "Singapore",
-    "New Zealand",
-    "South Africa",
-    "Ireland",
-    "Netherlands",
-    "Sweden",
-    "Norway",
-    "Japan"
+    "Australia"
   ];
 
   function normalize(value) {
