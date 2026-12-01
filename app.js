@@ -42,7 +42,7 @@ function authNotice(text,error=false){const el=$("authMessage");el.textContent=t
 function showAuth(text){$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
 async function activateSession(session){
   if(!session){currentUser=null;currentProfile=null;showAuth();return;}
-  if(location.hash.includes("type=invite")||location.hash.includes("type=recovery")){
+  if(location.search.includes("setup=1")||location.hash.includes("type=recovery")){
     $("loginForm").hidden=true;$("adminMagicBtn").hidden=true;$("setPasswordForm").hidden=false;
     showAuth("Set a password to activate your invited account.");return;
   }
