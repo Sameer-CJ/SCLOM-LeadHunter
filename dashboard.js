@@ -443,8 +443,8 @@
       updatedAt: new Date().toISOString()
     };
 
-    if (!lead.sourceUrl && !lead.email && !lead.website) {
-      showMessage("This prospect needs a source link, email or website before approval.");
+    if (!lead.business && !lead.email && !lead.website) {
+      showMessage("Add a business name, email or business website before approving this prospect. A social post URL alone is not enough.");
       return;
     }
 
