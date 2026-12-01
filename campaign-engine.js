@@ -70,6 +70,7 @@
         const tab = await createTab(item.url);
         if (tab && Number.isInteger(tab.id)) {
           tasks.push({tabId:tab.id,businessType:item.businessType,service:item.service,serviceTerms:item.serviceTerms||[],platform:item.platform,country:item.country,createdAt:new Date().toISOString()});
+          await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks.slice(-100)});
           opened.push({tabId:tab.id,platform:item.platform,businessType:item.businessType,service:item.service});
         }
       } catch (error) { failed.push({platform:item.platform,error:String(error.message||error)}); }
