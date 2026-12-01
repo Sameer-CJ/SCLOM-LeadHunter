@@ -27,7 +27,7 @@
   async function findBuyers() {
     const options = selectedOptions();
     if (!options.service) {
-      status("Select Website Design or Data Entry first.", true);
+      status("Select one of the 13 SCLOM services first.", true);
       return;
     }
     try {
@@ -41,6 +41,7 @@
 
   async function scanCurrentPage() {
     try {
+      if (!value("service")) throw new Error("Select a SCLOM service before scanning.");
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.id || !tab.url) throw new Error("No active browser tab found.");
       const supported = ["google.com", "linkedin.com", "facebook.com", "instagram.com", "tiktok.com"];
@@ -59,7 +60,7 @@
       // The selected country is a search preference, not proof of a prospect's location.
       const candidates = result.leads || [];
       if (!candidates.length) {
-        status("No clear buyer-intent posts matching Website Design or Data Entry were found.");
+        status("No clear buyer-intent posts matching the selected service were found.");
         return;
       }
       const saved = await globalThis.SCLOM_REVIEW_ENGINE.saveCandidates(candidates);
