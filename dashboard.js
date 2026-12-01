@@ -795,7 +795,7 @@
 
     const recordArrayKeys = [
       "leads", "sclom_review_candidates", "drafts",
-      "scanResults", "outreachQueue", "emailLogs", "searchHistory"
+      "scanResults", "outreachQueue", "emailLogs", "searchHistory", "sclom_campaign_collection_log"
     ];
     for (const key of Object.keys(restored)) {
       if (Array.isArray(restored[key])) {
