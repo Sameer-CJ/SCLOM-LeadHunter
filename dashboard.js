@@ -383,7 +383,7 @@
       return;
     }
     const rows = searchHistory.map(item => '<tr><td>' + escapeHTML(item.createdAt ? new Date(item.createdAt).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.keyword || "—") + '</td><td>' + escapeHTML(item.country || "—") + '</td><td>' + escapeHTML(item.service || "All services") + '</td><td>' + escapeHTML(item.platform || "—") + '</td></tr>').join("");
-    area.innerHTML = '<div class="panel"><div class="action-buttons"><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    area.innerHTML = '<div class="panel"><div class="action-buttons"><button type="button" id="exportSearchHistoryBtn">Export History CSV</button><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
   async function renderWarmup() {
@@ -681,7 +681,7 @@
     $("#contentArea").innerHTML = `
       <section class="panel backup-panel">
         <h2>Backup your LeadHunter data</h2>
-        <p>Download a JSON backup of your saved leads, review queue, outreach drafts, follow-ups and account-safety settings.</p>
+        <p>Download a JSON backup of your saved leads, review queue, buyer search history, outreach drafts, follow-ups and account-safety settings.</p>
         <div class="action-buttons">
           <button type="button" id="exportBackupBtn">Download Backup</button>
         </div>
@@ -901,6 +901,20 @@
     if (target.id === "restoreBackupBtn") {
       try { await restoreBackup(); }
       catch (error) { showMessage(error.message || "Could not restore backup."); }
+    }
+
+    if (target.id === "exportSearchHistoryBtn") {
+      const columns = ["Date", "Keyword", "Country", "Service", "Channels"];
+      const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+      const lines = [columns, ...searchHistory.map(item => [item.createdAt || "", item.keyword || "", item.country || "", item.service || "", item.platform || ""])].map(row => row.map(quote).join(","));
+      const blob = new Blob(["\\uFEFF" + lines.join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "sclom-buyer-search-history.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      showMessage("Buyer search history exported.");
     }
 
     if (target.id === "clearSearchHistoryBtn") {
