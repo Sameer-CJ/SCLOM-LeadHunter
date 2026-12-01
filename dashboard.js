@@ -43,9 +43,13 @@
   async function readStorage() {
     const data = await chrome.storage.local.get(Object.values(STORAGE));
 
-    leads = data[STORAGE.leads] || [];
-    candidates = data[STORAGE.candidates] || [];
-    draftsCount = (data[STORAGE.outreach]?.drafts || data[STORAGE.drafts] || []).length;
+    leads = Array.isArray(data[STORAGE.leads]) ? data[STORAGE.leads] : [];
+    candidates = Array.isArray(data[STORAGE.candidates]) ? data[STORAGE.candidates] : [];
+    const outreachDrafts = data[STORAGE.outreach]?.drafts;
+    const savedDrafts = Array.isArray(outreachDrafts)
+      ? outreachDrafts
+      : (Array.isArray(data[STORAGE.drafts]) ? data[STORAGE.drafts] : []);
+    draftsCount = savedDrafts.length;
 
     return data;
   }
@@ -139,8 +143,8 @@
   function renderStats() {
     const stats = [
       ["Saved Leads", leads.length],
-      ["Pending Review", candidates.filter(c => c.reviewStatus === "Pending").length],
-      ["Approved Prospects", candidates.filter(c => c.reviewStatus === "Approved").length],
+      ["Pending Review", candidates.filter(c => c && c.reviewStatus === "Pending").length],
+      ["Approved Prospects", candidates.filter(c => c && c.reviewStatus === "Approved").length],
       ["Outreach Drafts", draftsCount]
     ];
 
@@ -154,6 +158,7 @@
 
   function getFilteredLeads() {
     const filtered = leads.filter(lead => {
+      if (!lead || typeof lead !== "object") return false;
       const searchable = [
         lead.business, lead.email, lead.website, lead.country,
         lead.platform, lead.service, lead.notes, lead.sourceUrl
