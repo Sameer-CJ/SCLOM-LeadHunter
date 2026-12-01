@@ -427,7 +427,7 @@
 
     const lead = {
       id: crypto.randomUUID(),
-      business: candidate.business || candidate.name || `${candidate.platform || "Public"} Prospect`,
+      business: candidate.business || candidate.name || "",
       website: candidate.website || "",
       email: candidate.email || "",
       country: candidate.country || "",
