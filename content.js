@@ -166,7 +166,7 @@
           return false;
         }
       }) || "";
-      const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+      const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
       found.push({
         business,
         email: emailMatch ? emailMatch[0].toLowerCase() : "",
