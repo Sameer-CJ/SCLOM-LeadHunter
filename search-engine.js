@@ -2,10 +2,103 @@
 (() => {
   "use strict";
   const SERVICES = {
-    "Web Design": ["website designer needed", "website redesign needed", "need a business website", "looking for web designer"],
-    "Data Entry": ["data entry specialist needed", "need data entry help", "data processing service required", "looking for data entry freelancer"]
-  };
-  const INTENT = ['"looking for"', '"need someone"', '"hiring"', '"want to hire"', '"seeking a"', '"freelancer needed"', '"service required"'];
+  "Online Media Management": [
+    "social media management",
+    "social media manager",
+    "manage social media",
+    "instagram management",
+    "facebook management",
+    "content scheduling"
+  ],
+  "Digital Marketing": [
+    "digital marketing",
+    "digital marketer",
+    "online marketing",
+    "marketing campaign",
+    "marketing strategy",
+    "business promotion"
+  ],
+  "Digital Direct Marketing": [
+    "direct marketing",
+    "email marketing",
+    "cold email",
+    "lead generation",
+    "email outreach",
+    "marketing outreach"
+  ],
+  "PDF Conversion": [
+    "pdf conversion",
+    "pdf to word",
+    "word to pdf",
+    "convert pdf",
+    "convert documents"
+  ],
+  "Document Formatting": [
+    "document formatting",
+    "word formatting",
+    "format a document",
+    "document editing",
+    "microsoft word formatting"
+  ],
+  "Copy Paste Tasks": [
+    "copy paste",
+    "copy and paste",
+    "copy paste tasks",
+    "data copying",
+    "copy data"
+  ],
+  "Web Development": [
+    "web development",
+    "web developer",
+    "website development",
+    "build a website",
+    "website developer",
+    "custom website"
+  ],
+  "Excel to PDF": [
+    "excel to pdf",
+    "spreadsheet to pdf",
+    "convert excel",
+    "convert xlsx to pdf"
+  ],
+  "Web Design": [
+    "web design",
+    "web designer",
+    "website design",
+    "website redesign",
+    "redesign website",
+    "business website"
+  ],
+  "Data Entry": [
+    "data entry",
+    "data entry specialist",
+    "data processing",
+    "enter data",
+    "spreadsheet data",
+    "database updating"
+  ],
+  "Microsoft Office": [
+    "microsoft office",
+    "microsoft word",
+    "microsoft excel",
+    "powerpoint",
+    "office documentation"
+  ],
+  "Account Management": [
+    "account management",
+    "account manager",
+    "manage accounts",
+    "account administration"
+  ],
+  "Typing": [
+    "typing",
+    "typist",
+    "document typing",
+    "typing services",
+    "transcription"
+  ]
+};
+  const INTENT = ['"looking for"', '"need someone"', '"hiring"', '"want to hire"', '"seeking a"', '"freelancer needed"', '"service required"', '"need help with"'];
   const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia"];
   const PLATFORMS = [
     { id: "google", name: "Google", query: "" },
