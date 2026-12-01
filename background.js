@@ -53,7 +53,9 @@ function normalizeLead(lead) {
     country: normalizeText(lead.country),
     platform: normalizeText(lead.platform || lead.source),
     service: normalizeText(lead.service || lead.services?.[0]),
-    services: Array.isArray(lead.services) ? lead.services : [],
+    services: Array.isArray(lead.services)
+      ? lead.services.filter(service => typeof service === "string").slice(0, 13)
+      : [],
     score: Math.max(0, Math.min(100, Number(lead.score) || 0)),
     priority: normalizeText(lead.priority || lead.classification),
     sourceUrl: normalizeWebUrl(lead.sourceUrl),
@@ -131,16 +133,35 @@ async function saveLeads(input) {
 }
 
 async function updateLead(id, changes) {
+  if (typeof id !== "string" || !id.trim() ||
+      !changes || typeof changes !== "object" || Array.isArray(changes)) {
+    return { success: false, error: "Invalid lead update." };
+  }
+
   const leads = await getLeads();
-  const index = leads.findIndex(lead => lead.id === id);
+  const index = leads.findIndex(lead => lead && lead.id === id);
 
   if (index === -1) {
     return { success: false, error: "Lead not found" };
   }
 
+  const safeChanges = { ...changes };
+  delete safeChanges.id;
+  delete safeChanges.createdAt;
+
+  if (Object.hasOwn(safeChanges, "website")) {
+    safeChanges.website = normalizeWebUrl(safeChanges.website);
+  }
+  if (Object.hasOwn(safeChanges, "sourceUrl")) {
+    safeChanges.sourceUrl = normalizeWebUrl(safeChanges.sourceUrl);
+  }
+  if (Object.hasOwn(safeChanges, "email")) {
+    safeChanges.email = normalizeText(safeChanges.email).toLowerCase();
+  }
+
   leads[index] = {
     ...leads[index],
-    ...changes,
+    ...safeChanges,
     id,
     updatedAt: new Date().toISOString()
   };
@@ -163,11 +184,16 @@ async function deleteLead(id) {
 }
 
 async function createDraft(data) {
-  const drafts = (await chrome.storage.local.get("drafts")).drafts || [];
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { success: false, error: "Invalid draft data." };
+  }
+
+  const stored = await chrome.storage.local.get("drafts");
+  const drafts = Array.isArray(stored.drafts) ? stored.drafts : [];
 
   const draft = {
-    id: crypto.randomUUID(),
     ...data,
+    id: crypto.randomUUID(),
     status: "Draft",
     createdAt: new Date().toISOString()
   };
@@ -200,7 +226,7 @@ async function getStats() {
     pendingDrafts: drafts.filter(draft =>
       ["pending_approval", "Pending Approval"].includes(draft.status)
     ).length,
-    newLeads: leads.filter(lead => lead.status === "New").length
+    newLeads: leads.filter(lead => lead && lead.status === "New").length
   };
 }
 
@@ -235,7 +261,10 @@ async function getScanResults() {
 
 async function restoreFollowUpAlarms() {
   const stored = await chrome.storage.local.get("sclom_outreach_data");
-  const outreach = stored.sclom_outreach_data || {};
+  const rawOutreach = stored.sclom_outreach_data;
+  const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach)
+    ? rawOutreach
+    : {};
   const followUps = Array.isArray(outreach.followUps) ? outreach.followUps : [];
   const now = Date.now();
   let changed = false;
