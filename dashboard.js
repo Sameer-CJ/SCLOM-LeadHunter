@@ -30,6 +30,16 @@
       "'": "&#39;"
     })[char]);
 
+  function getSafeHttpUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+      const parsed = new URL(value.trim());
+      return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function readStorage() {
     const data = await chrome.storage.local.get(Object.values(STORAGE));
 
@@ -905,13 +915,12 @@
 
     if (target.dataset.openId) {
       const lead = leads.find(item => item.id === target.dataset.openId);
+      const safeUrl = getSafeHttpUrl(lead?.website) || getSafeHttpUrl(lead?.sourceUrl);
 
-      if (lead?.website) {
-        chrome.tabs.create({ url: lead.website });
-      } else if (lead?.sourceUrl) {
-        chrome.tabs.create({ url: lead.sourceUrl });
+      if (safeUrl) {
+        chrome.tabs.create({ url: safeUrl });
       } else {
-        showMessage("No website or source link is available.");
+        showMessage("No safe HTTP or HTTPS website/source link is available.");
       }
     }
   });
