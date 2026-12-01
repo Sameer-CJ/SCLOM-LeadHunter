@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
-  "version": "2.0.0",
-  "description": "Find and organize public business prospects for 13 SCLOM services across six Google-powered discovery channels.",
+  "version": "2.1.0",
+  "description": "Daily public buyer discovery and review-required outreach drafts for SCLOM services and Bajwa Industries Pakistan fabric and garment buyers.",
   "permissions": [
     "storage",
     "tabs",
