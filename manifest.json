@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Buyer-only prospect discovery for SCLOM services and Pakistan fabric buyers, with seller filtering and separate workspaces.",
   "permissions": [
     "storage",
