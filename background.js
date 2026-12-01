@@ -463,6 +463,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 
+async function recordCampaignCollection(entry) {
+  const stored = await chrome.storage.local.get("sclom_campaign_collection_log");
+  const log = Array.isArray(stored.sclom_campaign_collection_log) ? stored.sclom_campaign_collection_log : [];
+  log.unshift({...entry,at:new Date().toISOString()});
+  await chrome.storage.local.set({sclom_campaign_collection_log:log.slice(0,300)});
+}
+
 async function handleCampaignPage(tabId) {
   const stored = await chrome.storage.local.get("sclom_campaign_tab_tasks");
   const tasks = Array.isArray(stored.sclom_campaign_tab_tasks) ? stored.sclom_campaign_tab_tasks : [];
@@ -499,19 +506,30 @@ async function handleCampaignPage(tabId) {
   try {
     const response = await chrome.tabs.sendMessage(tabId, {type:"SCLOM_AUTO_COLLECT_PAGE",task});
     const candidates = Array.isArray(response?.candidates) ? response.candidates : [];
-    if (!candidates.length) return;
+    if (!candidates.length) { await recordCampaignCollection({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:0,qualified:0,saved:0,status:"No buyer matches"}); return; }
 
     const qualified = candidates.filter(item => {
       const business = normalizeText(item.business);
       const sourceUrl = normalizeWebUrl(item.sourceUrl);
       const requirement = normalizeText(item.requirement || item.text);
+      const lower = (requirement + " " + business).toLowerCase();
+      const buyerPhrases = task.businessType === "BAJWA"
+        ? ["fabric required","fabric requirement","need knitted fabric","bulk fabric order","looking to source fabric","fabric sourcing for garments","fabric needed for hoodies","fabric needed for sportswear","garment factory fabric requirement","garment manufacturer looking for fabric"]
+        : ["looking to hire","want to hire","need to hire","hiring a freelancer","freelancer needed","looking for an agency","need an agency","need someone to build","need someone to design","need a website","website redesign needed","looking for digital marketing help","need social media manager","need data entry help","need a virtual assistant","need document formatting","need pdf conversion","need excel help","seeking a marketing agency","request for proposal","rfp for website","any recommendations for a web designer","anyone recommend a digital marketer","looking for a freelancer","need a freelancer","want to outsource","need lead generation"];
+      const sellerPhrases = ["we offer","our services include","our services are","our portfolio","hire our team","we provide services","our agency offers","contact us for services","book our services","fabric supplier in","textile supplier in","we manufacture fabric","we supply fabric","we sell fabric","our fabric collection","fabric for sale","buy fabric online","wholesale fabric supplier","fabric shop","fabric store","fabric wholesaler","fabric exporter"];
       if (!business || generic.test(business) || business.length < 3) return false;
       if (!sourceUrl || isBlocked(sourceUrl)) return false;
       if (/\b(remote jobs?|job search|job listings?|careers?|vacanc(?:y|ies)|salary|apply now|job description|resume required|cv required|internship)\b/i.test(requirement + " " + business)) return false;
+      if (!buyerPhrases.some(phrase => lower.includes(phrase))) return false;
+      if (sellerPhrases.some(phrase => lower.includes(phrase))) return false;
       if (task.businessType === "BAJWA" && !/\b(pakistan|pakistani|faisalabad|lahore|karachi|sialkot|gujranwala|multan|islamabad|rawalpindi|peshawar|quetta)\b/i.test(requirement)) return false;
-      return (isValidEmail(item.email) || isValidSocialPost(sourceUrl));
+      const socialPost = isValidSocialPost(sourceUrl);
+      const sourceHost = (() => { try { return new URL(sourceUrl).hostname.toLowerCase().replace(/^www\\./,""); } catch { return ""; } })();
+      const platformHost = ["google.com","linkedin.com","facebook.com","instagram.com","tiktok.com"].some(domain => sourceHost === domain || sourceHost.endsWith("." + domain));
+      const hasBusinessWebsite = !!normalizeWebUrl(item.website) || (!!sourceHost && !platformHost && !isBlocked(sourceUrl));
+      return isValidEmail(item.email) || socialPost || hasBusinessWebsite;
     });
-    if (!qualified.length) return;
+    if (!qualified.length) { await recordCampaignCollection({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,qualified:0,saved:0,status:"Filtered out"}); return; }
 
     const leads = qualified.map(item => ({
       ...item,
@@ -568,11 +586,9 @@ async function handleCampaignPage(tabId) {
       });
     }
     await chrome.storage.local.set({sclom_outreach_data:{...outreach,drafts:drafts.slice(0,1000)}});
-    const storedResults = await chrome.storage.local.get("sclom_campaign_collection_log");
-    const log = Array.isArray(storedResults.sclom_campaign_collection_log) ? storedResults.sclom_campaign_collection_log : [];
-    log.unshift({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,qualified:qualified.length,saved:savedResult.savedCount,at:new Date().toISOString()});
-    await chrome.storage.local.set({sclom_campaign_collection_log:log.slice(0,300)});
+    await recordCampaignCollection({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,qualified:qualified.length,saved:savedResult.savedCount,status:savedResult.savedCount ? "Saved" : "Duplicates"});
   } catch (error) {
+    await recordCampaignCollection({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:0,qualified:0,saved:0,status:"Scan error",error:String(error?.message||error).slice(0,240)});
     console.warn("SCLOM campaign page scan skipped:",error?.message||error);
   }
 }
