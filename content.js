@@ -142,15 +142,32 @@
       if (!service || !BUYING_INTENT.some(term => lower.includes(term))) continue;
       if (WEAK_INTENT.some(term => lower.includes(term)) && !/need|hiring|looking to hire|freelancer needed/.test(lower)) continue;
       const score = Math.min(100, 45 + (lower.length > 150 ? 10 : 0) + (/(budget|paid|urgent|asap|deadline)/.test(lower) ? 15 : 0));
+      const heading = node.querySelector("h1, h2, h3, [role='heading']");
+      const business = (heading?.innerText || "").trim().slice(0, 160);
+      const candidateLink = [...node.querySelectorAll("a[href]")]
+        .map(link => link.href)
+        .find(href => {
+          try {
+            const url = new URL(href);
+            return ["http:", "https:"].includes(url.protocol) &&
+              !url.hostname.endsWith("google.com") &&
+              url.href !== location.href;
+          } catch {
+            return false;
+          }
+        }) || "";
+      const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
       found.push({
-        business: "Potential Client",
+        business,
+        email: emailMatch ? emailMatch[0].toLowerCase() : "",
+        website: candidateLink,
         requirement: text,
         text,
         service,
         services: [service],
         platform: source,
         source,
-        sourceUrl: location.href,
+        sourceUrl: candidateLink || location.href,
         score,
         priority: score >= 70 ? "High Priority" : "Potential",
         status: "New",
