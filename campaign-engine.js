@@ -25,7 +25,8 @@
     {id:"google",name:"Google",site:""}
   ];
   const INTENT = '("looking for" OR "need a" OR "need someone" OR hiring OR "want to hire" OR "seeking a" OR "need supplier" OR "require a" OR "project requirement")';
-  const COUNTRIES = '("Pakistan" OR Faisalabad OR Lahore OR Karachi OR Sialkot OR Gujranwala OR Multan OR Islamabad OR Rawalpindi OR "Peshawar" OR "Quetta")';
+  const SCLOM_COUNTRIES = '("United States" OR "United Kingdom" OR USA OR UK OR Canada OR Australia)';
+  const COUNTRIES = '("Pakistan" OR Faisalabad OR Lahore OR Karachi OR Sialkot OR Gujranwala OR Multan OR Islamabad OR Rawalpindi OR Peshawar OR Quetta)';
   const BAJWA_TERMS = '("commercial knitting" OR "knitted fabric" OR "fabric dyeing" OR "fabric finishing" OR "ready to use fabric" OR "fleece fabric" OR "rib fabric" OR "single jersey" OR "interlock fabric" OR "garment manufacturing" OR "garment manufacturer" OR "fabric sourcing" OR "bulk fabric")';
   const BAJWA_INTENT = '("looking for fabric supplier" OR "need fabric supplier" OR "fabric required" OR "fabric requirement" OR "bulk fabric order" OR "looking to source fabric" OR "need knitted fabric" OR "garment manufacturer required" OR "looking for garment manufacturer" OR "sourcing fabrics" OR "bulk order")';
   const clean = v => String(v || "").trim();
@@ -36,7 +37,7 @@
     if (!row) throw new Error("Unknown SCLOM service.");
     const p = PLATFORMS.find(item => item.id === platform);
     if (!p) throw new Error("Unknown search channel.");
-    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, COUNTRIES, "-course -tutorial -training"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, SCLOM_COUNTRIES, "-course -tutorial -training"].filter(Boolean).join(" ");
     return {businessType:"SCLOM",service,serviceTerms:row[1],platform:p.name,query,url:searchUrl(query),country:"Worldwide"};
   }
   function buildBajwa(platform) {
