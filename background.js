@@ -453,9 +453,12 @@ async function handleCampaignPage(tabId) {
   }
 }
 
+let campaignScanQueue = Promise.resolve();
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "complete") {
-    handleCampaignPage(tabId).catch(error => console.warn("Campaign scan failed:",error));
+    campaignScanQueue = campaignScanQueue.then(() => handleCampaignPage(tabId)).catch(error => {
+      console.warn("Campaign scan failed:",error);
+    });
   }
 });
 
