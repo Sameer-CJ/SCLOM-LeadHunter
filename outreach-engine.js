@@ -31,7 +31,10 @@
           return;
         }
 
-        const stored = result[STORAGE_KEY] || {};
+        const rawStored = result?.[STORAGE_KEY];
+        const stored = rawStored && typeof rawStored === "object" && !Array.isArray(rawStored)
+          ? rawStored
+          : {};
         resolve({
           ...DEFAULT_DATA,
           ...stored,
