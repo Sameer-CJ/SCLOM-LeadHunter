@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
-  "version": "2.1.0",
-  "description": "Daily public buyer discovery and review-required outreach drafts for SCLOM services and Bajwa Industries Pakistan fabric and garment buyers.",
+  "version": "2.2.0",
+  "description": "Buyer-intent filtered public prospect discovery with job-board exclusions and review-required outreach drafts for SCLOM and Bajwa Industries.",
   "permissions": [
     "storage",
     "tabs",
