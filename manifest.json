@@ -46,8 +46,7 @@
       "js": [
         "lead-engine.js",
         "content.js",
-        "review-engine.js",
-        "platform-adapters.js"
+        "review-engine.js"
       ],
       "run_at": "document_idle",
       "all_frames": false
