@@ -1,0 +1,74 @@
+name: Validate and Package Extension
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JavaScript syntax
+        run: |
+          set -e
+          for file in *.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+      - name: Validate manifest JSON
+        run: node -e "const m=require('./manifest.json'); if(m.manifest_version!==3) process.exit(1); if(!m.background?.service_worker) process.exit(1); console.log('Manifest V3 OK')"
+
+      - name: Check referenced extension files
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const manifest = require('./manifest.json');
+          const refs = [
+            manifest.background.service_worker,
+            manifest.action?.default_popup,
+            ...(manifest.content_scripts || []).flatMap(item => item.js || []),
+            ...(manifest.content_scripts || []).flatMap(item => item.css || [])
+          ].filter(Boolean);
+          const missing = [...new Set(refs)].filter(file => !fs.existsSync(file));
+          if (missing.length) {
+            console.error('Missing referenced files:', missing.join(', '));
+            process.exit(1);
+          }
+          for (const file of ['popup.html', 'dashboard.html']) {
+            if (!fs.existsSync(file)) throw new Error('Missing ' + file);
+          }
+          console.log('Referenced extension files OK');
+          NODE
+
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create extension ZIP
+        run: |
+          zip -r SCLOM-LeadHunter.zip . \
+            -x '.git/*' '.github/*' 'node_modules/*' '*.zip'
+
+      - name: Upload extension ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCLOM-LeadHunter
+          path: SCLOM-LeadHunter.zip
+          if-no-files-found: error
+          retention-days: 14
