@@ -2,7 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const value = id => ($(id)?.value || "").trim();
-  const TARGET_COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia"];
+  const TARGET_COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan"];
 
   function status(message, error = false) {
     const node = $("statusMessage");
@@ -35,7 +35,7 @@
       return;
     }
     try {
-      status("Preparing targeted public searches for USA, UK, Canada and Australia...");
+      status("Preparing SCLOM searches for " + options.country + "...");
       // Persist the user's latest discovery preferences and a bounded search history.
       const stored = await chrome.storage.local.get(["settings", "searchHistory"]);
       const previousSettings = stored.settings && typeof stored.settings === "object" && !Array.isArray(stored.settings)
@@ -48,6 +48,7 @@
         country: options.country,
         service: options.service,
         platform: "All 6 channels",
+        businessType: "SCLOM",
         createdAt: new Date().toISOString()
       };
       await chrome.storage.local.set({
@@ -123,7 +124,7 @@
       }
       const lead = {
         business, website, email: email.toLowerCase(),
-        country: value("country"), service: value("service"),
+        country: value("country"), service: value("service"), businessType: "SCLOM",
         platform: "Manual", status: "New"
       };
       const result = await chrome.runtime.sendMessage({ type: "SAVE_LEADS", lead });
@@ -142,12 +143,20 @@
   }
 
   async function runCampaign() {
-    const node=$("campaignStatus"); if(node) node.textContent="Searching all SCLOM and Pakistan fabric-buyer categories...";
+    const node=$("campaignStatus"); if(node) node.textContent="Searching SCLOM service buyers in "+(value("country")||"Worldwide")+"...";
     try {
-      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW"});
-      if(!result?.opened) throw new Error(result?.error||"Campaign could not start.");
-      if(node) node.textContent=result.opened.length+" of "+result.total+" search tabs opened. SCLOM service: "+result.scLomService+". Bajwa Industries: Pakistan fabric and garment buyers. Results are collected where public page scanning is supported.";
-    } catch(error) { if(node) node.textContent=error.message||"Campaign failed."; }
+      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_SCLOM",country:value("country")||"Worldwide"});
+      if(!result?.opened) throw new Error(result?.error||"SCLOM search could not start.");
+      if(node) node.textContent=result.opened.length+" of "+result.total+" SCLOM search tabs opened. Bajwa data is kept separate.";
+    } catch(error) { if(node) node.textContent=error.message||"SCLOM search failed."; }
+  }
+  async function runBajwa() {
+    const node=$("campaignStatus"); if(node) node.textContent="Searching Pakistan-only Bajwa fabric and garment buyers...";
+    try {
+      const result=await chrome.runtime.sendMessage({type:"BAJWA_CAMPAIGN_RUN_NOW"});
+      if(!result?.opened) throw new Error(result?.error||"Bajwa search could not start.");
+      if(node) node.textContent=result.opened.length+" of "+result.total+" Bajwa search tabs opened. These prospects go only to the Bajwa Industries workspace.";
+    } catch(error) { if(node) node.textContent=error.message||"Bajwa search failed."; }
   }
   async function enableDaily() {
     const node=$("campaignStatus");
@@ -162,6 +171,7 @@
   function initialize() {
     $("searchBtn").addEventListener("click", findBuyers);
     $("runCampaignBtn")?.addEventListener("click", runCampaign);
+    $("runBajwaBtn")?.addEventListener("click", runBajwa);
     $("enableDailyBtn")?.addEventListener("click", enableDaily);
     $("disableDailyBtn")?.addEventListener("click", disableDaily);
     $("scanCurrentPageBtn").addEventListener("click", scanCurrentPage);
