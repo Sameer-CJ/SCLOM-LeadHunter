@@ -223,7 +223,7 @@ const SCLOM_LEAD_ENGINE = (() => {
   }
 
   function analyzeLead(rawLead) {
-    if (!rawLead || typeof rawLead !== "object") {
+    if (!rawLead || typeof rawLead !== "object" || Array.isArray(rawLead)) {
       return {
         qualified: false,
         reason: "Invalid lead data."
@@ -303,7 +303,7 @@ const SCLOM_LEAD_ENGINE = (() => {
     const qualified = [];
     const rejected = [];
 
-    leads.forEach(item => {
+    leads.slice(0, 500).forEach(item => {
       const result = analyzeLead(item);
 
       if (result.qualified) {
@@ -321,7 +321,8 @@ const SCLOM_LEAD_ENGINE = (() => {
     return {
       qualified,
       rejected,
-      total: leads.length,
+      total: Math.min(leads.length, 500),
+      truncated: leads.length > 500,
       qualifiedCount: qualified.length,
       rejectedCount: rejected.length
     };
