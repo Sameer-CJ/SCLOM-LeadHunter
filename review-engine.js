@@ -64,7 +64,7 @@
       ? Number(analyzedLead.score || 0)
       : Math.min(intentScore, 35);
 
-    let classification = "Low Potential";
+    let classification = "Low Priority";
     if (score >= 80) classification = "High Priority";
     else if (score >= 60) classification = "Qualified";
     else if (score >= 40) classification = "Potential";
