@@ -64,6 +64,7 @@
             <button type="button" data-view="drafts">Outreach Drafts</button>
             <button type="button" data-view="followups">Follow-ups</button>
             <button type="button" data-view="warmup">Account Safety</button>
+            <button type="button" data-view="backup">Backup & Restore</button>
           </nav>
         </aside>
 
@@ -381,7 +382,8 @@
       review: "Review Prospects",
       drafts: "Outreach Drafts",
       followups: "Follow-ups",
-      warmup: "Account Safety"
+      warmup: "Account Safety",
+      backup: "Backup & Restore"
     };
 
     $("#pageTitle").textContent = titles[activeView] || "Lead Dashboard";
@@ -401,6 +403,7 @@
     if (activeView === "drafts") await renderDrafts();
     if (activeView === "followups") await renderFollowUps();
     if (activeView === "warmup") await renderWarmup();
+    if (activeView === "backup") renderBackup();
 
     $("#searchInput").style.display =
       activeView === "leads" ? "" : "none";
@@ -614,6 +617,113 @@
     await render();
   }
 
+  function renderBackup() {
+    $("#contentArea").innerHTML = `
+      <section class="panel backup-panel">
+        <h2>Backup your LeadHunter data</h2>
+        <p>Download a JSON backup of your saved leads, review queue, outreach drafts, follow-ups and account-safety settings.</p>
+        <div class="action-buttons">
+          <button type="button" id="exportBackupBtn">Download Backup</button>
+        </div>
+      </section>
+      <section class="panel backup-panel">
+        <h2>Restore from backup</h2>
+        <p>Choose a SCLOM LeadHunter backup JSON file. Existing matching records may be overwritten by restored values.</p>
+        <input type="file" id="restoreBackupFile" accept=".json,application/json">
+        <div class="action-buttons">
+          <button type="button" id="restoreBackupBtn">Restore Backup</button>
+        </div>
+        <p class="backup-warning">Only restore a backup file that you created or trust. Restoring replaces the saved values for keys included in that backup.</p>
+      </section>
+    `;
+  }
+
+  const BACKUP_FORMAT = "SCLOM_LEADHUNTER_BACKUP";
+  const BACKUP_KEYS = [
+    "leads",
+    "sclom_review_candidates",
+    "drafts",
+    "scanResults",
+    "sclom_outreach_data",
+    "sclom_account_safety",
+    "unsubscribedEmails",
+    "outreachQueue",
+    "emailLogs"
+  ];
+
+  async function exportBackup() {
+    const data = await chrome.storage.local.get(null);
+    const backup = {
+      format: BACKUP_FORMAT,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sclom-leadhunter-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showMessage("Backup downloaded successfully.");
+  }
+
+  async function restoreBackup() {
+    const input = $("#restoreBackupFile");
+    const file = input?.files?.[0];
+    if (!file) {
+      showMessage("Choose a backup JSON file first.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showMessage("Backup file is too large. Maximum size is 5 MB.");
+      return;
+    }
+
+    let backup;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch {
+      showMessage("This file is not valid JSON.");
+      return;
+    }
+
+    if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== 1 ||
+        !backup.data || typeof backup.data !== "object" || Array.isArray(backup.data)) {
+      showMessage("This is not a supported SCLOM LeadHunter backup.");
+      return;
+    }
+
+    const restored = {};
+    for (const key of BACKUP_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(backup.data, key)) {
+        restored[key] = backup.data[key];
+      }
+    }
+    if (!Object.keys(restored).length) {
+      showMessage("The backup contains no recognized LeadHunter data.");
+      return;
+    }
+    if (restored.leads !== undefined && !Array.isArray(restored.leads)) {
+      showMessage("Backup validation failed: saved leads must be a list.");
+      return;
+    }
+    if (restored.sclom_review_candidates !== undefined && !Array.isArray(restored.sclom_review_candidates)) {
+      showMessage("Backup validation failed: review prospects must be a list.");
+      return;
+    }
+    if (!confirm("Restore " + Object.keys(restored).length + " data sections? Existing values for these sections will be replaced.")) {
+      return;
+    }
+
+    await chrome.storage.local.set(restored);
+    showMessage("Backup restored. Reloading dashboard data…");
+    await render();
+  }
+
   function exportExcel() {
     const exportLeads = getFilteredLeads();
     const columns = [
@@ -679,6 +789,15 @@
   }
   document.addEventListener("click", async event => {
     const target = event.target;
+
+    if (target.id === "exportBackupBtn") {
+      try { await exportBackup(); }
+      catch (error) { showMessage(error.message || "Could not create backup."); }
+    }
+    if (target.id === "restoreBackupBtn") {
+      try { await restoreBackup(); }
+      catch (error) { showMessage(error.message || "Could not restore backup."); }
+    }
 
     if (target.id === "resetSafetyChecklist") {
       await chrome.storage.local.set({ sclom_account_safety: {} });
