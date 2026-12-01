@@ -399,6 +399,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         case "SCLOM_CAMPAIGN_RUN_NOW":
           result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
           break;
+        case "SCLOM_CAMPAIGN_RUN_SCLOM":
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runScLomSearch(normalizeText(message.country) || "Worldwide");
+          break;
+        case "BAJWA_CAMPAIGN_RUN_NOW":
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runBajwaSearch();
+          break;
         case "SCLOM_CAMPAIGN_ENABLE_DAILY":
           result = await globalThis.SCLOM_CAMPAIGN_ENGINE.enableDaily();
           break;
@@ -550,6 +556,7 @@ async function handleCampaignPage(tabId) {
         id:"AUTO-"+crypto.randomUUID(),
         leadId:lead.id,
         businessName:lead.business,
+        businessType:task.businessType || "SCLOM",
         channel,
         recipient:channel === "email" ? recipient : "",
         contact:channel === "message" ? recipient : lead.sourceUrl,
