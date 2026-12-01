@@ -65,7 +65,7 @@
     return {businessType:"SCLOM",service:"Multiple SCLOM services",serviceTerms,serviceMap,platform:p.name,query,url:searchUrl(query),country:country || "Worldwide"};
   }
   function buildScLomSearches(country = "Worldwide") { return PLATFORMS.map(p => buildForAllServices(p.id, country)); }
-  function buildDailyBatch(index=0) { return [...buildScLomSearches(), ...buildBajwaSearches()]; }
+  function buildDailyBatch(index=0, country="Worldwide") { return [...buildScLomSearches(country), ...buildBajwaSearches()]; }
   async function createTab(url) {
     return new Promise((resolve,reject) => chrome.tabs.create({url,active:false},tab => {
       if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
@@ -98,10 +98,10 @@
     const result = await openSearches(buildBajwaSearches());
     return {...result, total:PLATFORMS.length, businessType:"BAJWA"};
   }
-  async function runDailyCycle() {
+  async function runDailyCycle(country="Worldwide") {
     const data = await chrome.storage.local.get("sclom_daily_cycle_index");
     const index = Math.max(0,Number(data.sclom_daily_cycle_index)||0);
-    const searches = buildDailyBatch(index);
+    const searches = buildDailyBatch(index, country);
     const result = await openSearches(searches);
     await chrome.storage.local.set({
       sclom_daily_cycle_index:index+1,
