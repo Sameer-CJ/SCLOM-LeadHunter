@@ -112,13 +112,14 @@
   function buildQuery(options = {}, channel = "google") {
     const service = clean(options.service);
     const keyword = clean(options.keyword);
-    if (!SERVICES[service]) throw new Error("Choose Website Design or Data Entry.");
+    if (!SERVICES[service]) throw new Error("Choose one of the available SCLOM services.");
     const selected = PLATFORMS.find(item => item.id === channel);
     if (!selected) throw new Error("Unsupported discovery channel.");
-    const terms = [...SERVICES[service], ...INTENT];
+    const serviceTerms = SERVICES[service].slice(0, 3);
+    const terms = [...serviceTerms, ...INTENT.slice(0, 5)];
     if (keyword) terms.unshift(keyword);
-    let query = selected.query ? selected.query + " " : "";
-    query += "(" + terms.slice(0, 7).map(term => '"' + term.replace(/"/g, "") + '"').join(" OR ") + ")";
+    let query = selected.query ? "(" + selected.query + ") " : "";
+    query += "(" + terms.map(term => '"' + term.replace(/"/g, "") + '"').join(" OR ") + ")";
     const country = clean(options.country) || "Worldwide";
     if (country === "Worldwide") {
       query += ' (' + COUNTRIES.map(item => '"' + item + '"').join(" OR ") + ')';
