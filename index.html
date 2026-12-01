@@ -10,26 +10,10 @@
 </head>
 <body>
   <main class="shell">
-    <section id="authView" class="auth-card">
-      <div class="brand-mark">LH</div>
-      <p class="eyebrow">SCLOM LEADHUNTER</p>
-      <h1>Buyer discovery workspace</h1>
-      <p class="muted">Sign in to access your saved prospects.</p>
-      <form id="authForm">
-        <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
-        <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
-        <div class="auth-actions">
-          <button class="primary" type="submit" id="signInBtn">Sign in</button>
-          <button class="secondary" type="button" id="signUpBtn">Create account</button>
-        </div>
-      </form>
-      <p id="authMessage" class="message" role="status"></p>
-    </section>
-
-    <section id="appView" hidden>
+    <section id="appView">
       <header class="topbar">
         <div><p class="eyebrow">SCLOM LEADHUNTER</p><h1>Buyer dashboard</h1><p class="muted">Discover, review and organize potential buyers.</p></div>
-        <div class="account"><span id="userEmail"></span><button class="secondary small" id="signOutBtn">Sign out</button></div>
+        <div class="account"><span id="userEmail">Guest mode · This browser</span></div>
       </header>
 
       <nav class="workspace-tabs" aria-label="Workspaces">
@@ -38,7 +22,7 @@
       </nav>
 
       <section class="notice">
-        <strong>Cloud discovery setup:</strong> Your account and saved leads use Supabase. 24/7 discovery is not active yet; it needs a secure cloud search worker and an approved search provider. This dashboard does not scrape private social data or send messages automatically.
+        <strong>Guest mode:</strong> Leads are saved only in this browser on this device. They are not synced to Supabase or other devices. 24/7 discovery is not active yet; it needs a secure cloud search worker and an approved search provider. This dashboard does not scrape private social data or send messages automatically.
       </section>
 
       <section class="stats" id="stats">
@@ -67,7 +51,7 @@
         <div class="panel-heading list-heading"><div><h2>Saved leads</h2><p class="muted">Filter by platform and review each prospect before outreach.</p></div>
           <div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>LinkedIn</option><option>Facebook</option><option>TikTok</option><option>Instagram</option><option>Google</option><option>Other</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div>
         </div>
-        <div id="leadList" class="lead-list"><p class="empty">Sign in to load leads.</p></div>
+        <div id="leadList" class="lead-list"><p class="empty">Your saved leads will appear here.</p></div>
       </section>
       <footer>SCLOM LeadHunter · Human-reviewed outreach only</footer>
     </section>
