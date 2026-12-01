@@ -272,13 +272,15 @@ async function initializeAndRestore() {
   await restoreFollowUpAlarms();
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  initializeAndRestore();
-});
+function runLifecycleInitialization() {
+  initializeAndRestore().catch(error => {
+    console.error("SCLOM LeadHunter initialization failed:", error);
+  });
+}
 
-chrome.runtime.onStartup.addListener(() => {
-  initializeAndRestore();
-});
+chrome.runtime.onInstalled.addListener(runLifecycleInitialization);
+
+chrome.runtime.onStartup.addListener(runLifecycleInitialization);
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
