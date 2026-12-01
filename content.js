@@ -188,6 +188,7 @@
   }
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id) return;
     if (request?.type !== "SCLOM_SCAN_VISIBLE_PAGE" && request?.type !== "SCLOM_SCAN_PAGE") return;
     try {
       const leads = extract(request);
