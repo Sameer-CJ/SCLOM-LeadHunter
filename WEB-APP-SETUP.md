@@ -11,9 +11,9 @@ This repository now includes a static web-app entry point at `index.html`. The C
 The browser uses the Supabase project URL and publishable key in `app.js`. Never put a Supabase service-role key, database password, or other secret in browser code.
 
 ## Current web-app features
-- Supabase email/password sign-up and sign-in.
+- Invitation-only Supabase authentication: passwordless owner email link and password sign-in for invited users.
 - Separate SCLOM and Bajwa Industries workspaces.
-- Supabase-backed lead storage with row-level security.
+- Browser-local lead storage scoped to each signed-in account; cloud lead sync is not enabled in this release.
 - LinkedIn, Facebook, TikTok, Instagram, Google and Other platform labels.
 - Search/filter saved leads and update lead status.
 - Generate Message, Copy Message and Open Lead actions.
