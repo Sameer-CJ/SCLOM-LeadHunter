@@ -396,7 +396,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       let result;
 
       switch (message.type) {
-        case "SCLOM_CAMPAIGN_COLLECT_PENDING":\n          result = await collectPendingCampaignTabs();\n          break;\n\n        case "SCLOM_CAMPAIGN_RUN_NOW":
+        case "SCLOM_CAMPAIGN_COLLECT_PENDING":
+          result = await collectPendingCampaignTabs();
+          break;
+
+        case "SCLOM_CAMPAIGN_RUN_NOW":
           result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
           break;
         case "SCLOM_CAMPAIGN_RUN_SCLOM":
