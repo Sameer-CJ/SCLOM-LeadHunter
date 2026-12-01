@@ -61,6 +61,10 @@ const SCLOM_STORAGE = (() => {
     return result[key] ?? null;
   }
 
+  function getArray(value) {
+    return Array.isArray(value) ? value : [];
+  }
+
   async function set(key, value) {
     await chrome.storage.local.set({
       [key]: value
@@ -107,7 +111,7 @@ const SCLOM_STORAGE = (() => {
   // LEAD MANAGEMENT
 
   async function getLeads() {
-    return (await get(KEYS.LEADS)) || [];
+    return getArray(await get(KEYS.LEADS));
   }
 
   function normalizeLead(lead) {
