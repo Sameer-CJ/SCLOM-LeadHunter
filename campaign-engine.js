@@ -24,7 +24,7 @@
     {id:"tiktok",name:"TikTok",site:"site:tiktok.com"},
     {id:"google",name:"Google",site:""}
   ];
-  const INTENT = '("looking for" OR "need a" OR "need someone" OR hiring OR "want to hire" OR "seeking a" OR "need supplier" OR "require a" OR "project requirement")';
+  const INTENT = '("looking for a freelancer" OR "need a freelancer" OR "looking for an agency" OR "need an agency" OR "looking for someone to manage" OR "need help with" OR "looking for a service provider" OR "need a service provider" OR "want to outsource" OR "seeking a freelancer" OR "seeking an agency" OR "looking for social media management" OR "need social media management" OR "looking for web design" OR "need a website designed" OR "need data entry services" OR "looking for lead generation")';
   const SCLOM_COUNTRIES = '("United States" OR "United Kingdom" OR USA OR UK OR Canada OR Australia)';
   const COUNTRIES = '("Pakistan" OR Faisalabad OR Lahore OR Karachi OR Sialkot OR Gujranwala OR Multan OR Islamabad OR Rawalpindi OR Peshawar OR Quetta)';
   const BAJWA_TERMS = '("commercial knitting" OR "knitted fabric" OR "fabric dyeing" OR "fabric finishing" OR "ready to use fabric" OR "fleece fabric" OR "rib fabric" OR "single jersey" OR "interlock fabric" OR "garment manufacturing" OR "garment manufacturer" OR "fabric sourcing" OR "bulk fabric")';
@@ -37,13 +37,13 @@
     if (!row) throw new Error("Unknown SCLOM service.");
     const p = PLATFORMS.find(item => item.id === platform);
     if (!p) throw new Error("Unknown search channel.");
-    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, SCLOM_COUNTRIES, "-course -tutorial -training"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, SCLOM_COUNTRIES, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
     return {businessType:"SCLOM",service,serviceTerms:row[1],platform:p.name,query,url:searchUrl(query),country:"Worldwide"};
   }
   function buildBajwa(platform) {
     const p = PLATFORMS.find(item => item.id === platform);
     if (!p) throw new Error("Unknown search channel.");
-    const query = [p.site ? "(" + p.site + ")" : "", BAJWA_TERMS, BAJWA_INTENT, COUNTRIES, '("100 GSM" OR "150 GSM" OR "200 GSM" OR "250 GSM" OR "300 GSM" OR "400 GSM" OR "500 GSM" OR "100-500 GSM" OR wholesale OR bulk)', "-jobs -careers -course -tutorial"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", BAJWA_TERMS, BAJWA_INTENT, COUNTRIES, '("100 GSM" OR "150 GSM" OR "200 GSM" OR "250 GSM" OR "300 GSM" OR "400 GSM" OR "500 GSM" OR "100-500 GSM" OR wholesale OR bulk)', "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial"].filter(Boolean).join(" ");
     return {businessType:"BAJWA",service:"Fabric & Garments",platform:p.name,query,url:searchUrl(query),country:"Pakistan"};
   }
   function buildBajwaSearches() { return PLATFORMS.map(p => buildBajwa(p.id)); }
