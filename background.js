@@ -110,7 +110,7 @@ async function saveLeads(input) {
 
     const lead = normalizeLead(item);
 
-    if (!lead.business && !lead.email && !lead.website) {
+    if (!lead.business && !lead.email && !lead.website && !lead.sourceUrl) {
       skipped.push(item);
       continue;
     }
