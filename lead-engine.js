@@ -51,27 +51,14 @@ const SCLOM_LEAD_ENGINE = (() => {
   };
 
   const BUYING_INTENT = [
-    "looking for",
-    "need someone",
-    "need a freelancer",
-    "hiring",
-    "seeking a",
-    "in search of",
-    "any recommendations",
-    "can anyone help",
-    "want to hire",
-    "require a",
-    "looking to hire",
-    "freelancer needed",
-    "job opening",
-    "open position",
-    "who can help",
-    "need help with",
-    "need assistance",
-    "recommend someone",
-    "searching for a",
-    "looking for someone"
+    "looking for a freelancer","need someone","need a freelancer","hiring a freelancer",
+    "seeking an agency","in search of a service","any recommendations for",
+    "can anyone help with","want to hire","require a web designer","looking to hire",
+    "freelancer needed","who can help with","need help with","need assistance with",
+    "recommend someone for","searching for a freelancer","looking for someone to build"
   ];
+
+  const SELLER_INTENT = ["we offer","our services","our portfolio","hire our team","we provide services","our agency offers","looking for clients","seeking clients","available for work"];
 
   const WEAK_INTENT = [
     "interested in",
@@ -99,7 +86,8 @@ const SCLOM_LEAD_ENGINE = (() => {
     "United Kingdom",
     "UK",
     "Canada",
-    "Australia"
+    "Australia",
+    "Pakistan"
   ];
 
   function normalize(value) {
@@ -236,6 +224,10 @@ const SCLOM_LEAD_ENGINE = (() => {
 
     const services = detectServices(requirement);
     const intent = detectIntent(requirement);
+
+    if (SELLER_INTENT.some(phrase => normalize(requirement).includes(normalize(phrase)))) {
+      return { qualified: false, reason: "Seller or service-provider content, not a buyer request." };
+    }
 
     if (services.length === 0) {
       return {
