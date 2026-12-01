@@ -410,43 +410,106 @@ async function handleCampaignPage(tabId) {
   if (index < 0) return;
   const [task] = tasks.splice(index, 1);
   await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks});
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  await new Promise(resolve => setTimeout(resolve, 1800));
+
+  const blockedHosts = [
+    "indeed.com","rozee.pk","glassdoor.com","ziprecruiter.com",
+    "monster.com","simplyhired.com","careerbuilder.com","jobstreet.com",
+    "jooble.org","talent.com","naukri.com","workable.com","greenhouse.io","lever.co"
+  ];
+  const isBlocked = value => {
+    try {
+      const host = new URL(value).hostname.toLowerCase().replace(/^www\./,"");
+      return blockedHosts.some(domain => host === domain || host.endsWith("." + domain));
+    } catch { return true; }
+  };
+  const isValidEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||"").trim());
+  const isValidSocialPost = value => {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase().replace(/^www\./,"");
+      const path = url.pathname.toLowerCase();
+      return (host === "linkedin.com" && (/\/posts\//.test(path) || /\/feed\/update\//.test(path))) ||
+        (host === "facebook.com" && (/\/posts\//.test(path) || /\/groups\/[^/]+\/posts\//.test(path))) ||
+        (host === "instagram.com" && (/\/p\//.test(path) || /\/reel\//.test(path))) ||
+        (host === "tiktok.com" && /\/video\//.test(path));
+    } catch { return false; }
+  };
+  const generic = /^(web results?|search results?|public prospect|potential client|home|login|sign in|facebook|instagram|linkedin|tiktok|indeed)$/i;
   try {
     const response = await chrome.tabs.sendMessage(tabId, {type:"SCLOM_AUTO_COLLECT_PAGE",task});
     const candidates = Array.isArray(response?.candidates) ? response.candidates : [];
     if (!candidates.length) return;
-    const leads = candidates.map(item => ({
+
+    const qualified = candidates.filter(item => {
+      const business = normalizeText(item.business);
+      const sourceUrl = normalizeWebUrl(item.sourceUrl);
+      const requirement = normalizeText(item.requirement || item.text);
+      if (!business || generic.test(business) || business.length < 3) return false;
+      if (!sourceUrl || isBlocked(sourceUrl)) return false;
+      if (/\b(remote jobs?|job search|job listings?|careers?|vacanc(?:y|ies)|salary|apply now|job description|resume required|cv required|internship)\b/i.test(requirement + " " + business)) return false;
+      if (task.businessType === "BAJWA" && !/\b(pakistan|pakistani|faisalabad|lahore|karachi|sialkot|gujranwala|multan|islamabad|rawalpindi|peshawar|quetta)\b/i.test(requirement)) return false;
+      return (isValidEmail(item.email) || isValidSocialPost(sourceUrl));
+    });
+    if (!qualified.length) return;
+
+    const leads = qualified.map(item => ({
       ...item,
       businessType: task.businessType,
       service: task.service,
       country: task.businessType === "BAJWA" ? "Pakistan" : (item.country || "Unknown"),
       status: "Needs Review",
-      messageDraft: task.businessType === "BAJWA"
-        ? "Assalam-o-Alaikum, we are Bajwa Industries, Faisalabad. We provide commercial knitting, fabric dyeing and finishing, ready-to-use knitted fabrics including fleece, rib, single jersey and interlock in 100–500 GSM, and garments manufacturing. We noticed your public requirement and would be glad to discuss your fabric or manufacturing needs. May we share our specifications and rates?"
-        : "Hello, we are SCLOM | Office & Web Solutions. We noticed your public requirement for " + task.service + " and would be happy to understand your project and discuss how we may help. Would you be open to a brief conversation?"
+      messageDraft: ""
     }));
     const savedResult = await saveLeads(leads);
     const outreachStored = await chrome.storage.local.get("sclom_outreach_data");
-    const outreach = outreachStored.sclom_outreach_data && typeof outreachStored.sclom_outreach_data === "object" ? outreachStored.sclom_outreach_data : {};
+    const rawOutreach = outreachStored.sclom_outreach_data;
+    const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach) ? rawOutreach : {};
     const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
+
     for (const lead of (savedResult.saved || [])) {
+      const email = String(lead.email || "").trim().toLowerCase();
+      const contact = String(lead.sourceUrl || "").trim();
+      const socialPost = isValidSocialPost(contact);
       if (drafts.some(d => d && d.leadId === lead.id && d.status !== "rejected")) continue;
-      const normalizedEmail = String(lead.email || "").trim().toLowerCase();
-      const normalizedContact = String(lead.sourceUrl || "").trim().toLowerCase();
-      if (normalizedEmail && (outreach.unsubscribedEmails || []).map(x => String(x).toLowerCase()).includes(normalizedEmail)) continue;
-      if (normalizedContact && (outreach.unsubscribedContacts || []).map(x => String(x).toLowerCase()).includes(normalizedContact)) continue;
-      const message = lead.messageDraft;
-      if (!message) continue;
-      if (lead.email) {
-        drafts.unshift({id:"AUTO-"+crypto.randomUUID(),leadId:lead.id,businessName:lead.business,channel:"email",recipient:lead.email,contact:lead.sourceUrl,subject:task.businessType === "BAJWA" ? "Fabric and Garment Manufacturing Supply — Bajwa Industries" : "Regarding your "+task.service+" requirement",message,status:"pending_approval",createdAt:new Date().toISOString(),notes:"Automatically generated; review and approve before sending."});
-      } else if (lead.sourceUrl) {
-        drafts.unshift({id:"AUTO-"+crypto.randomUUID(),leadId:lead.id,businessName:lead.business,channel:"message",recipient:"",contact:lead.sourceUrl,subject:"",message,status:"pending_approval",createdAt:new Date().toISOString(),notes:"Automatically generated; open the public profile/page and send manually if appropriate."});
+      if (email && (outreach.unsubscribedEmails || []).map(x => String(x).toLowerCase()).includes(email)) continue;
+      if (contact && (outreach.unsubscribedContacts || []).map(x => String(x).toLowerCase()).includes(contact.toLowerCase())) continue;
+
+      let channel = "";
+      let recipient = "";
+      let message = "";
+      if (email && isValidEmail(email)) {
+        channel = "email";
+        recipient = email;
+        message = task.businessType === "BAJWA"
+          ? "Hello, we are Bajwa Industries, Faisalabad. We supply knitted fabrics including fleece, rib, single jersey and interlock, with fabric dyeing and finishing options. Your public post appears to mention a relevant sourcing requirement. Would you be open to sharing your specifications and estimated quantity so we can check suitability?"
+          : "Hello, we are SCLOM | Office & Web Solutions. Your public post appears to mention a requirement related to " + task.service + ". We would be glad to understand the scope, timeline and deliverables before suggesting how we could help. Would you be open to a brief conversation?";
+      } else if (socialPost) {
+        channel = "message";
+        recipient = contact;
+        message = task.businessType === "BAJWA"
+          ? "Hello, we are Bajwa Industries, Faisalabad. We provide knitted fabrics including fleece, rib, single jersey and interlock, plus dyeing and finishing. I came across your public post about a possible fabric/manufacturing requirement. Are you still sourcing this product? We can share specifications after understanding your needs."
+          : "Hello, I came across your public post about " + task.service + ". We are SCLOM | Office & Web Solutions and may be able to help. Is this requirement still active? If so, could you share a little more about the scope and timeline?";
       }
+      if (!channel || !message) continue;
+      drafts.unshift({
+        id:"AUTO-"+crypto.randomUUID(),
+        leadId:lead.id,
+        businessName:lead.business,
+        channel,
+        recipient:channel === "email" ? recipient : "",
+        contact:channel === "message" ? recipient : lead.sourceUrl,
+        subject:channel === "email" ? (task.businessType === "BAJWA" ? "Fabric sourcing enquiry — Bajwa Industries" : "Regarding your " + task.service + " requirement") : "",
+        message,
+        status:"pending_approval",
+        createdAt:new Date().toISOString(),
+        notes:"Buyer-intent match; verify the post, contact identity and relevance before approval. Not sent automatically."
+      });
     }
     await chrome.storage.local.set({sclom_outreach_data:{...outreach,drafts:drafts.slice(0,1000)}});
     const storedResults = await chrome.storage.local.get("sclom_campaign_collection_log");
     const log = Array.isArray(storedResults.sclom_campaign_collection_log) ? storedResults.sclom_campaign_collection_log : [];
-    log.unshift({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,at:new Date().toISOString()});
+    log.unshift({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,qualified:qualified.length,saved:savedResult.savedCount,at:new Date().toISOString()});
     await chrome.storage.local.set({sclom_campaign_collection_log:log.slice(0,300)});
   } catch (error) {
     console.warn("SCLOM campaign page scan skipped:",error?.message||error);
