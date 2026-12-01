@@ -115,11 +115,12 @@
     if (!SERVICES[service]) throw new Error("Choose one of the available SCLOM services.");
     const selected = PLATFORMS.find(item => item.id === channel);
     if (!selected) throw new Error("Unsupported discovery channel.");
-    const serviceTerms = SERVICES[service].slice(0, 3);
-    const terms = [...serviceTerms, ...INTENT.slice(0, 5)];
-    if (keyword) terms.unshift(keyword);
+    const quote = term => '"' + term.replace(/"/g, "") + '"';
+    const serviceGroup = "(" + SERVICES[service].slice(0, 4).map(quote).join(" OR ") + ")";
+    const intentGroup = "(" + INTENT.slice(0, 6).map(quote).join(" OR ") + ")";
     let query = selected.query ? "(" + selected.query + ") " : "";
-    query += "(" + terms.map(term => '"' + term.replace(/"/g, "") + '"').join(" OR ") + ")";
+    if (keyword) query += quote(keyword) + " ";
+    query += serviceGroup + " " + intentGroup;
     const country = clean(options.country) || "Worldwide";
     if (country === "Worldwide") {
       query += ' (' + COUNTRIES.map(item => '"' + item + '"').join(" OR ") + ')';
