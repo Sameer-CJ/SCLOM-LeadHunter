@@ -47,7 +47,16 @@ const SCLOM_EMAIL_ENGINE = (() => {
   // Get stored data
   async function getData(key) {
     const result = await chrome.storage.local.get(key);
-    return Array.isArray(result[key]) ? result[key] : [];
+    if (!Array.isArray(result[key])) return [];
+    if (key === STORAGE.OPT_OUT) {
+      return result[key]
+        .filter(item => typeof item === "string")
+        .map(item => normalizeEmail(item))
+        .filter(Boolean);
+    }
+    return result[key].filter(item =>
+      item && typeof item === "object" && !Array.isArray(item)
+    );
   }
 
   // Save data
@@ -100,6 +109,10 @@ const SCLOM_EMAIL_ENGINE = (() => {
 
   // Add email to outreach queue
   async function createEmailDraft(data = {}) {
+
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("Invalid email draft data.");
+    }
 
     const email = normalizeEmail(data.email);
 
@@ -154,6 +167,10 @@ const SCLOM_EMAIL_ENGINE = (() => {
   // Approve an email draft
   async function approveDraft(id) {
 
+    if (typeof id !== "string" || !id.trim()) {
+      throw new Error("Invalid email record ID.");
+    }
+
     const queue = await getData(STORAGE.QUEUE);
 
     const draft = queue.find(item => item.id === id);
@@ -184,6 +201,10 @@ const SCLOM_EMAIL_ENGINE = (() => {
 
   // Change email status
   async function updateStatus(id, status) {
+
+    if (typeof id !== "string" || !id.trim()) {
+      throw new Error("Invalid email record ID.");
+    }
 
     if (!VALID_STATUSES.includes(status)) {
       throw new Error("Invalid email status.");
@@ -228,6 +249,10 @@ const SCLOM_EMAIL_ENGINE = (() => {
 
   // Remove pending draft
   async function deleteDraft(id) {
+
+    if (typeof id !== "string" || !id.trim()) {
+      throw new Error("Invalid email record ID.");
+    }
 
     const queue = await getData(STORAGE.QUEUE);
 
@@ -318,10 +343,11 @@ const SCLOM_EMAIL_ENGINE = (() => {
         lead.country !== filters.country
       ) continue;
 
+      const services = Array.isArray(lead.services) ? lead.services : [];
       if (
         filters.service &&
         lead.service !== filters.service &&
-        !(lead.services || []).includes(filters.service)
+        !services.includes(filters.service)
       ) continue;
 
       results.push(lead);
@@ -360,11 +386,13 @@ const SCLOM_EMAIL_ENGINE = (() => {
 
     const rows = [
       columns.join(","),
-      ...records.map(record =>
-        columns.map(column =>
-          escapeCSV(record[column])
-        ).join(",")
-      )
+      ...records
+        .filter(record => record && typeof record === "object" && !Array.isArray(record))
+        .map(record =>
+          columns.map(column =>
+            escapeCSV(record[column])
+          ).join(",")
+        )
     ];
 
     return rows.join("\r\n");
