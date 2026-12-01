@@ -709,7 +709,8 @@
     "sclom_account_safety",
     "unsubscribedEmails",
     "outreachQueue",
-    "emailLogs"
+    "emailLogs",
+    "searchHistory"
   ];
 
   async function exportBackup() {
@@ -778,7 +779,8 @@
       sclom_account_safety: "object",
       unsubscribedEmails: "array",
       outreachQueue: "array",
-      emailLogs: "array"
+      emailLogs: "array",
+      searchHistory: "array"
     };
     for (const [key, value] of Object.entries(restored)) {
       const expected = expectedTypes[key];
@@ -793,7 +795,7 @@
 
     const recordArrayKeys = [
       "leads", "sclom_review_candidates", "drafts",
-      "scanResults", "outreachQueue", "emailLogs"
+      "scanResults", "outreachQueue", "emailLogs", "searchHistory"
     ];
     for (const key of Object.keys(restored)) {
       if (Array.isArray(restored[key])) {
