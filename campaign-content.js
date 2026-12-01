@@ -105,6 +105,9 @@
           fabricIntent.some(term => title.toLowerCase().startsWith(term))) continue;
 
       const socialPost = isSocialPost(sourceUrl);
+      const matchedService = isBajwa
+        ? "Fabric & Garments"
+        : (Object.entries(task.serviceMap || {}).find(([,terms]) => Array.isArray(terms) && terms.some(term => lower.includes(String(term).toLowerCase()))) || [task.service || "Unknown service"])[0];
       const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
       const email = emailMatch ? emailMatch[0].toLowerCase() : "";
       if (!email && !socialPost) continue;
@@ -131,8 +134,8 @@
         platform: task.platform || "Google",
         country: isBajwa ? "Pakistan" : "Unknown",
         businessType: task.businessType || "SCLOM",
-        service: task.service || "Fabric & Garments",
-        services: [task.service || "Fabric & Garments"],
+        service: matchedService,
+        services: [matchedService],
         status: "New",
         createdAt: new Date().toISOString()
       });
