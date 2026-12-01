@@ -43,13 +43,23 @@
   async function readStorage() {
     const data = await chrome.storage.local.get(Object.values(STORAGE));
 
-    leads = Array.isArray(data[STORAGE.leads]) ? data[STORAGE.leads] : [];
-    candidates = Array.isArray(data[STORAGE.candidates]) ? data[STORAGE.candidates] : [];
-    const outreachDrafts = data[STORAGE.outreach]?.drafts;
+    leads = Array.isArray(data[STORAGE.leads])
+      ? data[STORAGE.leads].filter(lead => lead && typeof lead === "object" && !Array.isArray(lead))
+      : [];
+    candidates = Array.isArray(data[STORAGE.candidates])
+      ? data[STORAGE.candidates].filter(candidate => candidate && typeof candidate === "object" && !Array.isArray(candidate))
+      : [];
+    const rawOutreach = data[STORAGE.outreach];
+    const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach)
+      ? rawOutreach
+      : {};
+    const outreachDrafts = outreach.drafts;
     const savedDrafts = Array.isArray(outreachDrafts)
       ? outreachDrafts
       : (Array.isArray(data[STORAGE.drafts]) ? data[STORAGE.drafts] : []);
-    draftsCount = savedDrafts.length;
+    draftsCount = savedDrafts.filter(draft =>
+      draft && typeof draft === "object" && !Array.isArray(draft)
+    ).length;
 
     return data;
   }
@@ -842,11 +852,11 @@
 
     const safeCell = value => {
       let text = String(value ?? "");
-      if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+      if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
       return "\"" + text.replace(/"/g, '""') + "\"";
     };
 
-    const csv = rows.map(row => row.map(safeCell).join(",")).join("\n");
+    const csv = rows.map(row => row.map(safeCell).join(",")).join("\r\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
