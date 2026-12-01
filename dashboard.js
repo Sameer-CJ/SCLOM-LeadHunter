@@ -801,7 +801,10 @@
     showMessage("Exported " + exportLeads.length + " filtered leads to CSV.");
   }
   document.addEventListener("click", async event => {
-    const target = event.target;
+    const target = event.target instanceof Element
+      ? (event.target.closest("button") || event.target)
+      : null;
+    if (!target) return;
 
     if (target.id === "exportBackupBtn") {
       try { await exportBackup(); }
@@ -940,8 +943,12 @@
   });
 
   document.addEventListener("click", event => {
-    if (event.target.id === "exportBtn") exportCSV();
-    if (event.target.id === "exportExcelBtn") exportExcel();
+    const target = event.target instanceof Element
+      ? (event.target.closest("button") || event.target)
+      : null;
+    if (!target) return;
+    if (target.id === "exportBtn") exportCSV();
+    if (target.id === "exportExcelBtn") exportExcel();
   });
 
   async function initialize() {
@@ -964,7 +971,10 @@
   }
 
   document.addEventListener("click", async event => {
-    if (event.target?.id === "retryDashboardBtn") {
+    const target = event.target instanceof Element
+      ? (event.target.closest("button") || event.target)
+      : null;
+    if (target?.id === "retryDashboardBtn") {
       await initialize();
     }
   });
