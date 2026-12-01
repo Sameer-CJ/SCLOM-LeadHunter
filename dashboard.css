@@ -634,3 +634,22 @@ a:focus-visible {
   color: var(--muted);
   font-size: 12px;
 }
+
+
+/* Distinct workspace selector */
+.nav-menu .workspace-switch {
+  border-color: #554522;
+  color: var(--gold);
+  font-weight: 700;
+  background: #211d15;
+}
+.nav-menu .workspace-switch.active {
+  background: #332a18;
+  border-color: var(--gold);
+}
+.nav-menu hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 7px 0;
+}
