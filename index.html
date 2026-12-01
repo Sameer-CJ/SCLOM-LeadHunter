@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SCLOM LeadHunter — buyer prospect discovery and management">
+  <title>SCLOM LeadHunter</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="authView" class="auth-card">
+      <div class="brand-mark">LH</div>
+      <p class="eyebrow">SCLOM LEADHUNTER</p>
+      <h1>Buyer discovery workspace</h1>
+      <p class="muted">Sign in to access your saved prospects.</p>
+      <form id="authForm">
+        <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+        <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
+        <div class="auth-actions">
+          <button class="primary" type="submit" id="signInBtn">Sign in</button>
+          <button class="secondary" type="button" id="signUpBtn">Create account</button>
+        </div>
+      </form>
+      <p id="authMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="appView" hidden>
+      <header class="topbar">
+        <div><p class="eyebrow">SCLOM LEADHUNTER</p><h1>Buyer dashboard</h1><p class="muted">Discover, review and organize potential buyers.</p></div>
+        <div class="account"><span id="userEmail"></span><button class="secondary small" id="signOutBtn">Sign out</button></div>
+      </header>
+
+      <nav class="workspace-tabs" aria-label="Workspaces">
+        <button class="tab active" data-workspace="SCLOM">SCLOM Services</button>
+        <button class="tab" data-workspace="BAJWA">Bajwa Industries</button>
+      </nav>
+
+      <section class="notice">
+        <strong>Cloud discovery setup:</strong> Your account and saved leads use Supabase. 24/7 discovery is not active yet; it needs a secure cloud search worker and an approved search provider. This dashboard does not scrape private social data or send messages automatically.
+      </section>
+
+      <section class="stats" id="stats">
+        <article><span>Total saved leads</span><strong id="totalCount">0</strong></article>
+        <article><span>Needs review</span><strong id="reviewCount">0</strong></article>
+        <article><span>Contacted</span><strong id="contactedCount">0</strong></article>
+        <article><span>Interested</span><strong id="interestedCount">0</strong></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Lead discovery</h2><p class="muted">Add a prospect found through a public post or your own research.</p></div></div>
+        <form id="leadForm" class="lead-form">
+          <label>Business / contact name<input id="businessName" required maxlength="180" placeholder="Business name"></label>
+          <label>Platform<select id="platform"><option value="LinkedIn">LinkedIn</option><option value="Facebook">Facebook</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Google">Google / Website</option><option value="Other">Other</option></select></label>
+          <label>Country<input id="country" maxlength="80" placeholder="e.g. United States"></label>
+          <label>Service / product requirement<input id="service" maxlength="180" placeholder="e.g. website redesign"></label>
+          <label>Public email<input id="email" type="email" maxlength="180" placeholder="contact@example.com"></label>
+          <label>Business website<input id="website" type="url" placeholder="https://example.com"></label>
+          <label class="wide">Public post / profile URL<input id="sourceUrl" type="url" placeholder="https://..."></label>
+          <label class="wide">Buyer requirement / notes<textarea id="requirement" rows="3" maxlength="3000" placeholder="Paste a short public buyer requirement or notes"></textarea></label>
+          <div class="wide form-actions"><button class="primary" type="submit">Save lead</button><span id="leadMessage" class="message" role="status"></span></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading list-heading"><div><h2>Saved leads</h2><p class="muted">Filter by platform and review each prospect before outreach.</p></div>
+          <div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>LinkedIn</option><option>Facebook</option><option>TikTok</option><option>Instagram</option><option>Google</option><option>Other</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div>
+        </div>
+        <div id="leadList" class="lead-list"><p class="empty">Sign in to load leads.</p></div>
+      </section>
+      <footer>SCLOM LeadHunter · Human-reviewed outreach only</footer>
+    </section>
+  </main>
+</body>
+</html>
