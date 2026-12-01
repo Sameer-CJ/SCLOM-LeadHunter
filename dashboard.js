@@ -641,6 +641,7 @@
   const BACKUP_FORMAT = "SCLOM_LEADHUNTER_BACKUP";
   const BACKUP_KEYS = [
     "leads",
+    "settings",
     "sclom_review_candidates",
     "drafts",
     "scanResults",
@@ -709,6 +710,7 @@
     }
     const expectedTypes = {
       leads: "array",
+      settings: "object",
       sclom_review_candidates: "array",
       drafts: "array",
       scanResults: "array",
