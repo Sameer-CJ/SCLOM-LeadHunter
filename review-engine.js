@@ -151,8 +151,11 @@
       country: normalize(candidate.country),
       platform: normalize(candidate.platform),
       service: normalize(candidate.service),
+      services: Array.isArray(candidate.services) ? candidate.services : [],
+      score: Math.max(0, Math.min(100, Number(candidate.score) || 0)),
+      priority: normalize(candidate.priority || candidate.classification || "Low Priority"),
       sourceUrl: normalize(candidate.sourceUrl),
-      notes: normalize(candidate.text),
+      notes: normalize(candidate.text || candidate.requirement),
       status: "New"
     };
 
