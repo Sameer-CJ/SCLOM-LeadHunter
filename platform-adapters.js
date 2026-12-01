@@ -166,6 +166,7 @@
   }
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id || !sender.tab?.id) return;
     if (message?.type !== "SCLOM_SCAN_VISIBLE_PAGE") return;
     scanCurrentPage()
       .then(sendResponse)
