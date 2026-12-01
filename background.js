@@ -401,7 +401,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
 
         case "SCLOM_CAMPAIGN_RUN_NOW":
-          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle(normalizeText(message.country) || "Worldwide");
           break;
         case "SCLOM_CAMPAIGN_RUN_SCLOM":
           result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runScLomSearch(normalizeText(message.country) || "Worldwide");
