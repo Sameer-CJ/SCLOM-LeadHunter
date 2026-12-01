@@ -106,6 +106,7 @@
               </select>
 
               <button id="exportBtn">Export CSV</button>
+              <button id="exportExcelBtn">Export Excel</button>
             </div>
 
             <div id="contentArea"></div>
@@ -395,6 +396,8 @@
 
     $("#exportBtn").style.display =
       activeView === "leads" ? "" : "none";
+    $("#exportExcelBtn").style.display =
+      activeView === "leads" ? "" : "none";
   }
 
   async function updateLeadStatus(id, status) {
@@ -593,6 +596,36 @@
     await render();
   }
 
+  function exportExcel() {
+    const exportLeads = getFilteredLeads();
+    const columns = [
+      ["Business", "business"], ["Website", "website"], ["Email", "email"],
+      ["Country", "country"], ["Platform", "platform"], ["Service", "service"],
+      ["Score", "score"], ["Priority", "priority"], ["Status", "status"],
+      ["Source URL", "sourceUrl"], ["Notes", "notes"]
+    ];
+    const escapeCell = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+    const header = columns.map(([label]) => "<th>" + escapeCell(label) + "</th>").join("");
+    const body = exportLeads.map(lead => "<tr>" + columns.map(([, key]) => {
+      const value = key === "priority" ? (lead.priority || lead.classification || "") : lead[key];
+      return "<td>" + escapeCell(value) + "</td>";
+    }).join("") + "</tr>").join("");
+    const html = '<html><head><meta charset="UTF-8"></head><body><table><thead><tr>' +
+      header + '</tr></thead><tbody>' + body + '</tbody></table></body></html>';
+    const blob = new Blob(["\\uFEFF", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sclom-leads-filtered.xls";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showMessage("Exported " + exportLeads.length + " filtered leads to Excel-compatible .xls.");
+  }
+
   function exportCSV() {
     const exportLeads = getFilteredLeads();
     const rows = [
@@ -736,9 +769,8 @@
   });
 
   document.addEventListener("click", event => {
-    if (event.target.id === "exportBtn") {
-      exportCSV();
-    }
+    if (event.target.id === "exportBtn") exportCSV();
+    if (event.target.id === "exportExcelBtn") exportExcel();
   });
 
   async function initialize() {
