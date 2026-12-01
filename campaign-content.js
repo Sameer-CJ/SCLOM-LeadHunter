@@ -23,7 +23,16 @@
     "looking for web design","need a website designed","require web development",
     "need data entry services","looking for data entry services",
     "need document formatting","looking for a typist","need pdf conversion",
-    "need email marketing","looking for lead generation"
+    "need email marketing","looking for lead generation",
+    "looking for a social media manager","need a social media manager",
+    "looking for a digital marketer","need digital marketing services",
+    "looking for an email marketer","looking for pdf conversion",
+    "looking for a document formatter","need copy paste service",
+    "looking for copy paste help","looking for a web developer",
+    "need a web developer","looking for a web designer","need a web designer",
+    "need excel to pdf","looking for excel to pdf","looking for microsoft office help",
+    "need microsoft office help","looking for an account manager",
+    "need an account manager","need typing services","need lead generation"
   ];
   const fabricIntent = [
     "looking for fabric supplier","need fabric supplier","supplier required",
