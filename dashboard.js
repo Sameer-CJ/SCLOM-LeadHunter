@@ -653,7 +653,7 @@
   ];
 
   async function exportBackup() {
-    const data = await chrome.storage.local.get(null);
+    const data = await chrome.storage.local.get(BACKUP_KEYS);
     const backup = {
       format: BACKUP_FORMAT,
       version: 1,
