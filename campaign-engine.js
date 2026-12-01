@@ -47,10 +47,18 @@
     return {businessType:"BAJWA",service:"Fabric & Garments",platform:p.name,query,url:searchUrl(query),country:"Pakistan"};
   }
   function buildBajwaSearches() { return PLATFORMS.map(p => buildBajwa(p.id)); }
+  function buildForAllServices(platform) {
+    const p = PLATFORMS.find(item => item.id === platform);
+    if (!p) throw new Error("Unknown search channel.");
+    const serviceMap = Object.fromEntries(SERVICES.map(([name,terms]) => [name,terms]));
+    const serviceTerms = SERVICES.flatMap(([,terms]) => terms);
+    const allTerms = "(" + serviceTerms.map(quote).join(" OR ") + ")";
+    const query = [p.site ? "(" + p.site + ")" : "", allTerms, INTENT, SCLOM_COUNTRIES, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
+    return {businessType:"SCLOM",service:"Multiple SCLOM services",serviceTerms,serviceMap,platform:p.name,query,url:searchUrl(query),country:"Worldwide"};
+  }
   function buildDailyBatch(index=0) {
-    const service = SERVICES[((Number(index)||0) % SERVICES.length)][0];
     return [
-      ...PLATFORMS.map(p => buildForService(service,p.id)),
+      ...PLATFORMS.map(p => buildForAllServices(p.id)),
       ...buildBajwaSearches()
     ];
   }
@@ -69,7 +77,7 @@
       try {
         const tab = await createTab(item.url);
         if (tab && Number.isInteger(tab.id)) {
-          tasks.push({tabId:tab.id,businessType:item.businessType,service:item.service,serviceTerms:item.serviceTerms||[],platform:item.platform,country:item.country,createdAt:new Date().toISOString()});
+          tasks.push({tabId:tab.id,businessType:item.businessType,service:item.service,serviceTerms:item.serviceTerms||[],serviceMap:item.serviceMap||{},platform:item.platform,country:item.country,createdAt:new Date().toISOString()});
           await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks.slice(-100)});
           opened.push({tabId:tab.id,platform:item.platform,businessType:item.businessType,service:item.service});
         }
