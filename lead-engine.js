@@ -9,19 +9,44 @@ const SCLOM_LEAD_ENGINE = (() => {
   "use strict";
 
   const SERVICES = {
+    "Online Media Management": {
+      keywords: ["social media management","social media manager","manage social media","instagram management","facebook management","content scheduling"]
+    },
+    "Digital Marketing": {
+      keywords: ["digital marketing","digital marketer","online marketing","marketing campaign","marketing strategy","business promotion"]
+    },
+    "Digital Direct Marketing": {
+      keywords: ["direct marketing","email marketing","cold email","lead generation","email outreach","marketing outreach"]
+    },
+    "PDF Conversion": {
+      keywords: ["pdf conversion","pdf to word","word to pdf","convert pdf","convert documents"]
+    },
+    "Document Formatting": {
+      keywords: ["document formatting","word formatting","format a document","document editing","microsoft word formatting"]
+    },
+    "Copy Paste Tasks": {
+      keywords: ["copy paste","copy and paste","copy paste tasks","data copying","copy data"]
+    },
+    "Web Development": {
+      keywords: ["web development","web developer","website development","build a website","website developer","custom website"]
+    },
+    "Excel to PDF": {
+      keywords: ["excel to pdf","spreadsheet to pdf","convert excel","convert xlsx to pdf"]
+    },
     "Web Design": {
-      keywords: [
-        "web designer", "website design", "redesign website",
-        "website redesign", "business website", "build a website",
-        "need a website", "website developer"
-      ]
+      keywords: ["web design","web designer","website design","website redesign","redesign website","business website"]
     },
     "Data Entry": {
-      keywords: [
-        "data entry", "data entry specialist", "data processing",
-        "enter data", "spreadsheet data", "database updating",
-        "data management"
-      ]
+      keywords: ["data entry","data entry specialist","data processing","enter data","spreadsheet data","database updating"]
+    },
+    "Microsoft Office": {
+      keywords: ["microsoft office","microsoft word","microsoft excel","powerpoint","office documentation"]
+    },
+    "Account Management": {
+      keywords: ["account management","account manager","manage accounts","account administration"]
+    },
+    "Typing": {
+      keywords: ["typing","typist","document typing","typing services","transcription"]
     }
   };
 
