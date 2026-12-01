@@ -5,74 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCLOM LeadHunter</title>
   <link rel="stylesheet" href="popup.css">
-  <script src="lead-engine.js" defer></script>
-  <script src="review-engine.js" defer></script>
-  <script src="search-engine.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>SCLOM</h1>
-      <p>LeadHunter | Buyer Discovery</p>
-    </header>
-
-    <section class="section">
-      <h2>Find Potential Buyers</h2>
-      <label for="industry">Optional keyword</label>
-      <input id="industry" type="text" placeholder="Example: small business website">
-      <label for="country">Target country</label>
-      <select id="country">
-        <option value="Worldwide">All target countries</option>
-        <option value="United States">USA</option>
-        <option value="United Kingdom">UK</option>
-        <option value="Canada">Canada</option>
-        <option value="Australia">Australia</option>
-        <option value="Pakistan">Pakistan</option>
-      </select>
-      <label for="service">SCLOM service</label>
-      <select id="service" required>
-        <option value="">Select a service</option>
-        <option value="Online Media Management">Online Media Management</option>
-        <option value="Digital Marketing">Digital Marketing</option>
-        <option value="Digital Direct Marketing">Digital Direct Marketing</option>
-        <option value="PDF Conversion">PDF Conversion</option>
-        <option value="Document Formatting">Document Formatting</option>
-        <option value="Copy Paste Tasks">Copy Paste Tasks</option>
-        <option value="Web Development">Web Development</option>
-        <option value="Excel to PDF">Excel to PDF</option>
-        <option value="Web Design">Web Design</option>
-        <option value="Data Entry">Data Entry</option>
-        <option value="Microsoft Office">Microsoft Office</option>
-        <option value="Account Management">Account Management</option>
-        <option value="Typing">Typing</option>
-      </select>
-      <button id="fullCycleBtn" type="button">Search → Collect → Save Buyers (Both Workspaces)</button>
-      <p>One click searches public buyer-intent results for SCLOM services and Pakistan fabric buyers, collects matching results, filters duplicates and saves qualified prospects to their separate workspaces.</p>
-      <button id="enableDailyBtn" type="button">Enable Daily Search (Both Workspaces)</button>
-      <button id="disableDailyBtn" type="button">Stop Daily Search</button>
-      <p id="campaignStatus" class="status-message" aria-live="polite"></p>
-      <p class="status-message" id="statusMessage" aria-live="polite"></p>
-    </section>
-
-    <div class="stats">
-      <span>Saved Leads</span>
-      <strong id="leadCount">0</strong>
-    </div>
-
-    <section class="section">
-      <h2>Add a Lead Manually</h2>
-      <label for="business">Business name</label>
-      <input id="business" type="text" placeholder="Business name">
-      <label for="website">Website</label>
-      <input id="website" type="url" placeholder="https://example.com">
-      <label for="email">Business email</label>
-      <input id="email" type="email" placeholder="business@example.com">
-      <button id="saveLeadBtn" type="button">Save Lead</button>
-    </section>
-
-    <button id="dashboardBtn" type="button">Open Lead Dashboard</button>
-    <footer>SCLOM | 13 Business Services</footer>
-  </div>
+  <main class="container">
+    <header><h1>SCLOM</h1><p>LeadHunter</p></header>
+    <button id="openDashboardBtn" type="button">Open Lead Dashboard</button>
+    <p>All buyer searches, automatic collection, lead saving and workspace management are handled from the dashboard.</p>
+  </main>
 </body>
 </html>
