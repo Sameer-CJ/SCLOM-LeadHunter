@@ -5,9 +5,102 @@
   window.__SCLOM_LEADHUNTER__ = true;
 
   const SERVICE_TERMS = {
-    "Web Design": ["website design", "web design", "website redesign", "redesign my website", "web designer", "business website", "build a website", "new website"],
-    "Data Entry": ["data entry", "data-entry", "data entry specialist", "data processing", "spreadsheet data", "enter data", "data management"]
-  };
+  "Online Media Management": [
+    "social media management",
+    "social media manager",
+    "manage social media",
+    "instagram management",
+    "facebook management",
+    "content scheduling"
+  ],
+  "Digital Marketing": [
+    "digital marketing",
+    "digital marketer",
+    "online marketing",
+    "marketing campaign",
+    "marketing strategy",
+    "business promotion"
+  ],
+  "Digital Direct Marketing": [
+    "direct marketing",
+    "email marketing",
+    "cold email",
+    "lead generation",
+    "email outreach",
+    "marketing outreach"
+  ],
+  "PDF Conversion": [
+    "pdf conversion",
+    "pdf to word",
+    "word to pdf",
+    "convert pdf",
+    "convert documents"
+  ],
+  "Document Formatting": [
+    "document formatting",
+    "word formatting",
+    "format a document",
+    "document editing",
+    "microsoft word formatting"
+  ],
+  "Copy Paste Tasks": [
+    "copy paste",
+    "copy and paste",
+    "copy paste tasks",
+    "data copying",
+    "copy data"
+  ],
+  "Web Development": [
+    "web development",
+    "web developer",
+    "website development",
+    "build a website",
+    "website developer",
+    "custom website"
+  ],
+  "Excel to PDF": [
+    "excel to pdf",
+    "spreadsheet to pdf",
+    "convert excel",
+    "convert xlsx to pdf"
+  ],
+  "Web Design": [
+    "web design",
+    "web designer",
+    "website design",
+    "website redesign",
+    "redesign website",
+    "business website"
+  ],
+  "Data Entry": [
+    "data entry",
+    "data entry specialist",
+    "data processing",
+    "enter data",
+    "spreadsheet data",
+    "database updating"
+  ],
+  "Microsoft Office": [
+    "microsoft office",
+    "microsoft word",
+    "microsoft excel",
+    "powerpoint",
+    "office documentation"
+  ],
+  "Account Management": [
+    "account management",
+    "account manager",
+    "manage accounts",
+    "account administration"
+  ],
+  "Typing": [
+    "typing",
+    "typist",
+    "document typing",
+    "typing services",
+    "transcription"
+  ]
+};
   const BUYING_INTENT = [
     "looking for", "need a", "need someone", "need help", "hiring",
     "want to hire", "seeking", "recommend someone", "anyone know",
