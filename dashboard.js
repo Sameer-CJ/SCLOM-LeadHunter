@@ -91,10 +91,10 @@
 
               <select id="priorityFilter">
                 <option value="All">All Priorities</option>
-                <option value="High Potential">High Potential</option>
+                <option value="High Priority">High Priority</option>
                 <option value="Qualified">Qualified</option>
                 <option value="Potential">Potential</option>
-                <option value="Low Potential">Low Potential</option>
+                <option value="Low Priority">Low Priority</option>
               </select>
 
               <select id="sortOrder">
