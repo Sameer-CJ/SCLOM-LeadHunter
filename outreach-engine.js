@@ -155,6 +155,7 @@
     const draft = {
       id: makeId(),
       leadId: options.leadId || null,
+      businessType: options.businessType === "BAJWA" ? "BAJWA" : "SCLOM",
       businessName: options.businessName || "",
       channel,
       recipient,
@@ -279,6 +280,7 @@
       recipient: draft.recipient,
       contact: draft.contact,
       businessName: draft.businessName,
+      businessType: draft.businessType || "SCLOM",
       sentAt: draft.sentAt,
       provider: details.provider || "manual",
       result: "sent"
