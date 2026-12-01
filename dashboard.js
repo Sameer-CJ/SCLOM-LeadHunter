@@ -384,7 +384,17 @@
       warmup: "Account Safety"
     };
 
-    $("#pageTitle").textContent = titles[activeView];
+    $("#pageTitle").textContent = titles[activeView] || "Lead Dashboard";
+
+    document.querySelectorAll(".nav-menu [data-view]").forEach(button => {
+      const isActive = button.dataset.view === activeView;
+      button.classList.toggle("active", isActive);
+      if (isActive) {
+        button.setAttribute("aria-current", "page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+    });
 
     if (activeView === "leads") renderLeads();
     if (activeView === "review") renderReview();
@@ -804,8 +814,28 @@
 
   async function initialize() {
     createLayout();
-    await render();
+    try {
+      await render();
+    } catch (error) {
+      const area = $("#contentArea");
+      if (area) {
+        area.innerHTML = `
+          <section class="panel" role="alert">
+            <h2>Dashboard could not load</h2>
+            <p>${escapeHTML(error?.message || "An unexpected error occurred.")}</p>
+            <button type="button" id="retryDashboardBtn">Try Again</button>
+          </section>
+        `;
+      }
+      showMessage("Check extension storage and reload the dashboard.");
+    }
   }
+
+  document.addEventListener("click", async event => {
+    if (event.target?.id === "retryDashboardBtn") {
+      await initialize();
+    }
+  });
 
   document.addEventListener("DOMContentLoaded", initialize);
 })();
