@@ -16,7 +16,7 @@
 4. In **Authentication → Settings**, disable public user sign-ups (sometimes labelled “Allow new users to sign up”). Invited users are created by the admin Edge Function.
 5. In **Authentication → URL Configuration**, set the Site URL to:
    `https://sameer-cj.github.io/SCLOM-LeadHunter/`
-   Add that exact URL to the allowed Redirect URLs.
+   Add these URLs to the allowed Redirect URLs:\n   - `https://sameer-cj.github.io/SCLOM-LeadHunter/`\n   - `https://sameer-cj.github.io/SCLOM-LeadHunter/?setup=1`
 6. Confirm `naqvivlog@gmail.com` exists under **Authentication → Users**. If it does not, create/invite that user from the Supabase dashboard after running the SQL. The SQL trigger/backfill assigns the admin role to this exact email.
 7. Open **Project Settings → API** and copy the public **publishable** key (or legacy anon key). Put it in `supabase-config.js` in place of `PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE`. This public key is intended for browser use. Do not copy the service-role key.
 8. Deploy the Edge Function from the repository root using Supabase CLI:
