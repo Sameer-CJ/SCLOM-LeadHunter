@@ -1,11 +1,58 @@
-# SCLOM-LeadHunter
+# SCLOM LeadHunter
 
-## Outreach workflow
+A Manifest V3 Chrome extension for discovering, reviewing and organizing potential clients for SCLOM services.
 
-- Review scanned prospects before saving or contacting them.
-- Generate message drafts or email drafts from a prospect when suitable details are available.
-- All drafts remain pending approval until a person reviews and approves them.
-- Email drafts require a valid address and are checked against the opt-out list.
-- Approving a draft does not send it. Sending is manual; use the dashboard only to record a manually completed send.
-- Use the email opt-out action to suppress an address and remove its pending drafts.
-- Follow-up reminders are stored locally and can be marked complete from the dashboard.
+## Discovery
+
+- Search buyer-intent phrases for all 13 SCLOM services.
+- Target the United States, United Kingdom, Canada and Australia, or search across all four.
+- Open six Google search views: general web, LinkedIn, Facebook, Instagram, TikTok and public business-email discovery. These are Google searches filtered toward public results; they do not log in to or crawl private platform data.
+- Scan the currently open supported public page for visible prospect information.
+- Review prospects before saving them as leads. Search results are suggestions, not verified buyers.
+
+## SCLOM services
+
+1. Online Media Management
+2. Digital Marketing
+3. Digital Direct Marketing
+4. PDF Conversion
+5. Document Formatting
+6. Copy Paste Tasks
+7. Web Development
+8. Excel to PDF
+9. Web Design
+10. Data Entry
+11. Microsoft Office
+12. Account Management
+13. Typing
+
+## Lead management
+
+- Save leads manually or approve prospects from the review queue.
+- Search, filter by status and priority, and sort saved leads.
+- Export the currently filtered leads as CSV or Excel-compatible XLS.
+- Open a saved lead's website or source page and schedule follow-up reminders.
+
+## Responsible outreach
+
+- Generate message and email drafts for human review.
+- Drafts remain pending approval until explicitly approved.
+- Approval does not send a message. Sending is manual; the dashboard can record a manually completed send.
+- Email drafts require a valid address and respect the opt-out list.
+- Follow-up reminders are stored locally and can be marked complete.
+- No automated likes, follows, comments, bulk messaging or fake engagement.
+
+## Installation (developer mode)
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode**.
+4. Select **Load unpacked** and choose the project folder.
+5. Pin SCLOM LeadHunter from the Extensions menu.
+
+## Privacy and limitations
+
+- Lead records, review candidates, drafts and settings are stored in Chrome local extension storage.
+- Search tabs use Google public search results. Availability, visibility and indexing are controlled by the respective websites.
+- The extension does not guarantee that a prospect is a buyer, that contact details are accurate, or that a platform exposes every relevant post.
+- Always verify a prospect and follow applicable privacy, anti-spam and platform rules before contacting them.
