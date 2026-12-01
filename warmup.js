@@ -66,9 +66,17 @@
           return;
         }
 
-        resolve(result[STORAGE_KEY] || {
-          routines: {},
-          history: []
+        const raw = result?.[STORAGE_KEY];
+        const stored = raw && typeof raw === "object" && !Array.isArray(raw)
+          ? raw
+          : {};
+        resolve({
+          routines: stored.routines && typeof stored.routines === "object" && !Array.isArray(stored.routines)
+            ? stored.routines
+            : {},
+          history: Array.isArray(stored.history)
+            ? stored.history.filter(item => item && typeof item === "object" && !Array.isArray(item))
+            : []
         });
       });
     });
