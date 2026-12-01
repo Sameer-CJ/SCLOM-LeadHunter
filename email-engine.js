@@ -47,7 +47,7 @@ const SCLOM_EMAIL_ENGINE = (() => {
   // Get stored data
   async function getData(key) {
     const result = await chrome.storage.local.get(key);
-    return result[key] || [];
+    return Array.isArray(result[key]) ? result[key] : [];
   }
 
   // Save data
@@ -71,6 +71,18 @@ const SCLOM_EMAIL_ENGINE = (() => {
       list.push(value);
       await saveData(STORAGE.OPT_OUT, list);
     }
+
+    const queue = await getData(STORAGE.QUEUE);
+    let changed = false;
+    for (const draft of queue) {
+      if (normalizeEmail(draft.email) === value && draft.status !== "Unsubscribed") {
+        draft.status = "Unsubscribed";
+        draft.approved = false;
+        draft.lastUpdated = new Date().toISOString();
+        changed = true;
+      }
+    }
+    if (changed) await saveData(STORAGE.QUEUE, queue);
 
     return {
       success: true,
@@ -148,6 +160,10 @@ const SCLOM_EMAIL_ENGINE = (() => {
 
     if (!draft) {
       throw new Error("Draft not found.");
+    }
+
+    if (draft.status !== "Pending Approval") {
+      throw new Error("Only pending drafts can be approved.");
     }
 
     if (await isUnsubscribed(draft.email)) {
