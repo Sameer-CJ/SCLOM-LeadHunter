@@ -8,6 +8,8 @@ let STORAGE_KEY = "sclom_leadhunter_user_";
 let activeWorkspace = "SCLOM";
 let activePage = "Dashboard";
 let leads = [];
+let activationInProgress = false;
+let activatedUserId = null;
 const platforms = ["LinkedIn","Facebook","Instagram","Google"];
 const pageCopy = {
   "Dashboard":["Dashboard","Your lead discovery and reply activity at a glance."],
@@ -39,22 +41,34 @@ document.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("cli
 $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener("click",handleLeadAction);$("leadList").addEventListener("change",handleLeadAction);$("searchInput").addEventListener("input",renderLeads);$("platformFilter").addEventListener("change",renderLeads);$("statusFilter").addEventListener("change",renderLeads);
 
 function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
-function showAuth(text){$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
+function showAuth(text){$("brandSplash").hidden=true;$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
+function showBrandSplash(){
+  $("authGate").hidden=true;$("appShell").hidden=true;$("brandSplash").hidden=false;
+  return new Promise(resolve=>setTimeout(()=>{$("brandSplash").hidden=true;resolve();},5000));
+}
 async function activateSession(session){
-  if(!session){currentUser=null;currentProfile=null;showAuth();return;}
+  if(!session){currentUser=null;currentProfile=null;activatedUserId=null;activationInProgress=false;showAuth();return;}
+  if(activatedUserId===session.user.id&&(!$("appShell").hidden||!$("brandSplash").hidden))return;
+  if(activationInProgress)return;
+  activationInProgress=true;
   if(location.search.includes("setup=1")||location.hash.includes("type=recovery")){
+    activationInProgress=false;
     $("loginForm").hidden=true;$("adminMagicBtn").hidden=true;$("setPasswordForm").hidden=false;
     showAuth("Set a password to activate your invited account.");return;
   }
   const {data:profile,error}=await supabase.from("profiles").select("id,email,role,active").eq("id",session.user.id).single();
-  if(error||!profile||!profile.active){await supabase.auth.signOut();showAuth("This account has no active permission. Ask the administrator for access.",true);return;}
+  if(error||!profile||!profile.active){activationInProgress=false;await supabase.auth.signOut();showAuth("This account has no active permission. Ask the administrator for access.",true);return;}
   currentUser=session.user;currentProfile=profile;STORAGE_KEY="sclom_leadhunter_user_"+currentUser.id;
-  leads=readSavedLeads();$("authGate").hidden=true;$("appShell").hidden=false;
+  leads=readSavedLeads();activatedUserId=currentUser.id;
+  await showBrandSplash();
+  const {data:latest}=await supabase.auth.getSession();
+  if(!latest.session||latest.session.user.id!==currentUser.id){activationInProgress=false;showAuth();return;}
+  $("appShell").hidden=false;
   $("adminNav").hidden=profile.role!=="admin";
   document.querySelector(".profile strong").textContent=profile.email;
   document.querySelector(".profile small").textContent=profile.role==="admin"?"Administrator":"Invited user";
   $("signOutBtn").hidden=false;
-  setPage("Dashboard");renderLeads();
+  setPage("Dashboard");renderLeads();activationInProgress=false;
 }
 async function loadAdminUsers(){
   if(currentProfile?.role!=="admin")return;
