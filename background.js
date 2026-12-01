@@ -88,7 +88,7 @@ function isDuplicate(existing, incoming) {
 
 async function getLeads() {
   const data = await chrome.storage.local.get("leads");
-  return data.leads || [];
+  return Array.isArray(data.leads) ? data.leads : [];
 }
 
 async function saveLeads(input) {
@@ -186,12 +186,12 @@ async function getStats() {
     "drafts"
   ]);
 
-  const leads = data.leads || [];
-  const scans = data.scanResults || [];
+  const leads = Array.isArray(data.leads) ? data.leads : [];
+  const scans = Array.isArray(data.scanResults) ? data.scanResults : [];
   const outreachDrafts = data.sclom_outreach_data?.drafts;
   const drafts = Array.isArray(outreachDrafts)
     ? outreachDrafts
-    : (data.drafts || []);
+    : (Array.isArray(data.drafts) ? data.drafts : []);
 
   return {
     totalLeads: leads.length,
@@ -206,7 +206,7 @@ async function getStats() {
 
 async function saveScanResult(result) {
   const data = await chrome.storage.local.get("scanResults");
-  const results = data.scanResults || [];
+  const results = Array.isArray(data.scanResults) ? data.scanResults : [];
 
   const record = {
     id: crypto.randomUUID(),
@@ -230,7 +230,7 @@ async function saveScanResult(result) {
 
 async function getScanResults() {
   const data = await chrome.storage.local.get("scanResults");
-  return data.scanResults || [];
+  return Array.isArray(data.scanResults) ? data.scanResults : [];
 }
 
 async function restoreFollowUpAlarms() {
