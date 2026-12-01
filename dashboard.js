@@ -762,6 +762,30 @@
         return;
       }
     }
+
+    const recordArrayKeys = [
+      "leads", "sclom_review_candidates", "drafts",
+      "scanResults", "outreachQueue", "emailLogs"
+    ];
+    for (const key of Object.keys(restored)) {
+      if (Array.isArray(restored[key])) {
+        if (restored[key].length > 10000) {
+          showMessage("Backup validation failed: too many records in " + key + ".");
+          return;
+        }
+        if (recordArrayKeys.includes(key)) {
+          restored[key] = restored[key].filter(item =>
+            item && typeof item === "object" && !Array.isArray(item)
+          );
+        } else if (key === "unsubscribedEmails") {
+          restored[key] = restored[key]
+            .filter(item => typeof item === "string")
+            .map(item => item.trim().toLowerCase())
+            .filter(Boolean);
+        }
+      }
+    }
+
     if (!confirm("Restore " + Object.keys(restored).length + " data sections? Existing values for these sections will be replaced.")) {
       return;
     }
