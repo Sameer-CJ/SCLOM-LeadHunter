@@ -328,6 +328,9 @@ chrome.runtime.onStartup.addListener(runLifecycleInitialization);
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     try {
+      if (sender.id !== chrome.runtime.id) {
+        throw new Error("Untrusted message sender.");
+      }
       if (!message || typeof message !== "object" || typeof message.type !== "string") {
         throw new Error("Invalid extension message.");
       }
