@@ -71,6 +71,10 @@
       await chrome.storage.local.set({settings:{...oldSettings,country:selectedCountry,targetCountry:selectedCountry,service:value("service"),industry:value("industry")}});
       const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW",country:selectedCountry});
       if(!result?.opened || result.opened.length === 0) throw new Error(result?.error || "No buyer search tabs could be opened.");
+      const historyData = await chrome.storage.local.get("searchHistory");
+      const history = Array.isArray(historyData.searchHistory) ? historyData.searchHistory : [];
+      history.unshift({id:crypto.randomUUID(),businessType:"SCLOM + BAJWA",country:selectedCountry,service:value("service") || "All SCLOM services + Bajwa fabrics",keyword:value("industry"),platform:"All 6 public search channels",createdAt:new Date().toISOString()});
+      await chrome.storage.local.set({searchHistory:history.slice(0,200)});
       if(node) node.textContent="Step 2/3: " + result.opened.length + " search pages opened. Collecting and filtering results automatically...";
       const collection=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_COLLECT_PENDING"});
       if(!collection?.success) throw new Error(collection?.error||"Could not start collection.");
@@ -99,6 +103,9 @@
     $("saveLeadBtn").addEventListener("click", saveManualLead);
     $("dashboardBtn").addEventListener("click", () => {
       chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.leads) refreshCount().catch(() => {});
     });
     refreshCount().catch(error => {
       status(error?.message || "Could not load saved lead count.", true);
