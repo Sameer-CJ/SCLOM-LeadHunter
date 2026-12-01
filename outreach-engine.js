@@ -31,9 +31,15 @@
           return;
         }
 
+        const stored = result[STORAGE_KEY] || {};
         resolve({
           ...DEFAULT_DATA,
-          ...(result[STORAGE_KEY] || {})
+          ...stored,
+          drafts: Array.isArray(stored.drafts) ? stored.drafts : [],
+          history: Array.isArray(stored.history) ? stored.history : [],
+          followUps: Array.isArray(stored.followUps) ? stored.followUps : [],
+          unsubscribedEmails: Array.isArray(stored.unsubscribedEmails) ? stored.unsubscribedEmails : [],
+          unsubscribedContacts: Array.isArray(stored.unsubscribedContacts) ? stored.unsubscribedContacts : []
         });
       });
     });
@@ -105,8 +111,16 @@
       throw new Error("Recipient or contact is required.");
     }
 
+    if (!["email", "message"].includes(channel)) {
+      throw new Error("Unsupported outreach channel.");
+    }
+
     if (!message) {
       throw new Error("Message cannot be empty.");
+    }
+
+    if (channel === "email" && !subject) {
+      throw new Error("Email subject is required.");
     }
 
     if (channel === "email" && !isValidEmail(recipient)) {
@@ -118,6 +132,19 @@
     }
 
     const data = await getChromeStorage();
+
+    const duplicate = data.drafts.some(draft =>
+      draft.channel === channel &&
+      draft.status !== "rejected" &&
+      (
+        (channel === "email" && normalizeEmail(draft.recipient) === normalizeEmail(recipient)) ||
+        (channel !== "email" && normalizeContact(draft.contact) === normalizeContact(contact))
+      )
+    );
+
+    if (duplicate) {
+      throw new Error("An active draft already exists for this recipient or contact.");
+    }
 
     const draft = {
       id: makeId(),
