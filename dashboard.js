@@ -707,13 +707,26 @@
       showMessage("The backup contains no recognized LeadHunter data.");
       return;
     }
-    if (restored.leads !== undefined && !Array.isArray(restored.leads)) {
-      showMessage("Backup validation failed: saved leads must be a list.");
-      return;
-    }
-    if (restored.sclom_review_candidates !== undefined && !Array.isArray(restored.sclom_review_candidates)) {
-      showMessage("Backup validation failed: review prospects must be a list.");
-      return;
+    const expectedTypes = {
+      leads: "array",
+      sclom_review_candidates: "array",
+      drafts: "array",
+      scanResults: "array",
+      sclom_outreach_data: "object",
+      sclom_account_safety: "object",
+      unsubscribedEmails: "array",
+      outreachQueue: "array",
+      emailLogs: "array"
+    };
+    for (const [key, value] of Object.entries(restored)) {
+      const expected = expectedTypes[key];
+      const valid = expected === "array"
+        ? Array.isArray(value)
+        : value !== null && typeof value === "object" && !Array.isArray(value);
+      if (!valid) {
+        showMessage("Backup validation failed: invalid data format for " + key + ".");
+        return;
+      }
     }
     if (!confirm("Restore " + Object.keys(restored).length + " data sections? Existing values for these sections will be replaced.")) {
       return;
