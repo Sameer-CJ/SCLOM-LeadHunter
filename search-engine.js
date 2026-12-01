@@ -138,15 +138,35 @@
     return PLATFORMS.map(item => ({ id: item.id, name: item.name, query: buildQuery(options, item.id), url: buildSearchUrl(options, item.id) }));
   }
   async function openAllSearches(options) {
+    // Build every URL before opening tabs so invalid selections never leave a partial batch.
     const searches = buildAllSearches(options);
     const opened = [];
+    const failed = [];
+
     for (const item of searches) {
-      const tab = await new Promise((resolve, reject) => chrome.tabs.create({ url: item.url, active: false }, result => {
-        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
-        else resolve(result);
-      }));
-      opened.push({ platform: item.name, tabId: tab.id, url: item.url });
+      try {
+        const tab = await new Promise((resolve, reject) => {
+          chrome.tabs.create({ url: item.url, active: false }, result => {
+            if (chrome.runtime.lastError) {
+              reject(new Error(chrome.runtime.lastError.message));
+            } else if (!result || typeof result.id !== "number") {
+              reject(new Error("The browser did not return a valid tab."));
+            } else {
+              resolve(result);
+            }
+          });
+        });
+        opened.push({ platform: item.name, tabId: tab.id, url: item.url });
+      } catch (error) {
+        failed.push({
+          platform: item.name,
+          error: String(error?.message || "Could not open search tab.").slice(0, 240)
+        });
+      }
     }
+
+    // Preserve the existing array return type for callers that only need successful tabs.
+    opened.failed = failed;
     return opened;
   }
   globalThis.SCLOM_SEARCH_ENGINE = {
