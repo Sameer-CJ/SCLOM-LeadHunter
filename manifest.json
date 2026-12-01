@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
-  "version": "2.3.0",
-  "description": "Daily buyer-intent filtered discovery across all 13 SCLOM services and Bajwa Industries Pakistan fabric buyers.",
+  "version": "2.4.0",
+  "description": "Buyer-only prospect discovery for SCLOM services and Pakistan fabric buyers, with seller filtering and separate workspaces.",
   "permissions": [
     "storage",
     "tabs",
