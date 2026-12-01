@@ -43,7 +43,6 @@
       ],
       "js": [
         "lead-engine.js",
-        "content.js",
         "review-engine.js",
         "campaign-content.js"
       ],
