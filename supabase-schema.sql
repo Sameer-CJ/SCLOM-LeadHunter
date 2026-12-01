@@ -17,7 +17,7 @@ returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
   insert into public.profiles (id,email,role,active)
-  values (new.id,lower(coalesce(new.email,'')),case when lower(coalesce(new.email,''))='naqvivlog@gmail.com' then 'admin' else 'user' end,true)
+  values (new.id,lower(coalesce(new.email,'')),case when lower(coalesce(new.email,''))='naqvishahvlog@gmail.com' then 'admin' else 'user' end,true)
   on conflict (id) do update set email=excluded.email;
   return new;
 end;
@@ -27,10 +27,10 @@ create trigger on_auth_user_created_leadhunter after insert on auth.users
 for each row execute procedure public.handle_new_leadhunter_user();
 
 insert into public.profiles (id,email,role,active)
-select id,lower(coalesce(email,'')),case when lower(coalesce(email,''))='naqvivlog@gmail.com' then 'admin' else 'user' end,true
+select id,lower(coalesce(email,'')),case when lower(coalesce(email,''))='naqvishahvlog@gmail.com' then 'admin' else 'user' end,true
 from auth.users
 on conflict (id) do update set email=excluded.email,
-role=case when excluded.email='naqvivlog@gmail.com' then 'admin' else public.profiles.role end;
+role=case when excluded.email='naqvishahvlog@gmail.com' then 'admin' else public.profiles.role end;
 
 drop policy if exists "Users can read own profile or admin can read all" on public.profiles;
 create policy "Users can read own profile or admin can read all" on public.profiles for select to authenticated
