@@ -603,9 +603,13 @@
       ["Score", "score"], ["Priority", "priority"], ["Status", "status"],
       ["Source URL", "sourceUrl"], ["Notes", "notes"]
     ];
-    const escapeCell = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
+    const escapeCell = value => {
+      let safe = String(value ?? "");
+      if (/^[\\s]*[=+\\-@\\t\\r]/.test(safe)) safe = "'" + safe;
+      return safe.replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    };
     const header = columns.map(([label]) => "<th>" + escapeCell(label) + "</th>").join("");
     const body = exportLeads.map(lead => "<tr>" + columns.map(([, key]) => {
       const value = key === "priority" ? (lead.priority || lead.classification || "") : lead[key];
