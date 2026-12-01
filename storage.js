@@ -93,8 +93,10 @@ const SCLOM_STORAGE = (() => {
       await chrome.storage.local.set(updates);
     }
 
-    const system = existing[KEYS.SYSTEM] ||
-      clone(DEFAULTS[KEYS.SYSTEM]);
+    const rawSystem = existing[KEYS.SYSTEM];
+    const system = rawSystem && typeof rawSystem === "object" && !Array.isArray(rawSystem)
+      ? { ...clone(DEFAULTS[KEYS.SYSTEM]), ...rawSystem }
+      : clone(DEFAULTS[KEYS.SYSTEM]);
 
     system.version = "2.0.0";
     system.initialized = true;
@@ -144,6 +146,7 @@ const SCLOM_STORAGE = (() => {
   function isDuplicate(lead, leads) {
 
     return leads.some(existing => {
+      if (!existing || typeof existing !== "object") return false;
 
       const emailMatch =
         lead.email &&
@@ -290,9 +293,11 @@ const SCLOM_STORAGE = (() => {
   // SETTINGS
 
   async function getSettings() {
+    const raw = await get(KEYS.SETTINGS);
+    const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     return {
       ...clone(DEFAULTS[KEYS.SETTINGS]),
-      ...((await get(KEYS.SETTINGS)) || {})
+      ...stored
     };
   }
 
@@ -313,7 +318,7 @@ const SCLOM_STORAGE = (() => {
   // OPT OUT MANAGEMENT
 
   async function getOptOuts() {
-    return (await get(KEYS.OPT_OUT)) || [];
+    return getArray(await get(KEYS.OPT_OUT));
   }
 
   async function addOptOut(email) {
@@ -352,7 +357,7 @@ const SCLOM_STORAGE = (() => {
 
   async function addHistory(record) {
 
-    const history = (await get(KEYS.HISTORY)) || [];
+    const history = getArray(await get(KEYS.HISTORY));
 
     history.push({
       id: crypto.randomUUID(),
@@ -368,13 +373,13 @@ const SCLOM_STORAGE = (() => {
   }
 
   async function getHistory() {
-    return (await get(KEYS.HISTORY)) || [];
+    return getArray(await get(KEYS.HISTORY));
   }
 
   // CAMPAIGNS
 
   async function getCampaigns() {
-    return (await get(KEYS.CAMPAIGNS)) || [];
+    return getArray(await get(KEYS.CAMPAIGNS));
   }
 
   async function saveCampaign(campaign) {
@@ -402,8 +407,7 @@ const SCLOM_STORAGE = (() => {
 
   async function saveSearch(search) {
 
-    const history =
-      (await get(KEYS.SEARCH_HISTORY)) || [];
+    const history = getArray(await get(KEYS.SEARCH_HISTORY));
 
     history.unshift({
       id: crypto.randomUUID(),
@@ -421,7 +425,7 @@ const SCLOM_STORAGE = (() => {
   }
 
   async function getSearchHistory() {
-    return (await get(KEYS.SEARCH_HISTORY)) || [];
+    return getArray(await get(KEYS.SEARCH_HISTORY));
   }
 
   // BACKUP AND RESTORE
@@ -439,8 +443,10 @@ const SCLOM_STORAGE = (() => {
       data
     };
 
-    const system = (await get(KEYS.SYSTEM)) ||
-      clone(DEFAULTS[KEYS.SYSTEM]);
+    const rawSystem = await get(KEYS.SYSTEM);
+    const system = rawSystem && typeof rawSystem === "object" && !Array.isArray(rawSystem)
+      ? { ...clone(DEFAULTS[KEYS.SYSTEM]), ...rawSystem }
+      : clone(DEFAULTS[KEYS.SYSTEM]);
 
     system.lastBackup = backup.exportedAt;
 
@@ -487,23 +493,23 @@ const SCLOM_STORAGE = (() => {
       totalLeads: leads.length,
 
       newLeads: leads.filter(
-        l => l.status === "New"
+        l => l && l.status === "New"
       ).length,
 
       contacted: leads.filter(
-        l => l.status === "Contacted"
+        l => l && l.status === "Contacted"
       ).length,
 
       replied: leads.filter(
-        l => l.status === "Replied"
+        l => l && l.status === "Replied"
       ).length,
 
       interested: leads.filter(
-        l => l.status === "Interested"
+        l => l && l.status === "Interested"
       ).length,
 
       highPriority: leads.filter(
-        l => l.score >= 80
+        l => l && l.score >= 80
       ).length,
 
       outreachRecords: history.length,
