@@ -510,7 +510,7 @@ async function handleCampaignPage(tabId) {
     const leads = qualified.map(item => ({
       ...item,
       businessType: task.businessType,
-      service: task.service,
+      service: item.service || task.service,
       country: task.businessType === "BAJWA" ? "Pakistan" : (item.country || "Unknown"),
       status: "Needs Review",
       messageDraft: ""
@@ -537,13 +537,13 @@ async function handleCampaignPage(tabId) {
         recipient = email;
         message = task.businessType === "BAJWA"
           ? "Hello, we are Bajwa Industries, Faisalabad. We supply knitted fabrics including fleece, rib, single jersey and interlock, with fabric dyeing and finishing options. Your public post appears to mention a relevant sourcing requirement. Would you be open to sharing your specifications and estimated quantity so we can check suitability?"
-          : "Hello, we are SCLOM | Office & Web Solutions. Your public post appears to mention a requirement related to " + task.service + ". We would be glad to understand the scope, timeline and deliverables before suggesting how we could help. Would you be open to a brief conversation?";
+          : "Hello, we are SCLOM | Office & Web Solutions. Your public post appears to mention a requirement related to " + lead.service + ". We would be glad to understand the scope, timeline and deliverables before suggesting how we could help. Would you be open to a brief conversation?";
       } else if (socialPost) {
         channel = "message";
         recipient = contact;
         message = task.businessType === "BAJWA"
           ? "Hello, we are Bajwa Industries, Faisalabad. We provide knitted fabrics including fleece, rib, single jersey and interlock, plus dyeing and finishing. I came across your public post about a possible fabric/manufacturing requirement. Are you still sourcing this product? We can share specifications after understanding your needs."
-          : "Hello, I came across your public post about " + task.service + ". We are SCLOM | Office & Web Solutions and may be able to help. Is this requirement still active? If so, could you share a little more about the scope and timeline?";
+          : "Hello, I came across your public post about " + lead.service + ". We are SCLOM | Office & Web Solutions and may be able to help. Is this requirement still active? If so, could you share a little more about the scope and timeline?";
       }
       if (!channel || !message) continue;
       drafts.unshift({
@@ -553,7 +553,7 @@ async function handleCampaignPage(tabId) {
         channel,
         recipient:channel === "email" ? recipient : "",
         contact:channel === "message" ? recipient : lead.sourceUrl,
-        subject:channel === "email" ? (task.businessType === "BAJWA" ? "Fabric sourcing enquiry — Bajwa Industries" : "Regarding your " + task.service + " requirement") : "",
+        subject:channel === "email" ? (task.businessType === "BAJWA" ? "Fabric sourcing enquiry — Bajwa Industries" : "Regarding your " + lead.service + " requirement") : "",
         message,
         status:"pending_approval",
         createdAt:new Date().toISOString(),
