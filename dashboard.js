@@ -333,33 +333,32 @@
     }).join("");
   }
 
-  function renderWarmup() {
+  async function renderWarmup() {
+    const stored = await chrome.storage.local.get("sclom_account_safety");
+    const checklist = stored.sclom_account_safety || {};
+    const items = [
+      ["security", "Review account security and login alerts"],
+      ["profile", "Check profile information is accurate"],
+      ["messages", "Review messages and respond personally"],
+      ["optouts", "Respect opt-outs and platform limits"],
+      ["manual", "Keep outreach manual and personalized"]
+    ];
+
     $("#contentArea").innerHTML = `
       <div class="panel">
         <h2>Manual Account Safety Checklist</h2>
-        <p>Use your accounts normally and follow each platform's rules.</p>
-
-        <label>
-          <input type="checkbox">
-          Review account security and login alerts
-        </label>
-
-        <label>
-          <input type="checkbox">
-          Check profile information is accurate
-        </label>
-
-        <label>
-          <input type="checkbox">
-          Review messages and respond personally
-        </label>
-
-        <label>
-          <input type="checkbox">
-          Respect opt-outs and platform limits
-        </label>
-
-        <p>No automated likes, follows, comments or fake engagement.</p>
+        <p>Progress is saved on this device. Tick an item when you have completed it.</p>
+        <div class="safety-checklist">
+          ${items.map(([key, label]) => `
+            <label class="safety-item">
+              <input type="checkbox" data-safety-key="${key}" ${checklist[key] ? "checked" : ""}>
+              <span>${label}</span>
+            </label>
+          `).join("")}
+        </div>
+        <p><strong>${items.filter(([key]) => checklist[key]).length} of ${items.length}</strong> items completed.</p>
+        <button type="button" id="resetSafetyChecklist">Reset checklist</button>
+        <p>No automated likes, follows, comments, bulk messages or fake engagement.</p>
       </div>
     `;
   }
@@ -382,7 +381,7 @@
     if (activeView === "review") renderReview();
     if (activeView === "drafts") await renderDrafts();
     if (activeView === "followups") await renderFollowUps();
-    if (activeView === "warmup") renderWarmup();
+    if (activeView === "warmup") await renderWarmup();
 
     $("#searchInput").style.display =
       activeView === "leads" ? "" : "none";
@@ -658,6 +657,12 @@
   document.addEventListener("click", async event => {
     const target = event.target;
 
+    if (target.id === "resetSafetyChecklist") {
+      await chrome.storage.local.set({ sclom_account_safety: {} });
+      showMessage("Safety checklist reset.");
+      await renderWarmup();
+    }
+
     if (target.dataset.view) {
       activeView = target.dataset.view;
       await render();
@@ -740,6 +745,17 @@
   });
 
   document.addEventListener("change", async event => {
+    if (event.target.dataset.safetyKey) {
+      const stored = await chrome.storage.local.get("sclom_account_safety");
+      const checklist = stored.sclom_account_safety || {};
+      checklist[event.target.dataset.safetyKey] = event.target.checked;
+      checklist.updatedAt = new Date().toISOString();
+      await chrome.storage.local.set({ sclom_account_safety: checklist });
+      const completed = Object.keys(checklist).filter(key => checklist[key] === true).length;
+      showMessage("Safety checklist saved (" + completed + "/5 completed).");
+      await renderWarmup();
+    }
+
     if (event.target.id === "statusFilter") {
       statusFilter = event.target.value;
       renderLeads();
