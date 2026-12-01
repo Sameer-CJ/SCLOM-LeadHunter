@@ -285,6 +285,10 @@ chrome.runtime.onStartup.addListener(runLifecycleInitialization);
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     try {
+      if (!message || typeof message !== "object" || typeof message.type !== "string") {
+        throw new Error("Invalid extension message.");
+      }
+
       let result;
 
       switch (message.type) {
@@ -340,23 +344,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.alarms.onAlarm.addListener(async alarm => {
-  if (!alarm.name.startsWith("sclom-followup-")) return;
+  try {
+    if (!alarm?.name?.startsWith("sclom-followup-")) return;
 
-  const followUpId = alarm.name.slice("sclom-followup-".length);
-  const stored = await chrome.storage.local.get("sclom_outreach_data");
-  const outreach = stored.sclom_outreach_data || {};
-  const followUps = Array.isArray(outreach.followUps) ? outreach.followUps : [];
-  const item = followUps.find(entry => entry.id === followUpId);
+    const followUpId = alarm.name.slice("sclom-followup-".length);
+    const stored = await chrome.storage.local.get("sclom_outreach_data");
+    const rawOutreach = stored.sclom_outreach_data;
+    const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach)
+      ? rawOutreach
+      : {};
+    const followUps = Array.isArray(outreach.followUps) ? outreach.followUps : [];
+    const item = followUps.find(entry => entry && entry.id === followUpId);
 
-  if (!item || item.status !== "scheduled") return;
+    if (!item || item.status !== "scheduled") return;
 
-  item.status = "due";
-  item.dueAt = new Date().toISOString();
+    item.status = "due";
+    item.dueAt = new Date().toISOString();
 
-  await chrome.storage.local.set({
-    sclom_outreach_data: {
-      ...outreach,
-      followUps
-    }
-  });
+    await chrome.storage.local.set({
+      sclom_outreach_data: {
+        ...outreach,
+        followUps
+      }
+    });
+  } catch (error) {
+    console.error("SCLOM LeadHunter follow-up alarm failed:", error);
+  }
 });
