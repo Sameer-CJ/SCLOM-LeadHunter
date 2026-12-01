@@ -3,58 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SCLOM LeadHunter — buyer prospect discovery and management">
-  <title>SCLOM LeadHunter</title>
+  <meta name="description" content="SCLOM LeadHunter — buyer lead management dashboard">
+  <title>SCLOM LeadHunter · Manager</title>
   <link rel="stylesheet" href="app.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main class="shell">
-    <section id="appView">
-      <header class="topbar">
-        <div><p class="eyebrow">SCLOM LEADHUNTER</p><h1>Buyer dashboard</h1><p class="muted">Discover, review and organize potential buyers.</p></div>
-        <div class="account"><span id="userEmail">Guest mode · This browser</span></div>
-      </header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" data-nav="Dashboard"><span class="brand-icon">LH</span><span>SCLOM<span class="brand-sub">LEADHUNTER</span></span></a>
+    <div class="profile"><div class="avatar">S</div><div><strong>Sameer</strong><small>Workspace manager</small></div><span class="online-dot"></span></div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-link active" data-nav="Dashboard"><span>▦</span>Dashboard</button>
+      <button class="nav-link" data-nav="Businesses"><span>▣</span>Businesses</button>
+      <button class="nav-link" data-nav="Reddit Accounts"><span>◎</span>Reddit Accounts <em>Setup</em></button>
+      <button class="nav-link" data-nav="AI Reply Prompts"><span>✳</span>AI Reply Prompts <em>Setup</em></button>
+      <p class="nav-label">LEAD SOURCES</p>
+      <button class="nav-link" data-platform="Reddit"><span>◉</span>Reddit Leads</button>
+      <button class="nav-link" data-platform="X (Twitter)"><span>𝕏</span>X Leads</button>
+      <button class="nav-link" data-platform="LinkedIn"><span>in</span>LinkedIn Leads</button>
+      <button class="nav-link" data-platform="Facebook"><span>f</span>Facebook Leads</button>
+      <button class="nav-link" data-platform="Instagram"><span>◎</span>Instagram Leads</button>
+      <p class="nav-label">PUBLISHING</p>
+      <button class="nav-link" data-nav="Content"><span>▤</span>Content <em>Setup</em></button>
+      <button class="nav-link" data-nav="Reddit Posts"><span>↗</span>Reddit Posts <em>Setup</em></button>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span> Guest mode · Local storage</div>
+  </aside>
 
-      <nav class="workspace-tabs" aria-label="Workspaces">
-        <button class="tab active" data-workspace="SCLOM">SCLOM Services</button>
-        <button class="tab" data-workspace="BAJWA">Bajwa Industries</button>
-      </nav>
+  <main class="main-area">
+    <header class="topbar">
+      <div><div class="crumb">Workspace <span>/</span> <strong id="crumbCurrent">Dashboard</strong></div><h1 id="pageTitle">Dashboard</h1><p class="subheading" id="pageSubtitle">Your lead discovery and reply activity at a glance.</p></div>
+      <div class="top-actions"><span class="date-chip" id="todayLabel">Today</span><div class="top-avatar">S</div></div>
+    </header>
 
-      <section class="notice">
-        <strong>Guest mode:</strong> Leads are saved only in this browser on this device. They are not synced to Supabase or other devices. 24/7 discovery is not active yet; it needs a secure cloud search worker and an approved search provider. This dashboard does not scrape private social data or send messages automatically.
-      </section>
+    <div class="workspace-row">
+      <div class="workspace-switch"><span>Business workspace</span><button class="workspace-btn active" data-workspace="SCLOM">SCLOM</button><button class="workspace-btn" data-workspace="BAJWA">Bajwa Industries</button></div>
+      <span class="period-label">Period <strong>Last 30 days</strong></span>
+    </div>
 
-      <section class="stats" id="stats">
-        <article><span>Total saved leads</span><strong id="totalCount">0</strong></article>
-        <article><span>Needs review</span><strong id="reviewCount">0</strong></article>
-        <article><span>Contacted</span><strong id="contactedCount">0</strong></article>
-        <article><span>Interested</span><strong id="interestedCount">0</strong></article>
-      </section>
+    <section class="notice"><strong>Guest mode:</strong> Your leads are saved in this browser only. Cloud scanning, account management and automated publishing are not connected yet. No private social data is scraped and no replies are sent automatically.</section>
 
-      <section class="panel">
-        <div class="panel-heading"><div><h2>Lead discovery</h2><p class="muted">Add a prospect found through a public post or your own research.</p></div></div>
+    <section id="dashboardView">
+      <div class="metric-grid">
+        <article class="metric-card"><div class="metric-top"><span>Leads found</span><span class="metric-icon">⌕</span></div><strong id="totalCount">0</strong><small>Saved leads in this workspace</small><div class="metric-foot"><span class="lime-text">Local records</span><span>All time</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Pending</span><span class="metric-icon">◷</span></div><strong id="reviewCount">0</strong><small>Awaiting your review</small><div class="metric-foot"><span>Needs Review / New</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Replied / Contacted</span><span class="metric-icon">↗</span></div><strong id="contactedCount">0</strong><small>Marked as contacted</small><div class="metric-foot"><span>Manually updated status</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Interested</span><span class="metric-icon">✳</span></div><strong id="interestedCount">0</strong><small>Positive prospects</small><div class="metric-foot"><span>Manually updated status</span></div></article>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel flow-panel">
+          <div class="panel-head"><div><h2>Your lead flow</h2><p>Saved leads and their current status in this workspace.</p></div><span class="live-tag">LOCAL DATA</span></div>
+          <div class="flow-summary"><div><strong id="flowTotal">0</strong><span>Total saved</span></div><div><strong id="flowPending">0</strong><span>Pending</span></div><div><strong id="flowContacted">0</strong><span>Contacted</span></div></div>
+          <div class="bar-chart" id="flowChart"><div class="chart-empty">Your lead activity will appear here after you add leads.</div></div>
+          <div class="chart-legend"><span><i class="dot lime"></i>Needs review</span><span><i class="dot white"></i>Contacted</span><span><i class="dot grey"></i>Interested</span></div>
+        </section>
+
+        <section class="panel platform-panel">
+          <div class="panel-head"><div><h2>Assigned leads by platform</h2><p>Saved prospects grouped by source.</p></div></div>
+          <div id="platformBreakdown" class="platform-breakdown"></div>
+        </section>
+      </div>
+
+      <div class="section-heading"><div><h2>Manager focus</h2><p>The work that matters most in your lead queue.</p></div></div>
+      <div class="focus-grid">
+        <article class="focus-card"><span>Ready to review</span><strong id="focusReady">0</strong><small>Leads waiting for your review.</small></article>
+        <article class="focus-card"><span>Business workspaces</span><strong>2</strong><small>SCLOM and Bajwa Industries.</small></article>
+        <article class="focus-card"><span>Discovery keywords</span><strong>—</strong><small>Cloud keyword scanning not configured.</small></article>
+        <article class="focus-card"><span>Reply rate</span><strong id="replyRate">0%</strong><small>Based on manually updated statuses.</small></article>
+      </div>
+
+      <div class="content-grid lower-grid">
+        <section class="panel queue-panel"><div class="panel-head"><div><h2>Reply queue</h2><p>Reviewed leads waiting for your next action.</p></div><button class="text-button" data-nav="Businesses">Manage leads ↗</button></div><div id="queuePreview" class="queue-preview"><div class="empty-state"><span>✓</span><strong>Your queue is clear</strong><small>Add a prospect to start building your queue.</small></div></div></section>
+        <section class="panel scan-panel"><div class="panel-head"><div><h2>Scan activity</h2><p>Public posts and comments collected by discovery.</p></div><span class="not-ready">NOT CONNECTED</span></div><div class="scan-empty"><div class="scan-symbol">⌁</div><strong>No scan activity yet</strong><p>Cloud scanning requires a search provider and a secure scheduled worker. This website currently supports manual lead entry.</p></div></section>
+      </div>
+
+      <section class="panel sources-panel"><div class="panel-head"><div><h2>Lead sources</h2><p>What each platform is contributing to your saved work.</p></div></div><div class="source-grid" id="sourceCards"></div></section>
+    </section>
+
+    <section id="businessView" class="panel business-view" hidden>
+      <div class="panel-head"><div><h2>Businesses & lead workspace</h2><p>Choose the business workspace and add buyer prospects for it.</p></div></div>
+      <div class="business-cards"><button class="business-card active" data-workspace="SCLOM"><span>SC</span><strong>SCLOM Services</strong><small>Office, web and digital services</small></button><button class="business-card" data-workspace="BAJWA"><span>BI</span><strong>Bajwa Industries</strong><small>Knitted fabrics and textile buyers</small></button></div>
+      <div class="panel-inner"><h3>Add a business lead</h3><p class="muted">Manually save a prospect found through public information or your own research.</p>
         <form id="leadForm" class="lead-form">
           <label>Business / contact name<input id="businessName" required maxlength="180" placeholder="Business name"></label>
-          <label>Platform<select id="platform"><option value="LinkedIn">LinkedIn</option><option value="Facebook">Facebook</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Google">Google / Website</option><option value="Other">Other</option></select></label>
+          <label>Platform<select id="platform"><option value="LinkedIn">LinkedIn</option><option value="Facebook">Facebook</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Reddit">Reddit</option><option value="X (Twitter)">X (Twitter)</option><option value="Google">Google / Website</option><option value="Other">Other</option></select></label>
           <label>Country<input id="country" maxlength="80" placeholder="e.g. United States"></label>
-          <label>Service / product requirement<input id="service" maxlength="180" placeholder="e.g. website redesign"></label>
+          <label>Service / product requirement<input id="service" maxlength="180" placeholder="e.g. fleece fabric buyer"></label>
           <label>Public email<input id="email" type="email" maxlength="180" placeholder="contact@example.com"></label>
           <label>Business website<input id="website" type="url" placeholder="https://example.com"></label>
           <label class="wide">Public post / profile URL<input id="sourceUrl" type="url" placeholder="https://..."></label>
-          <label class="wide">Buyer requirement / notes<textarea id="requirement" rows="3" maxlength="3000" placeholder="Paste a short public buyer requirement or notes"></textarea></label>
+          <label class="wide">Buyer requirement / notes<textarea id="requirement" rows="3" maxlength="3000" placeholder="Add public buyer requirement or notes"></textarea></label>
           <div class="wide form-actions"><button class="primary" type="submit">Save lead</button><span id="leadMessage" class="message" role="status"></span></div>
         </form>
-      </section>
-
-      <section class="panel">
-        <div class="panel-heading list-heading"><div><h2>Saved leads</h2><p class="muted">Filter by platform and review each prospect before outreach.</p></div>
-          <div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>LinkedIn</option><option>Facebook</option><option>TikTok</option><option>Instagram</option><option>Google</option><option>Other</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div>
-        </div>
-        <div id="leadList" class="lead-list"><p class="empty">Your saved leads will appear here.</p></div>
-      </section>
-      <footer>SCLOM LeadHunter · Human-reviewed outreach only</footer>
+      </div>
+      <div class="panel-inner"><div class="panel-head"><div><h3>Saved leads</h3><p>Search, filter and manage your prospects.</p></div><div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>Reddit</option><option>X (Twitter)</option><option>LinkedIn</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Google</option><option>Other</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div></div><div id="leadList" class="lead-list"><p class="empty">Your saved leads will appear here.</p></div></div>
     </section>
+
+    <section id="featureView" class="panel feature-view" hidden><div class="feature-icon">◌</div><h2 id="featureTitle">Coming soon</h2><p id="featureText">This section is not connected yet.</p><span class="not-ready">NOT CONFIGURED</span></section>
+    <footer>SCLOM LeadHunter <span>·</span> Private workspace <span>·</span> Human-reviewed outreach</footer>
   </main>
+</div>
 </body>
 </html>
