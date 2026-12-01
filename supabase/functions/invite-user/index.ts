@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   const email=(body.email||"").trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"Enter a valid email address"},400);
   if(email==="naqvivlog@gmail.com") return json({error:"This email is already the administrator"},400);
-  const {error:inviteError}=await adminClient.auth.admin.inviteUserByEmail(email,{redirectTo:"https://sameer-cj.github.io/SCLOM-LeadHunter/",data:{invited_by:callerData.user.id,role:"user"}});
+  const {error:inviteError}=await adminClient.auth.admin.inviteUserByEmail(email,{redirectTo:"https://sameer-cj.github.io/SCLOM-LeadHunter/?setup=1",data:{invited_by:callerData.user.id,role:"user"}});
   if(inviteError) return json({error:inviteError.message},400);
   const {error:recordError}=await adminClient.from("access_invites").upsert({email,invited_by:callerData.user.id,status:"pending"},{onConflict:"email"});
   if(recordError) return json({error:"Invite sent, but invitation record could not be saved"},500);
