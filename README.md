@@ -8,7 +8,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 - Target the United States, United Kingdom, Canada, Australia or Pakistan, or search across all supported countries.
 - Open six Google search views: general web, LinkedIn, Facebook, Instagram, TikTok and public business-email discovery. These are Google searches filtered toward public results; they do not log in to or crawl private platform data.
 - Scan the currently open supported public page for visible prospect information.
-- Review prospects before saving them as leads. Search results are suggestions, not verified buyers.
+- Search phrases prioritize active buyer requests and exclude common seller/agency/fabric-supplier advertising language. The extension cross-checks buyer-intent wording and seller signals before saving; results remain unverified prospects and must be reviewed.
 
 ## SCLOM services
 
@@ -32,7 +32,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 - The popup can run either workspace independently or enable a combined daily 9:00 AM local-time schedule (Chrome must be running).
 - Each daily cycle searches all 13 SCLOM services across LinkedIn-indexed, Facebook-indexed, Instagram-indexed, TikTok-indexed, general Google and public business-email discovery (six SCLOM search views), plus six Pakistan-only Bajwa Industries searches.
 - The Bajwa Industries workspace searches Pakistan-only buyers for: commercial knitting, fabric dyeing and finishing, ready-to-use fabrics, fleece, rib, single jersey, interlock, 100–500 GSM and garments manufacturing.
-- Public Google result pages are scanned for visible buyer-intent snippets where the page permits it. Generic search headings, job boards, employment listings, weak-intent matches and results without a usable public contact path are rejected.
+- Public Google result pages are scanned for visible buyer-intent snippets where the page permits it. Generic headings, job boards, employment listings, weak-intent matches and seller/service-provider advertising are rejected. A prospect can be retained when a public business website, email address or supported social post is available.
 - New prospects are saved with a source link and marked **Needs Review**. A draft is created only when a valid public email or a supported public social-post URL is found; drafts remain pending approval and are never sent automatically.
 - Existing records matching known job-board or generic-result patterns are quarantined as rejected rather than deleted. Review all prospects manually: public search results can still contain false positives.
 
@@ -67,5 +67,5 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 
 - Lead records, review candidates, drafts and settings are stored in Chrome local extension storage.
 - Search tabs use Google public search results. Availability, visibility and indexing are controlled by the respective websites.
-- The extension does not guarantee that a prospect is a buyer, that contact details are accurate, or that a platform exposes every relevant post.
+- The extension applies buyer-intent and seller-exclusion checks but cannot guarantee that every saved prospect is a genuine buyer or that contact details are accurate. Review each requirement and company manually before outreach.
 - Always verify a prospect and follow applicable privacy, anti-spam and platform rules before contacting them.
