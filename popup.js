@@ -35,7 +35,15 @@
     try {
       status("Preparing targeted public searches for USA, UK, Canada and Australia...");
       const opened = await globalThis.SCLOM_SEARCH_ENGINE.openAllSearches(options);
-      status(opened.length + " search tabs opened across Google, LinkedIn, Facebook, Instagram, TikTok and public business-email searches. Review results manually.");
+      const failed = Array.isArray(opened.failed) ? opened.failed : [];
+      if (!opened.length) {
+        status("No search tabs could be opened. Check Chrome permissions and try again.", true);
+        return;
+      }
+      const summary = opened.length + " of 6 search tabs opened successfully.";
+      status(failed.length
+        ? summary + " " + failed.length + " could not open: " + failed.map(item => item.platform).join(", ") + ". Review the available results manually."
+        : summary + " Review the results manually.");
     } catch (error) {
       status(error.message || "Could not open search tabs.", true);
     }
