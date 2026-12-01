@@ -407,6 +407,7 @@ async function handleCampaignPage(tabId) {
   const index = tasks.findIndex(item => item && item.tabId === tabId);
   if (index < 0) return;
   const [task] = tasks.splice(index, 1);
+  await new Promise(resolve => setTimeout(resolve, 1500));
   await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks});
   try {
     const response = await chrome.tabs.sendMessage(tabId, {type:"SCLOM_AUTO_COLLECT_PAGE",task});
@@ -423,6 +424,20 @@ async function handleCampaignPage(tabId) {
         : "Hello, we are SCLOM | Office & Web Solutions. We noticed your public requirement for " + task.service + " and would be happy to understand your project and discuss how we may help. Would you be open to a brief conversation?"
     }));
     await saveLeads(leads);
+    const outreachStored = await chrome.storage.local.get("sclom_outreach_data");
+    const outreach = outreachStored.sclom_outreach_data && typeof outreachStored.sclom_outreach_data === "object" ? outreachStored.sclom_outreach_data : {};
+    const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
+    for (const lead of leads) {
+      if (drafts.some(d => d && d.leadId === lead.id && d.status !== "rejected")) continue;
+      const message = lead.messageDraft;
+      if (!message) continue;
+      if (lead.email) {
+        drafts.unshift({id:"AUTO-"+crypto.randomUUID(),leadId:lead.id,businessName:lead.business,channel:"email",recipient:lead.email,contact:lead.sourceUrl,subject:task.businessType === "BAJWA" ? "Fabric and Garment Manufacturing Supply — Bajwa Industries" : "Regarding your "+task.service+" requirement",message,status:"pending_approval",createdAt:new Date().toISOString(),notes:"Automatically generated; review and approve before sending."});
+      } else if (lead.sourceUrl) {
+        drafts.unshift({id:"AUTO-"+crypto.randomUUID(),leadId:lead.id,businessName:lead.business,channel:"message",recipient:"",contact:lead.sourceUrl,subject:"",message,status:"pending_approval",createdAt:new Date().toISOString(),notes:"Automatically generated; open the public profile/page and send manually if appropriate."});
+      }
+    }
+    await chrome.storage.local.set({sclom_outreach_data:{...outreach,drafts:drafts.slice(0,1000)}});
     const storedResults = await chrome.storage.local.get("sclom_campaign_collection_log");
     const log = Array.isArray(storedResults.sclom_campaign_collection_log) ? storedResults.sclom_campaign_collection_log : [];
     log.unshift({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,at:new Date().toISOString()});
