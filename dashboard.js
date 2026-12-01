@@ -16,6 +16,9 @@
   let leads = [];
   let candidates = [];
   let activeView = "leads";
+  let activeWorkspace = "SCLOM";
+  let allDrafts = [];
+  let allFollowUps = [];
   let searchTerm = "";
   let statusFilter = "All";
   let priorityFilter = "All";
@@ -62,12 +65,24 @@
     const savedDrafts = Array.isArray(outreachDrafts)
       ? outreachDrafts
       : (Array.isArray(data[STORAGE.drafts]) ? data[STORAGE.drafts] : []);
-    draftsCount = savedDrafts.filter(draft =>
-      draft && typeof draft === "object" && !Array.isArray(draft)
-    ).length;
+    allDrafts = savedDrafts.filter(draft => draft && typeof draft === "object" && !Array.isArray(draft));
+    allFollowUps = Array.isArray(outreach.followUps) ? outreach.followUps.filter(item => item && typeof item === "object") : [];
+    draftsCount = workspaceDrafts().length;
 
     return data;
   }
+
+  function belongsToWorkspace(record) {
+    if (!record || typeof record !== "object") return false;
+    const type = record.businessType || (record.leadId ? leads.find(lead => lead.id === record.leadId)?.businessType : "") || "SCLOM";
+    return type === activeWorkspace;
+  }
+
+  function workspaceLeads() { return leads.filter(belongsToWorkspace); }
+  function workspaceCandidates() { return candidates.filter(belongsToWorkspace); }
+  function workspaceDrafts() { return allDrafts.filter(belongsToWorkspace); }
+  function workspaceFollowUps() { return allFollowUps.filter(item => leads.some(lead => lead.id === item.leadId && belongsToWorkspace(lead))); }
+  function workspaceHistory() { return searchHistory.filter(item => (item.businessType || "SCLOM") === activeWorkspace); }
 
   async function saveStorage(key, value) {
     await chrome.storage.local.set({ [key]: value });
@@ -88,6 +103,9 @@
           </div>
 
           <nav class="nav-menu" aria-label="Dashboard navigation">
+            <button type="button" data-workspace="SCLOM" class="workspace-switch active">SCLOM Workspace</button>
+            <button type="button" data-workspace="BAJWA" class="workspace-switch">Bajwa Industries</button>
+            <hr>
             <button type="button" data-view="leads" class="active">Saved Leads</button>
             <button type="button" data-view="review">Review Prospects</button>
             <button type="button" data-view="drafts">Outreach Drafts</button>
@@ -105,7 +123,7 @@
               <p>Worldwide Client Discovery Management</p>
             </div>
             <div class="topbar-actions">
-              <span class="workspace-label">SCLOM Workspace</span>
+              <span class="workspace-label" id="workspaceLabel">SCLOM Workspace</span>
             </div>
           </header>
 
@@ -159,12 +177,14 @@
   }
 
   function renderStats() {
-    const pendingLeadCount = leads.filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || ""))).length;
-    const approvedLeadCount = leads.filter(lead => lead && !/needs review|needs recheck|rejected/i.test(String(lead.status || ""))).length;
+    const scopedLeads = workspaceLeads();
+    const scopedCandidates = workspaceCandidates();
+    const pendingLeadCount = scopedLeads.filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || ""))).length;
+    const approvedLeadCount = scopedLeads.filter(lead => lead && !/needs review|needs recheck|rejected/i.test(String(lead.status || ""))).length;
     const stats = [
-      ["Saved Leads", leads.length],
-      ["Pending Review", pendingLeadCount + candidates.filter(c => c && c.reviewStatus === "Pending").length],
-      ["Approved Prospects", approvedLeadCount + candidates.filter(c => c && c.reviewStatus === "Approved").length],
+      ["Saved Leads", scopedLeads.length],
+      ["Pending Review", pendingLeadCount + scopedCandidates.filter(c => c && c.reviewStatus === "Pending").length],
+      ["Approved Prospects", approvedLeadCount + scopedCandidates.filter(c => c && c.reviewStatus === "Approved").length],
       ["Outreach Drafts", draftsCount]
     ];
 
@@ -177,7 +197,7 @@
   }
 
   function getFilteredLeads() {
-    const filtered = leads.filter(lead => {
+    const filtered = workspaceLeads().filter(lead => {
       if (!lead || typeof lead !== "object") return false;
       const searchable = [
         lead.business, lead.email, lead.website, lead.country,
@@ -268,8 +288,8 @@
   }
 
   function renderReview() {
-    const pending = candidates.filter(candidate => candidate && typeof candidate === "object" && candidate.reviewStatus === "Pending");
-    const campaignPending = leads.filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || "")));
+    const pending = workspaceCandidates().filter(candidate => candidate && typeof candidate === "object" && candidate.reviewStatus === "Pending");
+    const campaignPending = workspaceLeads().filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || "")));
     if (!pending.length && !campaignPending.length) {
       $("#contentArea").innerHTML = `<div class="empty-state"><h3>No pending prospects</h3><p>New campaign prospects will appear here after public buyer-intent checks.</p></div>`;
       return;
@@ -306,8 +326,7 @@
   }
 
   async function renderDrafts() {
-    const drafts = (await globalThis.SCLOM_OUTREACH.getDrafts())
-      .filter(draft => draft && typeof draft === "object");
+    const drafts = workspaceDrafts();
 
     if (!drafts.length) {
       $("#contentArea").innerHTML = `
@@ -342,8 +361,7 @@
   }
 
   async function renderFollowUps() {
-    const followUps = (await globalThis.SCLOM_OUTREACH.getFollowUps())
-      .filter(item => item && typeof item === "object");
+    const followUps = workspaceFollowUps();
 
     if (!followUps.length) {
       $("#contentArea").innerHTML = `
@@ -373,11 +391,12 @@
 
   function renderSearchHistory() {
     const area = $("#contentArea");
-    if (!searchHistory.length) {
+    const scopedHistory = workspaceHistory();
+    if (!scopedHistory.length) {
       area.innerHTML = '<div class="empty-state"><h3>No search history yet</h3><p>Your buyer searches will appear here after you use Find Buyers.</p></div>';
       return;
     }
-    const rows = searchHistory.map(item => '<tr><td>' + escapeHTML(item.createdAt ? new Date(item.createdAt).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.keyword || "—") + '</td><td>' + escapeHTML(item.country || "—") + '</td><td>' + escapeHTML(item.service || "All services") + '</td><td>' + escapeHTML(item.platform || "—") + '</td></tr>').join("");
+    const rows = scopedHistory.map(item => '<tr><td>' + escapeHTML(item.createdAt ? new Date(item.createdAt).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.keyword || "—") + '</td><td>' + escapeHTML(item.country || "—") + '</td><td>' + escapeHTML(item.service || "All services") + '</td><td>' + escapeHTML(item.platform || "—") + '</td></tr>').join("");
     area.innerHTML = '<div class="panel"><div class="action-buttons"><button type="button" id="exportSearchHistoryBtn">Export History CSV</button><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
@@ -428,7 +447,9 @@
       backup: "Backup & Restore"
     };
 
-    $("#pageTitle").textContent = titles[activeView] || "Lead Dashboard";
+    $("#pageTitle").textContent = (activeWorkspace === "BAJWA" ? "Bajwa Industries · " : "SCLOM · ") + (titles[activeView] || "Lead Dashboard");
+    $("#workspaceLabel").textContent = activeWorkspace === "BAJWA" ? "Bajwa Industries Workspace · Pakistan Only" : "SCLOM Workspace";
+    document.querySelectorAll(".nav-menu [data-workspace]").forEach(button => button.classList.toggle("active", button.dataset.workspace === activeWorkspace));
 
     document.querySelectorAll(".nav-menu [data-view]").forEach(button => {
       const isActive = button.dataset.view === activeView;
@@ -493,11 +514,13 @@
     const lead = {
       id: crypto.randomUUID(),
       business: candidate.business || candidate.name || "",
+      businessType: candidate.businessType || activeWorkspace,
       website: candidate.website || "",
       email: candidate.email || "",
       country: candidate.country || "",
       platform: candidate.platform || "",
       service: candidate.service || candidate.services?.[0] || "",
+      businessType: candidate.businessType || activeWorkspace,
       services: candidate.services || [],
       score: Math.max(0, Math.min(100, Number(candidate.score) || 0)),
       priority: candidate.classification || candidate.priority || "Low Priority",
@@ -564,6 +587,7 @@
 
     const draft = await globalThis.SCLOM_OUTREACH.createDraft({
       channel: "message",
+      businessType: candidate.businessType || activeWorkspace,
       contact: candidate.sourceUrl || candidate.business || candidate.name || candidate.id,
       businessName: candidate.business || candidate.name || "Prospect",
       leadId: candidate.id,
@@ -646,6 +670,7 @@
 
     await globalThis.SCLOM_OUTREACH.createDraft({
       channel: "email",
+      businessType: candidate.businessType || activeWorkspace,
       recipient: candidate.email,
       contact: candidate.sourceUrl || candidate.business || candidate.name || "",
       businessName: candidate.business || candidate.name || "Prospect",
@@ -903,7 +928,7 @@
     if (target.id === "exportSearchHistoryBtn") {
       const columns = ["Date", "Keyword", "Country", "Service", "Channels"];
       const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-      const lines = [columns, ...searchHistory.map(item => [item.createdAt || "", item.keyword || "", item.country || "", item.service || "", item.platform || ""])].map(row => row.map(quote).join(","));
+      const lines = [columns, ...workspaceHistory().map(item => [item.createdAt || "", item.keyword || "", item.country || "", item.service || "", item.platform || ""])].map(row => row.map(quote).join(","));
       const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -926,6 +951,14 @@
       await chrome.storage.local.set({ sclom_account_safety: {} });
       showMessage("Safety checklist reset.");
       await renderWarmup();
+    }
+
+    if (target.dataset.workspace) {
+      activeWorkspace = target.dataset.workspace === "BAJWA" ? "BAJWA" : "SCLOM";
+      activeView = "leads";
+      searchTerm = "";
+      $("#searchInput").value = "";
+      await render();
     }
 
     if (target.dataset.view) {
