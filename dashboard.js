@@ -141,7 +141,7 @@
 
       const matchesSearch = searchable.includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
-      const priority = lead.priority || lead.classification || "Low Potential";
+      const priority = lead.priority || lead.classification || "Low Priority";
       const matchesPriority = priorityFilter === "All" || priority === priorityFilter;
 
       return matchesSearch && matchesStatus && matchesPriority;
@@ -248,7 +248,7 @@
           |
           Score: ${Number(candidate.score || 0)}/100
           |
-          ${escapeHTML(candidate.classification || "Unclassified")}
+          ${escapeHTML(candidate.priority || candidate.classification || "Unclassified")}
         </p>
 
         <p>${escapeHTML(candidate.sourceUrl || "")}</p>
@@ -436,7 +436,7 @@
       service: candidate.service || candidate.services?.[0] || "",
       services: candidate.services || [],
       score: Math.max(0, Math.min(100, Number(candidate.score) || 0)),
-      priority: candidate.classification || candidate.priority || "Low Potential",
+      priority: candidate.classification || candidate.priority || "Low Priority",
       sourceUrl: candidate.sourceUrl || "",
       notes: candidate.text || candidate.description || "",
       status: "New",
