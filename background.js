@@ -312,7 +312,7 @@ async function restoreFollowUpAlarms() {
 
 async function initializeAndRestore() {
   await initializeStorage();
-  await restoreFollowUpAlarms();
+  await restoreFollowUpAlarms();\n  if (globalThis.SCLOM_CAMPAIGN_ENGINE) await globalThis.SCLOM_CAMPAIGN_ENGINE.restoreDailySchedule();
 }
 
 function runLifecycleInitialization() {
@@ -337,7 +337,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       let result;
 
-      switch (message.type) {
+      switch (message.type) {\n        case "SCLOM_CAMPAIGN_RUN_NOW":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();\n          break;\n        case "SCLOM_CAMPAIGN_ENABLE_DAILY":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.enableDaily();\n          break;\n        case "SCLOM_CAMPAIGN_DISABLE_DAILY":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.disableDaily();\n          break;
         case "SAVE_LEADS":
           result = await saveLeads(message.leads || message.lead);
           break;
@@ -389,9 +389,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+
+async function handleCampaignPage(tabId) {
+  const stored = await chrome.storage.local.get("sclom_campaign_tab_tasks");
+  const tasks = Array.isArray(stored.sclom_campaign_tab_tasks) ? stored.sclom_campaign_tab_tasks : [];
+  const index = tasks.findIndex(item => item && item.tabId === tabId);
+  if (index < 0) return;
+  const [task] = tasks.splice(index, 1);
+  await chrome.storage.local.set({sclom_campaign_tab_tasks:tasks});
+  try {
+    const response = await chrome.tabs.sendMessage(tabId, {type:"SCLOM_AUTO_COLLECT_PAGE",task});
+    const candidates = Array.isArray(response?.candidates) ? response.candidates : [];
+    if (!candidates.length) return;
+    const leads = candidates.map(item => ({
+      ...item,
+      businessType: task.businessType,
+      service: task.service,
+      country: task.businessType === "BAJWA" ? "Pakistan" : (item.country || "Unknown"),
+      status: "Needs Review",
+      messageDraft: task.businessType === "BAJWA"
+        ? "Assalam-o-Alaikum, we are Bajwa Industries, Faisalabad. We provide commercial knitting, fabric dyeing and finishing, ready-to-use knitted fabrics including fleece, rib, single jersey and interlock in 100–500 GSM, and garments manufacturing. We noticed your public requirement and would be glad to discuss your fabric or manufacturing needs. May we share our specifications and rates?"
+        : "Hello, we are SCLOM | Office & Web Solutions. We noticed your public requirement for " + task.service + " and would be happy to understand your project and discuss how we may help. Would you be open to a brief conversation?"
+    }));
+    await saveLeads(leads);
+    const storedResults = await chrome.storage.local.get("sclom_campaign_collection_log");
+    const log = Array.isArray(storedResults.sclom_campaign_collection_log) ? storedResults.sclom_campaign_collection_log : [];
+    log.unshift({tabId,businessType:task.businessType,service:task.service,platform:task.platform,found:candidates.length,at:new Date().toISOString()});
+    await chrome.storage.local.set({sclom_campaign_collection_log:log.slice(0,300)});
+  } catch (error) {
+    console.warn("SCLOM campaign page scan skipped:",error?.message||error);
+  }
+}
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status === "complete") {
+    handleCampaignPage(tabId).catch(error => console.warn("Campaign scan failed:",error));
+  }
+});
+
 chrome.alarms.onAlarm.addListener(async alarm => {
   try {
-    if (!alarm?.name?.startsWith("sclom-followup-")) return;
+    if (alarm?.name === "sclom-daily-discovery") {\n      const enabled = await chrome.storage.local.get("sclom_daily_enabled");\n      if (enabled.sclom_daily_enabled && globalThis.SCLOM_CAMPAIGN_ENGINE) {\n        await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();\n      }\n      return;\n    }\n    if (!alarm?.name?.startsWith("sclom-followup-")) return;
 
     const followUpId = alarm.name.slice("sclom-followup-".length);
     const stored = await chrome.storage.local.get("sclom_outreach_data");
