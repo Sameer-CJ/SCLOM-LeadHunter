@@ -620,11 +620,7 @@ async function collectPendingCampaignTabs() {
 }
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === "complete") {
-    campaignScanQueue = campaignScanQueue.then(() => handleCampaignPage(tabId)).catch(error => {
-      console.warn("Campaign scan failed:",error);
-    });
-  }
+  if (changeInfo.status === "complete") queueCampaignTab(tabId);
 });
 
 chrome.alarms.onAlarm.addListener(async alarm => {
