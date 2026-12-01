@@ -2,7 +2,7 @@
 
 ## Access model
 
-- Owner/admin: `naqvivlog@gmail.com`, passwordless sign-in using a one-time email link.
+- Owner/admin: `naqvishahvlog@gmail.com`, passwordless sign-in using a one-time email link.
 - Other people: no public sign-up. The owner sends an invitation from **Admin Access**; invitees set a password from the email link.
 - The owner can revoke or restore an invited account in **Admin Access**.
 - Admin authorization is checked by Supabase RLS and the Edge Function, not only by hiding browser controls.
@@ -17,7 +17,7 @@
 5. In **Authentication → URL Configuration**, set the Site URL to:
    `https://sameer-cj.github.io/SCLOM-LeadHunter/`
    Add these URLs to the allowed Redirect URLs:\n   - `https://sameer-cj.github.io/SCLOM-LeadHunter/`\n   - `https://sameer-cj.github.io/SCLOM-LeadHunter/?setup=1`
-6. Confirm `naqvivlog@gmail.com` exists under **Authentication → Users**. If it does not, create/invite that user from the Supabase dashboard after running the SQL. The SQL trigger/backfill assigns the admin role to this exact email.
+6. Confirm `naqvishahvlog@gmail.com` exists under **Authentication → Users**. If it does not, create/invite that user from the Supabase dashboard after running the SQL. The SQL trigger/backfill assigns the admin role to this exact email.
 7. Open **Project Settings → API** and copy the public **publishable** key (or legacy anon key). Put it in `supabase-config.js` in place of `PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE`. This public key is intended for browser use. Do not copy the service-role key.
 8. Deploy the Edge Function from the repository root using Supabase CLI:
    ```bash
@@ -26,7 +26,7 @@
    supabase functions deploy invite-user
    ```
    Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. The service-role key must remain only in Supabase's server environment.
-9. Wait for GitHub Pages to publish, then open the site. Enter `naqvivlog@gmail.com` and choose **Admin passwordless access**. Open the one-time link sent to that inbox.
+9. Wait for GitHub Pages to publish, then open the site. Enter `naqvishahvlog@gmail.com` and choose **Admin passwordless access**. Open the one-time link sent to that inbox.
 10. From **Admin Access**, enter an email and select **Grant access & send invite**. The invitee uses the email link to set a password, then signs in with email/password.
 
 ## Important notes
