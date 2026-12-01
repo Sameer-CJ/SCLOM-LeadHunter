@@ -26,6 +26,14 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 12. Account Management
 13. Typing
 
+## Daily buyer discovery campaigns
+
+- The popup can run a combined discovery cycle or enable a daily 9:00 AM local-time schedule (Chrome must be running).
+- Each daily cycle searches one SCLOM service, rotating through all 13 services over 13 days, across LinkedIn-indexed, Facebook-indexed, Instagram-indexed, TikTok-indexed and general Google results.
+- Every daily cycle also searches Pakistan-only buyers for Bajwa Industries: commercial knitting, fabric dyeing and finishing, ready-to-use fabrics, fleece, rib, single jersey, interlock, 100–500 GSM and garments manufacturing.
+- Public result pages are scanned for visible buyer-intent snippets where the page permits it. New prospects are saved with a source link and marked **Needs Review**.
+- The extension creates a personalized message draft for each newly collected prospect. Drafts require human review; the extension does not automatically send DMs or unsolicited email. Social platforms may restrict access to indexed/public content and search results may contain false positives.
+
 ## Lead management
 
 - Save leads manually or approve prospects from the review queue, including source-linked prospects when a public page is available.
