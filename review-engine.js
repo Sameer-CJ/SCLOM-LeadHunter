@@ -170,10 +170,10 @@
       status: "New"
     };
 
-    if (!lead.business && !lead.email && !lead.website) {
+    if (!lead.business && !lead.email && !lead.website && !lead.sourceUrl) {
       return {
         success: false,
-        error: "Candidate needs a business name, website or email"
+        error: "Candidate needs a business name, website, email or source page"
       };
     }
 
