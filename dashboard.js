@@ -266,50 +266,41 @@
   }
 
   function renderReview() {
-    const pending = candidates.filter(
-      candidate => candidate && typeof candidate === "object" && candidate.reviewStatus === "Pending"
-    );
-
-    if (!pending.length) {
-      $("#contentArea").innerHTML = `
-        <div class="empty-state">
-          <h3>No pending prospects</h3>
-          <p>Scanned prospects will appear here for your review.</p>
-        </div>
-      `;
+    const pending = candidates.filter(candidate => candidate && typeof candidate === "object" && candidate.reviewStatus === "Pending");
+    const campaignPending = leads.filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || "")));
+    if (!pending.length && !campaignPending.length) {
+      $("#contentArea").innerHTML = `<div class="empty-state"><h3>No pending prospects</h3><p>New campaign prospects will appear here after public buyer-intent checks.</p></div>`;
       return;
     }
-
-    $("#contentArea").innerHTML = pending.map(candidate => `
+    const candidateCards = pending.map(candidate => `
       <article class="panel">
         <h3>${escapeHTML(candidate.business || candidate.name || "Unknown prospect")}</h3>
-
         <p>${escapeHTML(candidate.text || candidate.description || "")}</p>
-
-        <p>
-          Platform: ${escapeHTML(candidate.platform || "Unknown")}
-          |
-          Score: ${Number(candidate.score || 0)}/100
-          |
-          ${escapeHTML(candidate.priority || candidate.classification || "Unclassified")}
-        </p>
-
+        <p>Platform: ${escapeHTML(candidate.platform || "Unknown")} | Score: ${Number(candidate.score || 0)}/100 | ${escapeHTML(candidate.priority || candidate.classification || "Unclassified")}</p>
         <p>${escapeHTML(candidate.sourceUrl || "")}</p>
-
         <div class="action-buttons">
-          <button data-approve-id="${escapeHTML(candidate.id)}">
-            Approve & Save
-          </button>
-          <button data-draft-id="${escapeHTML(candidate.id)}">
-            Generate Message Draft
-          </button>
+          <button data-approve-id="${escapeHTML(candidate.id)}">Approve & Save</button>
+          <button data-draft-id="${escapeHTML(candidate.id)}">Generate Message Draft</button>
           ${candidate.email ? `<button data-email-draft-id="${escapeHTML(candidate.id)}">Generate Email Draft</button>` : ""}
-          <button data-reject-id="${escapeHTML(candidate.id)}">
-            Reject
-          </button>
+          <button data-reject-id="${escapeHTML(candidate.id)}">Reject</button>
         </div>
       </article>
     `).join("");
+    const campaignCards = campaignPending.map(lead => `
+      <article class="panel">
+        <h3>${escapeHTML(lead.business || "Unnamed prospect")}</h3>
+        <p><strong>Service:</strong> ${escapeHTML(lead.service || "Unknown")} | <strong>Country:</strong> ${escapeHTML(lead.country || "Unknown")} | <strong>Channel:</strong> ${escapeHTML(lead.platform || "Unknown")}</p>
+        <p>${escapeHTML(lead.notes || "No requirement details captured.")}</p>
+        <p><strong>Email:</strong> ${escapeHTML(lead.email || "Not found")}</p>
+        <p><strong>Source:</strong> ${escapeHTML(lead.sourceUrl || "Not available")}</p>
+        <div class="action-buttons">
+          <button data-review-approve-id="${escapeHTML(lead.id)}">Approve Prospect</button>
+          <button data-review-reject-id="${escapeHTML(lead.id)}">Reject Prospect</button>
+          ${lead.sourceUrl ? `<button data-open-id="${escapeHTML(lead.id)}">Open Source</button>` : ""}
+        </div>
+      </article>
+    `).join("");
+    $("#contentArea").innerHTML = candidateCards + campaignCards;
   }
 
   async function renderDrafts() {
@@ -950,6 +941,12 @@
 
     if (target.dataset.rejectId) {
       await rejectCandidate(target.dataset.rejectId);
+    }
+    if (target.dataset.reviewApproveId) {
+      await updateLeadStatus(target.dataset.reviewApproveId, "New");
+    }
+    if (target.dataset.reviewRejectId) {
+      await updateLeadStatus(target.dataset.reviewRejectId, "Rejected - Low Quality");
     }
 
     if (target.dataset.draftId) {
