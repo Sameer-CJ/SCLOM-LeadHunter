@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SCLOM LeadHunter",
   "version": "2.0.0",
-  "description": "Discover and organize worldwide business prospects for SCLOM services.",
+  "description": "Find and organize public business prospects for 13 SCLOM services across six Google-powered discovery channels.",
   "permissions": [
     "storage",
     "activeTab",
@@ -26,7 +26,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "SCLOM LeadHunter",
+    "default_title": "SCLOM LeadHunter — Buyer Discovery",
     "default_popup": "popup.html"
   },
   "content_scripts": [
