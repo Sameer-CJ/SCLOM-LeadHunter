@@ -123,6 +123,8 @@
 
               <select id="statusFilter">
                 <option value="All">All Statuses</option>
+                <option value="Needs Review">Needs Review</option>
+                <option value="Rejected - Low Quality">Rejected - Low Quality</option>
                 <option value="New">New</option>
                 <option value="Contacted">Contacted</option>
                 <option value="Interested">Interested</option>
