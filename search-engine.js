@@ -99,7 +99,7 @@
   ]
 };
   const INTENT = ['"looking for"', '"need someone"', '"hiring"', '"want to hire"', '"seeking a"', '"freelancer needed"', '"service required"', '"need help with"'];
-  const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia"];
+  const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan"];
   const PLATFORMS = [
     { id: "google", name: "Google", query: "" },
     { id: "linkedin", name: "LinkedIn", query: "site:linkedin.com/posts OR site:linkedin.com/feed" },
@@ -127,7 +127,7 @@
     } else if (COUNTRIES.includes(country)) {
       query += ' "' + country + '"';
     } else {
-      throw new Error("Choose USA, UK, Canada or Australia.");
+      throw new Error("Choose USA, UK, Canada, Australia or Pakistan.");
     }
     return query;
   }
