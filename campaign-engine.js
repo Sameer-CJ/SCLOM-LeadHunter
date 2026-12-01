@@ -25,11 +25,13 @@
     {id:"google",name:"Google",site:""},
     {id:"emails",name:"Public Business Emails",site:""}
   ];
-  const INTENT = '("looking for a freelancer" OR "need a freelancer" OR "looking for an agency" OR "need an agency" OR "looking for someone to manage" OR "need help with" OR "looking for a service provider" OR "need a service provider" OR "want to outsource" OR "seeking a freelancer" OR "seeking an agency" OR "looking for social media management" OR "need social media management" OR "looking for web design" OR "need a website designed" OR "need data entry services" OR "looking for lead generation" OR "looking for a social media manager" OR "need a social media manager" OR "looking for a digital marketer" OR "need digital marketing services" OR "looking for a web developer" OR "need a web developer" OR "looking for a web designer" OR "need a web designer" OR "need pdf conversion" OR "need excel to pdf" OR "need document formatting" OR "need data entry services" OR "need typing services" OR "need lead generation")';
+  const INTENT = '("looking to hire" OR "want to hire" OR "need to hire" OR "hiring a freelancer" OR "freelancer needed" OR "looking for an agency" OR "need an agency" OR "need someone to build" OR "need someone to design" OR "looking for a web designer" OR "looking for a web developer" OR "need a website" OR "website redesign needed" OR "looking for digital marketing help" OR "need social media manager" OR "need data entry help" OR "need a virtual assistant" OR "need document formatting" OR "need pdf conversion" OR "need excel help" OR "seeking a marketing agency" OR "request for proposal" OR "RFP for website" OR "any recommendations for a web designer" OR "anyone recommend a digital marketer")';
+  const BUYER_EXCLUSIONS = '-"we offer" -"our services include" -"our portfolio" -"hire our team" -"we provide services" -"digital marketing agency services" -"web design agency" -"web development company" -"fabric supplier in" -"textile supplier in" -"we manufacture fabric" -"we supply fabric" -"we sell fabric" -"fabric collection" -"buy fabric online" -"wholesale fabric supplier"';
   const SCLOM_COUNTRIES = '("United States" OR "United Kingdom" OR USA OR UK OR Canada OR Australia OR Pakistan)';
   const COUNTRIES = '("Pakistan" OR Faisalabad OR Lahore OR Karachi OR Sialkot OR Gujranwala OR Multan OR Islamabad OR Rawalpindi OR Peshawar OR Quetta)';
   const BAJWA_TERMS = '("commercial knitting" OR "knitted fabric" OR "fabric dyeing" OR "fabric finishing" OR "ready to use fabric" OR "fleece fabric" OR "rib fabric" OR "single jersey" OR "interlock fabric" OR "garment manufacturing" OR "garment manufacturer" OR "fabric sourcing" OR "bulk fabric")';
-  const BAJWA_INTENT = '("looking for fabric supplier" OR "need fabric supplier" OR "fabric required" OR "fabric requirement" OR "bulk fabric order" OR "looking to source fabric" OR "need knitted fabric" OR "garment manufacturer required" OR "looking for garment manufacturer" OR "sourcing fabrics" OR "bulk order")';
+  const BAJWA_INTENT = '("fabric required" OR "fabric requirement" OR "need knitted fabric" OR "bulk fabric order" OR "looking to source fabric" OR "fabric sourcing for garments" OR "fabric needed for hoodies" OR "fabric needed for sportswear" OR "garment factory fabric requirement" OR "hoodie manufacturer" OR "sportswear manufacturer" OR "apparel manufacturer" OR "garment manufacturer looking for fabric")';
+  const BAJWA_EXCLUSIONS = '-"fabric supplier" -"textile supplier" -"fabric wholesaler" -"fabric exporter" -"we sell fabric" -"we supply fabric" -"our fabric collection" -"fabric for sale" -"buy fabric online" -"fabric shop" -"fabric store" -"knitted fabric manufacturer" -"dyeing services" -"fabric processing services"';
   const clean = v => String(v || "").trim();
   const quote = s => '"' + String(s).replace(/"/g,"") + '"';
   function searchUrl(query) { return "https://www.google.com/search?q=" + encodeURIComponent(query); }
@@ -40,14 +42,14 @@
     if (!p) throw new Error("Unknown search channel.");
     const emailTerms = p.id === "emails" ? '("email" OR "contact us" OR "@gmail.com" OR "@outlook.com" OR "@yahoo.com")' : "";
     const countryTerms = country && country !== "Worldwide" ? "(" + quote(country) + ")" : SCLOM_COUNTRIES;
-    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, countryTerms, emailTerms, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", "(" + row[1].map(quote).join(" OR ") + ")", INTENT, countryTerms, emailTerms, BUYER_EXCLUSIONS, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
     return {businessType:"SCLOM",service,serviceTerms:row[1],platform:p.name,query,url:searchUrl(query),country:country || "Worldwide"};
   }
   function buildBajwa(platform) {
     const p = PLATFORMS.find(item => item.id === platform);
     if (!p) throw new Error("Unknown search channel.");
     const emailTerms = p.id === "emails" ? '("email" OR "contact us" OR "@gmail.com" OR "@outlook.com" OR "@yahoo.com")' : "";
-    const query = [p.site ? "(" + p.site + ")" : "", BAJWA_TERMS, BAJWA_INTENT, COUNTRIES, '("100 GSM" OR "150 GSM" OR "200 GSM" OR "250 GSM" OR "300 GSM" OR "400 GSM" OR "500 GSM" OR "100-500 GSM" OR wholesale OR bulk)', emailTerms, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", BAJWA_TERMS, BAJWA_INTENT, COUNTRIES, '("100 GSM" OR "150 GSM" OR "200 GSM" OR "250 GSM" OR "300 GSM" OR "400 GSM" OR "500 GSM" OR "100-500 GSM" OR wholesale OR bulk)', emailTerms, BAJWA_EXCLUSIONS, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial"].filter(Boolean).join(" ");
     return {businessType:"BAJWA",service:"Fabric & Garments",platform:p.name,query,url:searchUrl(query),country:"Pakistan"};
   }
   function buildBajwaSearches() { return PLATFORMS.map(p => buildBajwa(p.id)); }
@@ -59,7 +61,7 @@
     const allTerms = "(" + serviceTerms.map(quote).join(" OR ") + ")";
     const emailTerms = p.id === "emails" ? '("email" OR "contact us" OR "@gmail.com" OR "@outlook.com" OR "@yahoo.com")' : "";
     const countryTerms = country && country !== "Worldwide" ? "(" + quote(country) + ")" : SCLOM_COUNTRIES;
-    const query = [p.site ? "(" + p.site + ")" : "", allTerms, INTENT, countryTerms, emailTerms, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
+    const query = [p.site ? "(" + p.site + ")" : "", allTerms, INTENT, countryTerms, emailTerms, BUYER_EXCLUSIONS, "-jobs -job -careers -vacancy -salary -resume -cv -apply -recruitment -internship -course -tutorial -training"].filter(Boolean).join(" ");
     return {businessType:"SCLOM",service:"Multiple SCLOM services",serviceTerms,serviceMap,platform:p.name,query,url:searchUrl(query),country:country || "Worldwide"};
   }
   function buildScLomSearches(country = "Worldwide") { return PLATFORMS.map(p => buildForAllServices(p.id, country)); }
