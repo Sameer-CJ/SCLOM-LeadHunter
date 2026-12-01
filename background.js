@@ -425,7 +425,7 @@ async function handleCampaignPage(tabId) {
         ? "Assalam-o-Alaikum, we are Bajwa Industries, Faisalabad. We provide commercial knitting, fabric dyeing and finishing, ready-to-use knitted fabrics including fleece, rib, single jersey and interlock in 100–500 GSM, and garments manufacturing. We noticed your public requirement and would be glad to discuss your fabric or manufacturing needs. May we share our specifications and rates?"
         : "Hello, we are SCLOM | Office & Web Solutions. We noticed your public requirement for " + task.service + " and would be happy to understand your project and discuss how we may help. Would you be open to a brief conversation?"
     }));
-    await saveLeads(leads);
+    const savedResult = await saveLeads(leads);
     const outreachStored = await chrome.storage.local.get("sclom_outreach_data");
     const outreach = outreachStored.sclom_outreach_data && typeof outreachStored.sclom_outreach_data === "object" ? outreachStored.sclom_outreach_data : {};
     const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
