@@ -141,8 +141,29 @@
     }
   }
 
-  async function runCampaign() {\n    const node=$("campaignStatus"); if(node) node.textContent="Searching all SCLOM and Pakistan fabric-buyer categories...";\n    try {\n      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW"});\n      if(!result?.opened) throw new Error(result?.error||"Campaign could not start.");\n      if(node) node.textContent=result.opened.length+" of "+result.total+" search tabs opened. SCLOM service: "+result.scLomService+". Bajwa Industries: Pakistan fabric and garment buyers. Results are collected where public page scanning is supported.";\n    } catch(error) { if(node) node.textContent=error.message||"Campaign failed."; }\n  }\n  async function enableDaily() {\n    const node=$("campaignStatus");\n    try { const r=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_ENABLE_DAILY"}); if(!r?.success) throw new Error(r?.error||"Could not enable schedule."); if(node) node.textContent="Daily search enabled. Next run: "+new Date(r.nextRun).toLocaleString()+" (browser must be running)."; }\n    catch(error){if(node)node.textContent=error.message||"Could not enable daily search.";}\n  }\n  async function disableDaily() {\n    const node=$("campaignStatus");\n    try { const r=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_DISABLE_DAILY"}); if(!r?.success) throw new Error(r?.error||"Could not stop schedule."); if(node)node.textContent="Daily automatic search stopped."; }\n    catch(error){if(node)node.textContent=error.message||"Could not stop daily search.";}\n  }\n  function initialize() {
-    $("searchBtn").addEventListener("click", findBuyers);\n    $("runCampaignBtn")?.addEventListener("click", runCampaign);\n    $("enableDailyBtn")?.addEventListener("click", enableDaily);\n    $("disableDailyBtn")?.addEventListener("click", disableDaily);
+  async function runCampaign() {
+    const node=$("campaignStatus"); if(node) node.textContent="Searching all SCLOM and Pakistan fabric-buyer categories...";
+    try {
+      const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW"});
+      if(!result?.opened) throw new Error(result?.error||"Campaign could not start.");
+      if(node) node.textContent=result.opened.length+" of "+result.total+" search tabs opened. SCLOM service: "+result.scLomService+". Bajwa Industries: Pakistan fabric and garment buyers. Results are collected where public page scanning is supported.";
+    } catch(error) { if(node) node.textContent=error.message||"Campaign failed."; }
+  }
+  async function enableDaily() {
+    const node=$("campaignStatus");
+    try { const r=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_ENABLE_DAILY"}); if(!r?.success) throw new Error(r?.error||"Could not enable schedule."); if(node) node.textContent="Daily search enabled. Next run: "+new Date(r.nextRun).toLocaleString()+" (browser must be running)."; }
+    catch(error){if(node)node.textContent=error.message||"Could not enable daily search.";}
+  }
+  async function disableDaily() {
+    const node=$("campaignStatus");
+    try { const r=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_DISABLE_DAILY"}); if(!r?.success) throw new Error(r?.error||"Could not stop schedule."); if(node)node.textContent="Daily automatic search stopped."; }
+    catch(error){if(node)node.textContent=error.message||"Could not stop daily search.";}
+  }
+  function initialize() {
+    $("searchBtn").addEventListener("click", findBuyers);
+    $("runCampaignBtn")?.addEventListener("click", runCampaign);
+    $("enableDailyBtn")?.addEventListener("click", enableDaily);
+    $("disableDailyBtn")?.addEventListener("click", disableDaily);
     $("scanCurrentPageBtn").addEventListener("click", scanCurrentPage);
     $("saveLeadBtn").addEventListener("click", saveManualLead);
     $("dashboardBtn").addEventListener("click", () => {
