@@ -23,7 +23,7 @@
     "seeking a marketing agency","request for proposal","rfp for website",
     "any recommendations for a web designer","anyone recommend a digital marketer",
     "looking for a freelancer","need a freelancer","want to outsource",
-    "need lead generation","need typing services","need microsoft office help"
+    "need lead generation","need typing services","need microsoft office help","looking for web design","need web design","looking for a web developer","need a web developer","looking for data entry","looking for a digital marketing agency","website developer needed","website designer needed"
   ];
   const sellerIntent = [
     "we offer","our services include","our services are","our portfolio",
@@ -32,14 +32,16 @@
     "fabric supplier in","textile supplier in","we manufacture fabric",
     "we supply fabric","we sell fabric","our fabric collection",
     "fabric for sale","buy fabric online","wholesale fabric supplier",
-    "fabric shop","fabric store","fabric wholesaler","fabric exporter"
+    "fabric shop","fabric store","fabric wholesaler","fabric exporter","fabric mill","textile mill","we manufacture knitted fabric",
+    "we provide dyeing services","we provide fabric finishing","our fabric range","manufacturer of fabric",
+    "we are fabric manufacturers","we are textile suppliers"
   ];
   const fabricIntent = [
     "looking for fabric supplier","need fabric supplier","supplier required",
     "fabric required","fabric requirement","bulk fabric order",
     "looking to source fabric","need knitted fabric","looking for knitted fabric",
-    "looking for garment manufacturer","garment manufacturer required",
-    "need a garment manufacturer","sourcing fabrics","bulk order"
+    "fabric needed for hoodies","fabric needed for sportswear","garment factory fabric requirement",
+    "garment manufacturer looking for fabric","sourcing fabrics","bulk order"
   ];
 
   function hostOf(value) {
