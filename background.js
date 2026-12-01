@@ -1,4 +1,5 @@
-importScripts("campaign-engine.js");\n
+importScripts("campaign-engine.js");
+
 const DEFAULT_DATA = {
   leads: [],
   scanResults: [],
@@ -312,7 +313,8 @@ async function restoreFollowUpAlarms() {
 
 async function initializeAndRestore() {
   await initializeStorage();
-  await restoreFollowUpAlarms();\n  if (globalThis.SCLOM_CAMPAIGN_ENGINE) await globalThis.SCLOM_CAMPAIGN_ENGINE.restoreDailySchedule();
+  await restoreFollowUpAlarms();
+  if (globalThis.SCLOM_CAMPAIGN_ENGINE) await globalThis.SCLOM_CAMPAIGN_ENGINE.restoreDailySchedule();
 }
 
 function runLifecycleInitialization() {
@@ -337,7 +339,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       let result;
 
-      switch (message.type) {\n        case "SCLOM_CAMPAIGN_RUN_NOW":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();\n          break;\n        case "SCLOM_CAMPAIGN_ENABLE_DAILY":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.enableDaily();\n          break;\n        case "SCLOM_CAMPAIGN_DISABLE_DAILY":\n          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.disableDaily();\n          break;
+      switch (message.type) {
+        case "SCLOM_CAMPAIGN_RUN_NOW":
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
+          break;
+        case "SCLOM_CAMPAIGN_ENABLE_DAILY":
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.enableDaily();
+          break;
+        case "SCLOM_CAMPAIGN_DISABLE_DAILY":
+          result = await globalThis.SCLOM_CAMPAIGN_ENGINE.disableDaily();
+          break;
         case "SAVE_LEADS":
           result = await saveLeads(message.leads || message.lead);
           break;
@@ -429,7 +440,14 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
 chrome.alarms.onAlarm.addListener(async alarm => {
   try {
-    if (alarm?.name === "sclom-daily-discovery") {\n      const enabled = await chrome.storage.local.get("sclom_daily_enabled");\n      if (enabled.sclom_daily_enabled && globalThis.SCLOM_CAMPAIGN_ENGINE) {\n        await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();\n      }\n      return;\n    }\n    if (!alarm?.name?.startsWith("sclom-followup-")) return;
+    if (alarm?.name === "sclom-daily-discovery") {
+      const enabled = await chrome.storage.local.get("sclom_daily_enabled");
+      if (enabled.sclom_daily_enabled && globalThis.SCLOM_CAMPAIGN_ENGINE) {
+        await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
+      }
+      return;
+    }
+    if (!alarm?.name?.startsWith("sclom-followup-")) return;
 
     const followUpId = alarm.name.slice("sclom-followup-".length);
     const stored = await chrome.storage.local.get("sclom_outreach_data");
