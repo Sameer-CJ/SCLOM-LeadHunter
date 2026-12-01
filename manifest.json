@@ -5,8 +5,6 @@
   "description": "Find and organize public business prospects for 13 SCLOM services across six Google-powered discovery channels.",
   "permissions": [
     "storage",
-    "activeTab",
-    "scripting",
     "tabs",
     "alarms"
   ],
