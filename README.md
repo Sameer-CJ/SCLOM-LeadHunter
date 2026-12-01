@@ -41,6 +41,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 - Email drafts require a valid address and respect the opt-out list.
 - Follow-up reminders are stored locally and can be marked complete.
 - Account-safety checklist progress is saved locally between dashboard sessions.
+- Export a JSON backup of local LeadHunter records and restore a supported backup from the dashboard. Restore replaces the saved values for recognized keys included in the backup.
 - No automated likes, follows, comments, bulk messaging or fake engagement.
 
 ## Installation (developer mode)
