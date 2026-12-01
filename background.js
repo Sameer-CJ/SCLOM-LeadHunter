@@ -241,7 +241,7 @@ async function restoreFollowUpAlarms() {
   let changed = false;
 
   for (const item of followUps) {
-    if (item.status !== "scheduled" || !item.id) continue;
+    if (!item || typeof item !== "object" || item.status !== "scheduled" || !item.id) continue;
 
     const dueTime = new Date(item.date).getTime();
     if (!Number.isFinite(dueTime)) continue;
