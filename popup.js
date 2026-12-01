@@ -13,7 +13,9 @@
 
   async function refreshCount() {
     const data = await chrome.storage.local.get("leads");
-    const leads = Array.isArray(data.leads) ? data.leads : [];
+    const leads = Array.isArray(data.leads)
+      ? data.leads.filter(lead => lead && typeof lead === "object" && !Array.isArray(lead))
+      : [];
     const count = $("leadCount");
     if (count) count.textContent = String(leads.length);
   }
