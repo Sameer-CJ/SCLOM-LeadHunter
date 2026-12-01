@@ -157,6 +157,7 @@
 
     const lead = {
       business: normalize(candidate.business || candidate.name),
+      businessType: normalize(candidate.businessType || "SCLOM"),
       website: normalize(candidate.website),
       email: normalize(candidate.email),
       country: normalize(candidate.country),
