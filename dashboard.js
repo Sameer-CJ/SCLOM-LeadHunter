@@ -536,10 +536,22 @@
   async function scheduleFollowUp(leadId) {
     const dateInput = prompt("Follow-up date and time (YYYY-MM-DDTHH:MM):");
     if (!dateInput) return;
-    const note = prompt("Reminder note (optional):") || "";
+
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateInput)) {
+      showMessage("Use the date format YYYY-MM-DDTHH:MM.");
+      return;
+    }
+
+    const scheduledDate = new Date(dateInput);
+    if (!Number.isFinite(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now()) {
+      showMessage("Choose a valid future date and time.");
+      return;
+    }
+
+    const note = (prompt("Reminder note (optional):") || "").trim().slice(0, 500);
     await globalThis.SCLOM_OUTREACH.addFollowUp({
       leadId,
-      date: dateInput,
+      date: scheduledDate.toISOString(),
       note
     });
     showMessage("Follow-up reminder scheduled.");
