@@ -3,9 +3,11 @@
   "use strict";
 
   const STORAGE_KEY = "sclom_review_candidates";
+  const MAX_STORED_CANDIDATES = 5000;
+  const MAX_INCOMING_CANDIDATES = 500;
 
-  function normalize(value) {
-    return String(value || "").trim();
+  function normalize(value, maxLength = 3000) {
+    return String(value || "").trim().slice(0, maxLength);
   }
 
   function getIntentScore(text) {
@@ -47,7 +49,8 @@
   function analyzeCandidate(candidate) {
     const text = normalize(
       candidate.text || candidate.description || candidate.content ||
-      candidate.requirement
+      candidate.requirement,
+      3000
     );
 
     const serviceResult = globalThis.SCLOM_LEAD_ENGINE?.analyzeLead
@@ -97,9 +100,9 @@
 
   async function saveCandidates(candidates) {
     const existing = await getCandidates();
-    const incoming = Array.isArray(candidates)
+    const incoming = (Array.isArray(candidates)
       ? candidates
-      : [candidates];
+      : [candidates]).slice(0, MAX_INCOMING_CANDIDATES);
 
     const added = [];
 
@@ -123,14 +126,17 @@
       }
     }
 
+    const boundedCandidates = existing.slice(-MAX_STORED_CANDIDATES);
     await chrome.storage.local.set({
-      [STORAGE_KEY]: existing
+      [STORAGE_KEY]: boundedCandidates
     });
 
     return {
       success: true,
       addedCount: added.length,
-      candidates: added
+      candidates: added,
+      truncated: Array.isArray(candidates) && candidates.length > MAX_INCOMING_CANDIDATES,
+      evictedCount: Math.max(0, existing.length - boundedCandidates.length)
     };
   }
 
