@@ -157,10 +157,12 @@
   }
 
   function renderStats() {
+    const pendingLeadCount = leads.filter(lead => lead && /needs review|needs recheck/i.test(String(lead.status || ""))).length;
+    const approvedLeadCount = leads.filter(lead => lead && !/needs review|needs recheck|rejected/i.test(String(lead.status || ""))).length;
     const stats = [
       ["Saved Leads", leads.length],
-      ["Pending Review", candidates.filter(c => c && c.reviewStatus === "Pending").length],
-      ["Approved Prospects", candidates.filter(c => c && c.reviewStatus === "Approved").length],
+      ["Pending Review", pendingLeadCount + candidates.filter(c => c && c.reviewStatus === "Pending").length],
+      ["Approved Prospects", approvedLeadCount + candidates.filter(c => c && c.reviewStatus === "Approved").length],
       ["Outreach Drafts", draftsCount]
     ];
 
