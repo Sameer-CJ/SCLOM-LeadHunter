@@ -38,11 +38,11 @@
         resolve({
           ...DEFAULT_DATA,
           ...stored,
-          drafts: Array.isArray(stored.drafts) ? stored.drafts : [],
-          history: Array.isArray(stored.history) ? stored.history : [],
-          followUps: Array.isArray(stored.followUps) ? stored.followUps : [],
-          unsubscribedEmails: Array.isArray(stored.unsubscribedEmails) ? stored.unsubscribedEmails : [],
-          unsubscribedContacts: Array.isArray(stored.unsubscribedContacts) ? stored.unsubscribedContacts : []
+          drafts: Array.isArray(stored.drafts) ? stored.drafts.filter(item => item && typeof item === "object" && !Array.isArray(item)) : [],
+          history: Array.isArray(stored.history) ? stored.history.filter(item => item && typeof item === "object" && !Array.isArray(item)) : [],
+          followUps: Array.isArray(stored.followUps) ? stored.followUps.filter(item => item && typeof item === "object" && !Array.isArray(item)) : [],
+          unsubscribedEmails: Array.isArray(stored.unsubscribedEmails) ? stored.unsubscribedEmails.filter(item => typeof item === "string").map(normalizeEmail).filter(Boolean) : [],
+          unsubscribedContacts: Array.isArray(stored.unsubscribedContacts) ? stored.unsubscribedContacts.filter(item => typeof item === "string").map(normalizeContact).filter(Boolean) : []
         });
       });
     });
@@ -104,6 +104,9 @@
   }
 
   async function createDraft(options = {}) {
+    if (!options || typeof options !== "object" || Array.isArray(options)) {
+      throw new Error("Invalid outreach draft data.");
+    }
     const channel = options.channel || "email";
     const recipient = String(options.recipient || "").trim();
     const contact = String(options.contact || "").trim();
@@ -192,6 +195,7 @@
   }
 
   async function approveDraft(id) {
+    if (typeof id !== "string" || !id.trim()) throw new Error("Invalid draft ID.");
     const data = await getChromeStorage();
 
     const draft = data.drafts.find(item => item.id === id);
@@ -222,6 +226,7 @@
   }
 
   async function rejectDraft(id, reason = "") {
+    if (typeof id !== "string" || !id.trim()) throw new Error("Invalid draft ID.");
     const data = await getChromeStorage();
 
     const draft = data.drafts.find(item => item.id === id);
@@ -239,6 +244,10 @@
   }
 
   async function markSent(id, details = {}) {
+    if (typeof id !== "string" || !id.trim()) throw new Error("Invalid draft ID.");
+    if (!details || typeof details !== "object" || Array.isArray(details)) {
+      throw new Error("Invalid send details.");
+    }
     const data = await getChromeStorage();
 
     const draft = data.drafts.find(item => item.id === id);
@@ -281,6 +290,7 @@
   }
 
   async function deleteDraft(id) {
+    if (typeof id !== "string" || !id.trim()) throw new Error("Invalid draft ID.");
     const data = await getChromeStorage();
 
     const originalLength = data.drafts.length;
@@ -343,7 +353,13 @@
   }
 
   async function addFollowUp(options = {}) {
+    if (!options || typeof options !== "object" || Array.isArray(options)) {
+      throw new Error("Invalid follow-up data.");
+    }
     const leadId = options.leadId;
+    if (typeof leadId !== "string" || !leadId.trim()) {
+      throw new Error("Lead ID is required.");
+    }
 
     if (!leadId) {
       throw new Error("Lead ID is required.");
@@ -392,6 +408,7 @@
   }
 
   async function completeFollowUp(id) {
+    if (typeof id !== "string" || !id.trim()) throw new Error("Invalid follow-up ID.");
     const data = await getChromeStorage();
 
     const item = data.followUps.find(
