@@ -55,10 +55,9 @@
         service: value("service")
       });
       if (!result?.success) throw new Error(result?.error || "No matching buyer posts found.");
-      const candidates = (result.leads || []).map(item => ({
-        ...item,
-        country: value("country") && value("country") !== "Worldwide" ? value("country") : item.country
-      }));
+      // Keep only a country detected from the prospect itself.
+      // The selected country is a search preference, not proof of a prospect's location.
+      const candidates = result.leads || [];
       if (!candidates.length) {
         status("No clear buyer-intent posts matching Website Design or Data Entry were found.");
         return;
