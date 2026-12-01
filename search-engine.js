@@ -98,7 +98,8 @@
     "transcription"
   ]
 };
-  const INTENT = ['"looking for"', '"need someone"', '"hiring"', '"want to hire"', '"seeking a"', '"freelancer needed"', '"service required"', '"need help with"'];
+  const INTENT = ['"looking to hire"', '"want to hire"', '"need to hire"', '"freelancer needed"', '"need someone to build"', '"need someone to design"', '"looking for an agency"', '"need a virtual assistant"', '"need data entry help"', '"need a social media manager"', '"website redesign needed"', '"request for proposal"', '"need help with"'];
+  const SELLER_EXCLUSIONS = '-"we offer" -"our services" -"our portfolio" -"hire our team" -"we provide services" -"our agency offers" -"contact us for services" -"fabric supplier" -"textile supplier" -"we sell fabric" -"we supply fabric" -"fabric for sale" -"buy fabric online" -"fabric shop" -"fabric store"';
   const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan"];
   const PLATFORMS = [
     { id: "google", name: "Google", query: "" },
@@ -120,7 +121,7 @@
     const intentGroup = "(" + INTENT.slice(0, 6).map(quote).join(" OR ") + ")";
     let query = selected.query ? "(" + selected.query + ") " : "";
     if (keyword) query += quote(keyword) + " ";
-    query += serviceGroup + " " + intentGroup;
+    query += serviceGroup + " " + intentGroup + " " + SELLER_EXCLUSIONS + " -jobs -careers -vacancies -salary -resume -internship";
     const country = clean(options.country) || "Worldwide";
     if (country === "Worldwide") {
       query += ' (' + COUNTRIES.map(item => '"' + item + '"').join(" OR ") + ')';
