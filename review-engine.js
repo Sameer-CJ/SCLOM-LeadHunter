@@ -65,7 +65,7 @@
       : Math.min(intentScore, 35);
 
     let classification = "Low Potential";
-    if (score >= 80) classification = "High Potential";
+    if (score >= 80) classification = "High Priority";
     else if (score >= 60) classification = "Qualified";
     else if (score >= 40) classification = "Potential";
 
