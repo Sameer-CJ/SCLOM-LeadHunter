@@ -70,12 +70,38 @@
         const stored = raw && typeof raw === "object" && !Array.isArray(raw)
           ? raw
           : {};
+        const rawRoutines = stored.routines && typeof stored.routines === "object" && !Array.isArray(stored.routines)
+          ? stored.routines
+          : {};
+        const routines = {};
+
+        for (const platform of PLATFORMS) {
+          const rawDays = rawRoutines[platform];
+          if (!rawDays || typeof rawDays !== "object" || Array.isArray(rawDays)) continue;
+
+          routines[platform] = {};
+          for (const [date, rawChecklist] of Object.entries(rawDays)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+                !rawChecklist || typeof rawChecklist !== "object" ||
+                Array.isArray(rawChecklist)) continue;
+
+            const checklist = {};
+            for (const item of DEFAULT_ROUTINE) {
+              if (typeof rawChecklist[item.id] === "boolean") {
+                checklist[item.id] = rawChecklist[item.id];
+              }
+            }
+            routines[platform][date] = checklist;
+          }
+        }
+
         resolve({
-          routines: stored.routines && typeof stored.routines === "object" && !Array.isArray(stored.routines)
-            ? stored.routines
-            : {},
+          routines,
           history: Array.isArray(stored.history)
-            ? stored.history.filter(item => item && typeof item === "object" && !Array.isArray(item))
+            ? stored.history
+                .filter(item => item && typeof item === "object" && !Array.isArray(item))
+                .filter(item => PLATFORMS.includes(item.platform))
+                .slice(0, 100)
             : []
         });
       });
