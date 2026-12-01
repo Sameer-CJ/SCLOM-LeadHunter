@@ -10,7 +10,8 @@
     drafts: "drafts",
     scans: "scanResults",
     outreach: "sclom_outreach_data",
-    searchHistory: "searchHistory"
+    searchHistory: "searchHistory",
+    campaignLog: "sclom_campaign_collection_log"
   };
 
   let leads = [];
@@ -25,6 +26,7 @@
   let sortOrder = "score-desc";
   let draftsCount = 0;
   let searchHistory = [];
+  let campaignLog = [];
 
   const escapeHTML = (value) =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -56,6 +58,9 @@
       : [];
     searchHistory = Array.isArray(data[STORAGE.searchHistory])
       ? data[STORAGE.searchHistory].filter(item => item && typeof item === "object" && !Array.isArray(item)).slice(0, 200)
+      : [];
+    campaignLog = Array.isArray(data[STORAGE.campaignLog])
+      ? data[STORAGE.campaignLog].filter(item => item && typeof item === "object" && !Array.isArray(item)).slice(0, 300)
       : [];
     const rawOutreach = data[STORAGE.outreach];
     const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach)
@@ -392,12 +397,10 @@
   function renderSearchHistory() {
     const area = $("#contentArea");
     const scopedHistory = workspaceHistory();
-    if (!scopedHistory.length) {
-      area.innerHTML = '<div class="empty-state"><h3>No search history yet</h3><p>Your buyer searches will appear here after you use Find Buyers.</p></div>';
-      return;
-    }
+    const scopedLog = campaignLog.filter(item => item && (item.businessType || "SCLOM") === activeWorkspace);
     const rows = scopedHistory.map(item => '<tr><td>' + escapeHTML(item.createdAt ? new Date(item.createdAt).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.keyword || "—") + '</td><td>' + escapeHTML(item.country || "—") + '</td><td>' + escapeHTML(item.service || "All services") + '</td><td>' + escapeHTML(item.platform || "—") + '</td></tr>').join("");
-    area.innerHTML = '<div class="panel"><div class="action-buttons"><button type="button" id="exportSearchHistoryBtn">Export History CSV</button><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    const activityRows = scopedLog.map(item => '<tr><td>' + escapeHTML(item.at ? new Date(item.at).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.platform || "—") + '</td><td>' + escapeHTML(item.service || "—") + '</td><td>' + Number(item.found || 0) + '</td><td>' + Number(item.qualified || 0) + '</td><td>' + Number(item.saved || 0) + '</td><td>' + escapeHTML(item.status || "—") + '</td></tr>').join("");
+    area.innerHTML = '<section class="panel"><h3>Automatic Collection Activity</h3><p>Shows how many buyer-intent prospects were found, qualified and saved by each search tab.</p><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Channel</th><th>Service</th><th>Found</th><th>Qualified</th><th>Saved</th><th>Result</th></tr></thead><tbody>' + (activityRows || '<tr><td colspan="7">No collection activity yet. Run a buyer search first.</td></tr>') + '</tbody></table></div></section><section class="panel"><div class="action-buttons"><button type="button" id="exportSearchHistoryBtn">Export History CSV</button><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><h3>Buyer Search History</h3><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">No search history yet.</td></tr>') + '</tbody></table></div></section>';
   }
 
   async function renderWarmup() {
