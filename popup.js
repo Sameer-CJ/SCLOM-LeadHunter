@@ -154,6 +154,7 @@
     try {
       const result=await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_SCLOM",country:value("country")||"Worldwide"});
       if(!result?.opened) throw new Error(result?.error||"SCLOM search could not start.");
+      await recordCampaignSearch("SCLOM",value("country")||"Worldwide","All 13 SCLOM services");
       if(node) node.textContent=result.opened.length+" of "+result.total+" SCLOM search tabs opened. Bajwa data is kept separate.";
     } catch(error) { if(node) node.textContent=error.message||"SCLOM search failed."; }
   }
@@ -162,6 +163,7 @@
     try {
       const result=await chrome.runtime.sendMessage({type:"BAJWA_CAMPAIGN_RUN_NOW"});
       if(!result?.opened) throw new Error(result?.error||"Bajwa search could not start.");
+      await recordCampaignSearch("BAJWA","Pakistan","Fabric & Garments");
       if(node) node.textContent=result.opened.length+" of "+result.total+" Bajwa search tabs opened. These prospects go only to the Bajwa Industries workspace.";
     } catch(error) { if(node) node.textContent=error.message||"Bajwa search failed."; }
   }
