@@ -132,6 +132,29 @@
             </div>
           </header>
 
+
+          <section class="panel campaign-control-panel">
+            <div class="panel-header">
+              <div><h3>Buyer Discovery Control Center</h3><p>Search → Collect → Automatically Save qualified buyers in both workspaces</p></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="campaignKeyword">Optional keyword</label><input id="campaignKeyword" type="text" placeholder="e.g. website redesign requirement"></div>
+              <div class="form-group"><label for="campaignCountry">SCLOM target country</label><select id="campaignCountry"><option>Worldwide</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Pakistan</option></select></div>
+              <div class="form-group"><label for="campaignService">SCLOM service</label><select id="campaignService"><option value="">All SCLOM services</option><option>Online Media Management</option><option>Digital Marketing</option><option>Digital Direct Marketing</option><option>PDF Conversion</option><option>Document Formatting</option><option>Copy Paste Tasks</option><option>Web Development</option><option>Excel to PDF</option><option>Web Design</option><option>Data Entry</option><option>Microsoft Office</option><option>Account Management</option><option>Typing</option></select></div>
+              <div class="form-group"><label for="manualBusinessType">Manual lead workspace</label><select id="manualBusinessType"><option value="SCLOM">SCLOM</option><option value="BAJWA">Bajwa Industries</option></select></div>
+              <div class="form-group"><label for="manualBusiness">Business name</label><input id="manualBusiness" placeholder="Business name"></div>
+              <div class="form-group"><label for="manualWebsite">Website</label><input id="manualWebsite" placeholder="https://example.com"></div>
+              <div class="form-group"><label for="manualEmail">Business email</label><input id="manualEmail" type="email" placeholder="contact@example.com"></div>
+            </div>
+            <div class="form-actions">
+              <button class="button" id="dashboardFullCycleBtn" type="button">Search → Collect → Save Buyers</button>
+              <button class="button secondary" id="dashboardSaveLeadBtn" type="button">Save Manual Lead</button>
+              <button class="button secondary" id="dashboardEnableDailyBtn" type="button">Enable Daily Search</button>
+              <button class="button danger" id="dashboardDisableDailyBtn" type="button">Stop Daily Search</button>
+            </div>
+            <p id="campaignStatus" class="campaign-status" role="status">Ready. Choose your SCLOM target country and start buyer discovery.</p>
+          </section>
+
           <section class="stats-grid" id="statsGrid"></section>
 
           <div id="dashboardMessage" role="status"></div>
@@ -1102,6 +1125,73 @@
     if (target.id === "exportExcelBtn") exportExcel();
   });
 
+
+  async function runDashboardFullCycle() {
+    const button = $("#dashboardFullCycleBtn");
+    const node = $("#campaignStatus");
+    if (button) button.disabled = true;
+    if (node) node.textContent = "Step 1/3: Starting SCLOM and Bajwa buyer searches...";
+    try {
+      const country = $("#campaignCountry")?.value || "Worldwide";
+      const keyword = $("#campaignKeyword")?.value.trim() || "";
+      const service = $("#campaignService")?.value || "";
+      const stored = await chrome.storage.local.get(["settings","searchHistory"]);
+      const settings = stored.settings && typeof stored.settings === "object" ? stored.settings : {};
+      await chrome.storage.local.set({settings:{...settings,country,targetCountry:country,industry:keyword,service}});
+      const result = await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_RUN_NOW",country});
+      if (!result?.opened?.length) throw new Error(result?.error || "No search tabs could be opened.");
+      const history = Array.isArray(stored.searchHistory) ? stored.searchHistory : [];
+      history.unshift({id:crypto.randomUUID(),businessType:"SCLOM + BAJWA",country,service:service || "All SCLOM services + Bajwa fabrics",keyword,platform:"All 6 public search channels",createdAt:new Date().toISOString()});
+      await chrome.storage.local.set({searchHistory:history.slice(0,200)});
+      if (node) node.textContent = "Step 2/3: " + result.opened.length + " search tabs opened. Collecting public results...";
+      const collection = await chrome.runtime.sendMessage({type:"SCLOM_CAMPAIGN_COLLECT_PENDING"});
+      if (!collection?.success) throw new Error(collection?.error || "Collection could not start.");
+      if (node) node.textContent = "Step 3/3: " + collection.queued + " completed pages queued. Remaining pages are collected when they finish loading. Qualified, non-duplicate leads save automatically. Check Search History for final counts.";
+      await readStorage();
+      renderStats();
+    } catch (error) {
+      if (node) node.textContent = error?.message || "Buyer discovery failed.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function dashboardDailyAction(type) {
+    const node = $("#campaignStatus");
+    try {
+      const result = await chrome.runtime.sendMessage({type});
+      if (!result?.success) throw new Error(result?.error || "Could not update daily search.");
+      if (node) node.textContent = type === "SCLOM_CAMPAIGN_ENABLE_DAILY"
+        ? "Daily buyer search enabled. Next run: " + new Date(result.nextRun).toLocaleString() + ". Chrome must be running."
+        : "Daily buyer search stopped.";
+    } catch (error) {
+      if (node) node.textContent = error?.message || "Could not update daily search.";
+    }
+  }
+
+  async function saveDashboardManualLead() {
+    const node = $("#campaignStatus");
+    try {
+      const business = $("#manualBusiness")?.value.trim() || "";
+      const website = $("#manualWebsite")?.value.trim() || "";
+      const email = ($("#manualEmail")?.value.trim() || "").toLowerCase();
+      const businessType = $("#manualBusinessType")?.value === "BAJWA" ? "BAJWA" : "SCLOM";
+      if (!business && !website && !email) throw new Error("Enter a business name, website or email.");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid business email.");
+      if (website) {
+        const url = new URL(website);
+        if (!["http:","https:"].includes(url.protocol)) throw new Error("Website must start with http:// or https://.");
+      }
+      const result = await chrome.runtime.sendMessage({type:"SAVE_LEADS",lead:{business,website,email,country:businessType === "BAJWA" ? "Pakistan" : ($("#campaignCountry")?.value || "Worldwide"),service:businessType === "BAJWA" ? "Fabric & Garments" : ($("#campaignService")?.value || ""),businessType,platform:"Manual",status:"New"}});
+      if (!result?.success || result.savedCount !== 1) throw new Error("Lead already exists or could not be saved.");
+      $("#manualBusiness").value = ""; $("#manualWebsite").value = ""; $("#manualEmail").value = "";
+      await readStorage(); renderStats();
+      if (node) node.textContent = "Manual lead saved to " + (businessType === "BAJWA" ? "Bajwa Industries" : "SCLOM") + " workspace.";
+    } catch (error) {
+      if (node) node.textContent = error?.message || "Could not save manual lead.";
+    }
+  }
+
   async function initialize() {
     createLayout();
     try {
@@ -1125,6 +1215,11 @@
     const target = event.target instanceof Element
       ? (event.target.closest("button") || event.target)
       : null;
+
+    if (target?.id === "dashboardFullCycleBtn") await runDashboardFullCycle();
+    if (target?.id === "dashboardEnableDailyBtn") await dashboardDailyAction("SCLOM_CAMPAIGN_ENABLE_DAILY");
+    if (target?.id === "dashboardDisableDailyBtn") await dashboardDailyAction("SCLOM_CAMPAIGN_DISABLE_DAILY");
+    if (target?.id === "dashboardSaveLeadBtn") await saveDashboardManualLead();
     if (target?.id === "retryDashboardBtn") {
       await initialize();
     }
