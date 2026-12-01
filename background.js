@@ -313,8 +313,62 @@ async function restoreFollowUpAlarms() {
   }
 }
 
+async function quarantineKnownBadCampaignRecords() {
+  const blockedHosts = ["indeed.com","rozee.pk","glassdoor.com","ziprecruiter.com","monster.com","simplyhired.com","careerbuilder.com","jobstreet.com","jooble.org","talent.com","naukri.com","workable.com","greenhouse.io","lever.co"];
+  const jobTerms = /\b(remote jobs?|job search|job listings?|careers?|vacanc(?:y|ies)|salary|apply now|job description|resume required|cv required|internship)\b/i;
+  const generic = /^(web results?|search results?|public prospect|potential client|home|login|sign in|facebook|instagram|linkedin|tiktok|indeed)$/i;
+  const data = await chrome.storage.local.get(["leads","sclom_outreach_data"]);
+  const leads = Array.isArray(data.leads) ? data.leads : [];
+  const raw = data.sclom_outreach_data;
+  const outreach = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const drafts = Array.isArray(outreach.drafts) ? outreach.drafts : [];
+  const flaggedIds = new Set();
+  let leadsChanged = false;
+  let draftsChanged = false;
+
+  for (const lead of leads) {
+    if (!lead || typeof lead !== "object") continue;
+    let blocked = generic.test(String(lead.business || "").trim()) ||
+      jobTerms.test(String(lead.business || "") + " " + String(lead.notes || ""));
+    try {
+      const host = new URL(lead.sourceUrl || lead.website || "").hostname.toLowerCase().replace(/^www\./,"");
+      if (blockedHosts.some(domain => host === domain || host.endsWith("." + domain))) blocked = true;
+    } catch {}
+    if (blocked) {
+      flaggedIds.add(lead.id);
+      if (!/^rejected/i.test(String(lead.status || ""))) {
+        lead.status = "Rejected - Low Quality";
+        lead.qualityNote = "Automatically quarantined: job-board, employment, or generic search-result record. Verify before re-adding.";
+        lead.updatedAt = new Date().toISOString();
+        leadsChanged = true;
+      }
+    }
+  }
+
+  for (const draft of drafts) {
+    if (!draft || typeof draft !== "object") continue;
+    let blocked = flaggedIds.has(draft.leadId) ||
+      generic.test(String(draft.businessName || "").trim()) ||
+      jobTerms.test(String(draft.businessName || "") + " " + String(draft.contact || ""));
+    try {
+      const host = new URL(draft.contact || "").hostname.toLowerCase().replace(/^www\./,"");
+      if (blockedHosts.some(domain => host === domain || host.endsWith("." + domain))) blocked = true;
+    } catch {}
+    if (blocked && draft.status !== "rejected") {
+      draft.status = "rejected";
+      draft.notes = "Quarantined by lead-quality update: this is a job-search or generic result, not a verified buyer. Not sent.";
+      draftsChanged = true;
+    }
+  }
+
+  if (leadsChanged) await chrome.storage.local.set({leads});
+  if (draftsChanged) await chrome.storage.local.set({sclom_outreach_data:{...outreach,drafts}});
+  return {quarantinedLeads:flaggedIds.size,quarantinedDrafts:drafts.filter(d => d && d.status === "rejected").length};
+}
+
 async function initializeAndRestore() {
   await initializeStorage();
+  await quarantineKnownBadCampaignRecords();
   await restoreFollowUpAlarms();
   if (globalThis.SCLOM_CAMPAIGN_ENGINE) await globalThis.SCLOM_CAMPAIGN_ENGINE.restoreDailySchedule();
 }
