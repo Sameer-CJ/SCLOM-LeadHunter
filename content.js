@@ -1,283 +1,81 @@
-
-/* =====================================
-   SCLOM LEADHUNTER
-   PLATFORM CONTENT ANALYZER
-   ===================================== */
-
+/* SCLOM LeadHunter: visible public-page buyer-intent scanner. */
 (() => {
+  "use strict";
   if (window.__SCLOM_LEADHUNTER__) return;
   window.__SCLOM_LEADHUNTER__ = true;
 
-  const SERVICE_KEYWORDS = {
-    "Online Media Management": [
-      "social media manager",
-      "manage social media",
-      "social media management",
-      "content management"
-    ],
-
-    "Digital Marketing": [
-      "digital marketing",
-      "marketing specialist",
-      "digital marketer",
-      "marketing services"
-    ],
-
-    "Digital Direct Marketing": [
-      "direct marketing",
-      "email marketing",
-      "marketing campaign"
-    ],
-
-    "PDF Conversion": [
-      "pdf conversion",
-      "pdf to word",
-      "convert pdf",
-      "pdf editing"
-    ],
-
-    "Document Formatting": [
-      "document formatting",
-      "format word document",
-      "document editing",
-      "ms word formatting"
-    ],
-
-    "Copy Paste Tasks": [
-      "copy paste",
-      "copy and paste",
-      "data copying"
-    ],
-
-    "Web Development": [
-      "web developer",
-      "website development",
-      "website developer",
-      "build a website"
-    ],
-
-    "Excel to PDF": [
-      "excel to pdf",
-      "convert excel",
-      "spreadsheet conversion"
-    ],
-
-    "Web Design": [
-      "web designer",
-      "website design",
-      "redesign website",
-      "website redesign"
-    ],
-
-    "Data Entry": [
-      "data entry",
-      "data entry operator",
-      "data processing",
-      "enter data"
-    ],
-
-    "Microsoft Office": [
-      "microsoft office",
-      "ms office",
-      "excel assistance",
-      "word assistance"
-    ],
-
-    "Account Management": [
-      "account manager",
-      "account management",
-      "manage business accounts"
-    ],
-
-    "Typing": [
-      "typing work",
-      "typing services",
-      "document typing",
-      "transcription"
-    ]
+  const SERVICE_TERMS = {
+    "Web Design": ["website design", "web design", "website redesign", "redesign my website", "web designer", "business website", "build a website", "new website"],
+    "Data Entry": ["data entry", "data-entry", "data entry specialist", "data processing", "spreadsheet data", "enter data", "data management"]
   };
-
   const BUYING_INTENT = [
-    "looking for",
-    "need someone",
-    "need a freelancer",
-    "hiring",
-    "seeking a",
-    "in search of",
-    "any recommendations",
-    "can anyone help",
-    "want to hire",
-    "require a"
+    "looking for", "need a", "need someone", "need help", "hiring",
+    "want to hire", "seeking", "recommend someone", "anyone know",
+    "looking to hire", "project", "require a", "freelancer needed"
   ];
+  const WEAK_INTENT = ["learn web design", "web design course", "tutorial", "tips for", "how to become"];
 
-  function getPlatform() {
+  function platform() {
     const host = location.hostname;
-
     if (host.includes("linkedin.com")) return "LinkedIn";
     if (host.includes("facebook.com")) return "Facebook";
     if (host.includes("instagram.com")) return "Instagram";
     if (host.includes("tiktok.com")) return "TikTok";
-    if (host.includes("google.com")) return "Google";
-
+    if (host.includes("google.")) return "Google";
     return "Unknown";
   }
-
-  function normalizeText(text) {
-    return String(text || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
+  function normalize(text) { return String(text || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+  function getService(text, requested) {
+    const content = normalize(text);
+    const allowed = requested && SERVICE_TERMS[requested] ? [requested] : Object.keys(SERVICE_TERMS);
+    return allowed.find(service => SERVICE_TERMS[service].some(term => content.includes(term))) || "";
   }
-
-  function detectService(text) {
-    const content = normalizeText(text);
-
-    for (const [service, keywords] of
-      Object.entries(SERVICE_KEYWORDS)) {
-
-      if (keywords.some(keyword =>
-        content.includes(keyword)
-      )) {
-        return service;
-      }
-    }
-
-    return null;
+  function getPostElements() {
+    const selectors = ["article", '[role="article"]', ".feed-shared-update-v2", '[data-testid*="post"]', '[data-e2e*="recommend"]', ".MjjYud"];
+    const found = new Set();
+    selectors.forEach(selector => document.querySelectorAll(selector).forEach(node => {
+      if (node.innerText && node.innerText.trim().length >= 35) found.add(node);
+    }));
+    return [...found];
   }
-
-  function analyzeRequirement(text) {
-    const content = normalizeText(text);
-
-    const matchedIntents = BUYING_INTENT.filter(
-      phrase => content.includes(phrase)
-    );
-
-    return {
-      buyingIntent: matchedIntents.length > 0,
-      intentMatches: matchedIntents.length
-    };
-  }
-
-  function calculateScore(text, service) {
-    const content = normalizeText(text);
-
-    let score = 0;
-
-    const intent = analyzeRequirement(content);
-
-    if (intent.buyingIntent) score += 40;
-
-    if (service) score += 25;
-
-    if (
-      content.includes("budget") ||
-      content.includes("paid") ||
-      content.includes("freelancer")
-    ) {
-      score += 15;
-    }
-
-    if (
-      content.includes("urgent") ||
-      content.includes("asap")
-    ) {
-      score += 10;
-    }
-
-    if (content.length > 100) score += 10;
-
-    return Math.min(score, 100);
-  }
-
-  function getVisibleText() {
-    const selectors = [
-      "article",
-      '[role="article"]',
-      '[data-id]',
-      ".feed-shared-update-v2",
-      ".x1yztbdb"
-    ];
-
-    const elements = new Set();
-
-    selectors.forEach(selector => {
-      document.querySelectorAll(selector).forEach(el => {
-        if (el.innerText?.trim()) {
-          elements.add(el);
-        }
-      });
-    });
-
-    return Array.from(elements);
-  }
-
-  function extractCandidates() {
-    const platform = getPlatform();
-    const candidates = [];
-
-    getVisibleText().forEach(element => {
-      const text = element.innerText || "";
-
-      if (text.length < 30) return;
-
-      const service = detectService(text);
-      if (!service) return;
-
-      const intent = analyzeRequirement(text);
-      if (!intent.buyingIntent) return;
-
-      const score = calculateScore(text, service);
-
-      if (score < 40) return;
-
-      candidates.push({
+  function extract(request = {}) {
+    const found = [];
+    const source = platform();
+    const requestedService = request.service || "";
+    for (const node of getPostElements()) {
+      const text = (node.innerText || "").trim().slice(0, 3000);
+      const lower = normalize(text);
+      const service = getService(text, requestedService);
+      if (!service || !BUYING_INTENT.some(term => lower.includes(term))) continue;
+      if (WEAK_INTENT.some(term => lower.includes(term)) && !/need|hiring|looking to hire|freelancer needed/.test(lower)) continue;
+      const score = Math.min(100, 45 + (lower.length > 150 ? 10 : 0) + (/(budget|paid|urgent|asap|deadline)/.test(lower) ? 15 : 0));
+      found.push({
         business: "Potential Client",
-        requirement: text.slice(0, 1500),
+        requirement: text,
+        text,
         service,
-        source: platform,
+        services: [service],
+        platform: source,
+        source,
         sourceUrl: location.href,
         score,
+        priority: score >= 70 ? "High Priority" : "Potential",
         status: "New",
         createdAt: new Date().toISOString()
       });
-    });
-
-    return candidates;
-  }
-
-  function getCandidates() {
-    return extractCandidates();
-  }
-
-  chrome.runtime.onMessage.addListener(
-    (request, sender, sendResponse) => {
-
-      if (request?.type === "SCLOM_SCAN_PAGE") {
-        try {
-          const leads = getCandidates();
-
-          sendResponse({
-            success: true,
-            platform: getPlatform(),
-            count: leads.length,
-            leads
-          });
-
-        } catch (error) {
-          sendResponse({
-            success: false,
-            error: error.message
-          });
-        }
-      }
-
-      return true;
     }
-  );
+    return found;
+  }
 
-  console.log(
-    "SCLOM LeadHunter analyzer ready:",
-    getPlatform()
-  );
-
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request?.type !== "SCLOM_SCAN_VISIBLE_PAGE" && request?.type !== "SCLOM_SCAN_PAGE") return;
+    try {
+      const leads = extract(request);
+      sendResponse({ success: true, platform: platform(), found: leads.length, leads });
+    } catch (error) {
+      sendResponse({ success: false, error: error.message || "Page scan failed." });
+    }
+    return true;
+  });
+  console.log("SCLOM LeadHunter public buyer scanner ready:", platform());
 })();
