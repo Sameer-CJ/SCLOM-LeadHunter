@@ -20,7 +20,7 @@
       const isBajwa=task.businessType==="BAJWA";
       const terms=isBajwa
         ? ["knitting","knitted fabric","dyeing","finishing","ready to use fabric","fleece","rib fabric","single jersey","interlock","garment manufacturing","fabric supplier","fabric sourcing","bulk fabric"]
-        : (task.service||"").toLowerCase().split(" ").filter(Boolean);
+        : (Array.isArray(task.serviceTerms)?task.serviceTerms:[task.service||""]).map(x=>String(x).toLowerCase());
       if(!terms.some(term=>lower.includes(term)))continue;
       if(isBajwa&&!/(pakistan|faisalabad|lahore|karachi|sialkot|gujranwala|multan|islamabad|rawalpindi|peshawar|quetta|pakistani|pk)/i.test(text))continue;
       const links=[...node.querySelectorAll("a[href]")].map(a=>a.href).filter(h=>/^https?:/i.test(h));
