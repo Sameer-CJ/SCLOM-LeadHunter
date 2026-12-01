@@ -1,4 +1,4 @@
-
+importScripts("campaign-engine.js");\n
 const DEFAULT_DATA = {
   leads: [],
   scanResults: [],
