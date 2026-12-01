@@ -9,7 +9,8 @@
     candidates: "sclom_review_candidates",
     drafts: "drafts",
     scans: "scanResults",
-    outreach: "sclom_outreach_data"
+    outreach: "sclom_outreach_data",
+    searchHistory: "searchHistory"
   };
 
   let leads = [];
@@ -20,6 +21,7 @@
   let priorityFilter = "All";
   let sortOrder = "score-desc";
   let draftsCount = 0;
+  let searchHistory = [];
 
   const escapeHTML = (value) =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -48,6 +50,9 @@
       : [];
     candidates = Array.isArray(data[STORAGE.candidates])
       ? data[STORAGE.candidates].filter(candidate => candidate && typeof candidate === "object" && !Array.isArray(candidate))
+      : [];
+    searchHistory = Array.isArray(data[STORAGE.searchHistory])
+      ? data[STORAGE.searchHistory].filter(item => item && typeof item === "object" && !Array.isArray(item)).slice(0, 200)
       : [];
     const rawOutreach = data[STORAGE.outreach];
     const outreach = rawOutreach && typeof rawOutreach === "object" && !Array.isArray(rawOutreach)
@@ -87,6 +92,7 @@
             <button type="button" data-view="review">Review Prospects</button>
             <button type="button" data-view="drafts">Outreach Drafts</button>
             <button type="button" data-view="followups">Follow-ups</button>
+            <button type="button" data-view="history">Search History</button>
             <button type="button" data-view="warmup">Account Safety</button>
             <button type="button" data-view="backup">Backup & Restore</button>
           </nav>
@@ -370,6 +376,16 @@
     }).join("");
   }
 
+  function renderSearchHistory() {
+    const area = $("#contentArea");
+    if (!searchHistory.length) {
+      area.innerHTML = '<div class="empty-state"><h3>No search history yet</h3><p>Your buyer searches will appear here after you use Find Buyers.</p></div>';
+      return;
+    }
+    const rows = searchHistory.map(item => '<tr><td>' + escapeHTML(item.createdAt ? new Date(item.createdAt).toLocaleString() : "—") + '</td><td>' + escapeHTML(item.keyword || "—") + '</td><td>' + escapeHTML(item.country || "—") + '</td><td>' + escapeHTML(item.service || "All services") + '</td><td>' + escapeHTML(item.platform || "—") + '</td></tr>').join("");
+    area.innerHTML = '<div class="panel"><div class="action-buttons"><button type="button" id="clearSearchHistoryBtn">Clear Search History</button></div><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Keyword</th><th>Country</th><th>Service</th><th>Channels</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
   async function renderWarmup() {
     const stored = await chrome.storage.local.get("sclom_account_safety");
     const rawChecklist = stored.sclom_account_safety;
@@ -412,6 +428,7 @@
       review: "Review Prospects",
       drafts: "Outreach Drafts",
       followups: "Follow-ups",
+      history: "Buyer Search History",
       warmup: "Account Safety",
       backup: "Backup & Restore"
     };
@@ -432,6 +449,7 @@
     if (activeView === "review") renderReview();
     if (activeView === "drafts") await renderDrafts();
     if (activeView === "followups") await renderFollowUps();
+    if (activeView === "history") renderSearchHistory();
     if (activeView === "warmup") await renderWarmup();
     if (activeView === "backup") renderBackup();
 
@@ -881,6 +899,14 @@
     if (target.id === "restoreBackupBtn") {
       try { await restoreBackup(); }
       catch (error) { showMessage(error.message || "Could not restore backup."); }
+    }
+
+    if (target.id === "clearSearchHistoryBtn") {
+      if (!confirm("Clear all saved buyer search history?")) return;
+      searchHistory = [];
+      await saveStorage(STORAGE.searchHistory, searchHistory);
+      showMessage("Search history cleared.");
+      renderSearchHistory();
     }
 
     if (target.id === "resetSafetyChecklist") {
