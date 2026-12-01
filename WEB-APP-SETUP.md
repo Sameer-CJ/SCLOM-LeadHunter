@@ -23,3 +23,6 @@ The browser uses the Supabase project URL and publishable key in `app.js`. Never
 The extension's old discovery flow opens Google result tabs and reads visible page content through Chrome extension APIs. A static website cannot run that code, cannot keep a browser process alive when the laptop is off, and must not scrape private social-platform data. The 24/7 discovery feature requires a separately deployed server-side worker/scheduler and an approved search API. Do not mark cloud discovery as active until that worker, provider credentials, rate limits, and retention controls are configured and tested.
 
 Existing extension files and manifest are intentionally retained. Chrome-specific scripts are not loaded by the website. Existing local extension data is not automatically moved; export a JSON backup from the extension before planning an authenticated import workflow.
+
+## Private account access
+See [AUTH-SETUP.md](AUTH-SETUP.md) for invitation-only access, passwordless owner login, Supabase SQL, Edge Function deployment and required public-key configuration.
