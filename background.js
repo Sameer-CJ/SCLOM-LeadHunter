@@ -396,7 +396,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       let result;
 
       switch (message.type) {
-        case "SCLOM_CAMPAIGN_RUN_NOW":
+        case "SCLOM_CAMPAIGN_COLLECT_PENDING":\n          result = await collectPendingCampaignTabs();\n          break;\n\n        case "SCLOM_CAMPAIGN_RUN_NOW":
           result = await globalThis.SCLOM_CAMPAIGN_ENGINE.runDailyCycle();
           break;
         case "SCLOM_CAMPAIGN_RUN_SCLOM":
@@ -594,6 +594,31 @@ async function handleCampaignPage(tabId) {
 }
 
 let campaignScanQueue = Promise.resolve();
+
+function queueCampaignTab(tabId) {
+  campaignScanQueue = campaignScanQueue.then(() => handleCampaignPage(tabId)).catch(error => {
+    console.warn("Campaign scan failed:",error);
+  });
+  return campaignScanQueue;
+}
+
+async function collectPendingCampaignTabs() {
+  const stored = await chrome.storage.local.get("sclom_campaign_tab_tasks");
+  const tasks = Array.isArray(stored.sclom_campaign_tab_tasks) ? stored.sclom_campaign_tab_tasks : [];
+  let queued = 0;
+  for (const task of tasks) {
+    if (!task || !Number.isInteger(task.tabId)) continue;
+    try {
+      const tab = await chrome.tabs.get(task.tabId);
+      if (tab?.status === "complete") {
+        queueCampaignTab(task.tabId);
+        queued += 1;
+      }
+    } catch {}
+  }
+  return {success:true,queued,pending:tasks.length};
+}
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "complete") {
     campaignScanQueue = campaignScanQueue.then(() => handleCampaignPage(tabId)).catch(error => {
