@@ -9,7 +9,25 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-<div class="app-shell">
+<section id="authGate" class="auth-gate">
+  <div class="auth-card">
+    <div class="brand-icon">LH</div>
+    <h1>SCLOM LeadHunter</h1>
+    <p>Private workspace · Invitation only</p>
+    <form id="loginForm">
+      <label>Email address<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="Your account password"></label>
+      <button class="primary auth-submit" type="submit">Sign in</button>
+    </form>
+    <button id="adminMagicBtn" class="secondary auth-submit" type="button">Admin passwordless access</button>
+    <form id="setPasswordForm" hidden>
+      <label>Create your account password<input id="newAccountPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <button class="primary auth-submit" type="submit">Set password and continue</button>
+    </form>
+    <p id="authMessage" class="auth-message" role="status">Only invited users can sign in. New account creation is disabled.</p>
+  </div>
+</section>
+<div class="app-shell" id="appShell" hidden>
   <aside class="sidebar">
     <a class="brand" href="#" data-nav="Dashboard"><span class="brand-icon">LH</span><span>SCLOM<span class="brand-sub">LEADHUNTER</span></span></a>
     <div class="profile"><div class="avatar">S</div><div><strong>Sameer</strong><small>Workspace manager</small></div><span class="online-dot"></span></div>
@@ -17,6 +35,7 @@
       <p class="nav-label">WORKSPACE</p>
       <button class="nav-link active" data-nav="Dashboard"><span>▦</span>Dashboard</button>
       <button class="nav-link" data-nav="Businesses"><span>▣</span>Businesses</button>
+      <button class="nav-link" data-nav="Admin Access" id="adminNav" hidden><span>♙</span>Admin Access</button>
       <button class="nav-link" data-nav="AI Reply Prompts"><span>✳</span>AI Reply Prompts <em>Setup</em></button>
       <p class="nav-label">LEAD SOURCES</p>
       <button class="nav-link" data-platform="LinkedIn"><span>in</span>LinkedIn Leads</button>
@@ -31,7 +50,7 @@
   <main class="main-area">
     <header class="topbar">
       <div><div class="crumb">Workspace <span>/</span> <strong id="crumbCurrent">Dashboard</strong></div><h1 id="pageTitle">Dashboard</h1><p class="subheading" id="pageSubtitle">Your lead discovery and reply activity at a glance.</p></div>
-      <div class="top-actions"><span class="date-chip" id="todayLabel">Today</span><div class="top-avatar">S</div></div>
+      <div class="top-actions"><span class="date-chip" id="todayLabel">Today</span><button id="signOutBtn" class="signout-btn" type="button">Sign out</button><div class="top-avatar">S</div></div>
     </header>
 
     <div class="workspace-row">
@@ -39,7 +58,7 @@
       <span class="period-label">Period <strong>Last 30 days</strong></span>
     </div>
 
-    <section class="notice"><strong>Guest mode:</strong> Your leads are saved in this browser only. Cloud scanning, account management and automated publishing are not connected yet. No private social data is scraped and no replies are sent automatically.</section>
+    <section class="notice"><strong>Private workspace:</strong> Access is invitation-only. Lead records are currently saved separately in this browser for each signed-in account. Cloud discovery and automated publishing are not connected.</section>
 
     <section id="dashboardView">
       <div class="metric-grid">
@@ -103,6 +122,11 @@
       <div class="panel-inner"><div class="panel-head"><div><h3>Saved leads</h3><p>Search, filter and manage your prospects.</p></div><div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>LinkedIn</option><option>Facebook</option><option>Instagram</option><option>Google</option><option>Other</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div></div><div id="leadList" class="lead-list"><p class="empty">Your saved leads will appear here.</p></div></div>
     </section>
 
+    <section id="adminView" class="panel admin-view" hidden>
+      <div class="panel-head"><div><h2>Manage user access</h2><p>Only you can invite users or revoke their access.</p></div><span class="live-tag">ADMIN ONLY</span></div>
+      <form id="inviteForm" class="invite-form"><label>Invite email address<input id="inviteEmail" type="email" required placeholder="person@example.com"></label><button class="primary" type="submit">Grant access & send invite</button><span id="inviteMessage" class="message" role="status"></span></form>
+      <div class="admin-users"><h3>Accounts and permissions</h3><div id="adminUserList"><p class="empty">Loading users…</p></div></div>
+    </section>
     <section id="featureView" class="panel feature-view" hidden><div class="feature-icon">◌</div><h2 id="featureTitle">Coming soon</h2><p id="featureText">This section is not connected yet.</p><span class="not-ready">NOT CONFIGURED</span></section>
     <footer>SCLOM LeadHunter <span>·</span> Private workspace <span>·</span> Human-reviewed outreach</footer>
   </main>
