@@ -119,11 +119,16 @@
     // Fallback keeps the same review storage format if the review engine
     // has not loaded for any reason.
     const data = await chrome.storage.local.get(REVIEW_KEY);
-    const existing = data[REVIEW_KEY] || [];
-    const additions = candidates.filter(candidate =>
+    const existing = Array.isArray(data[REVIEW_KEY])
+      ? data[REVIEW_KEY].filter(item => item && typeof item === "object" && !Array.isArray(item))
+      : [];
+    const validCandidates = Array.isArray(candidates)
+      ? candidates.filter(candidate => candidate && typeof candidate === "object" && !Array.isArray(candidate))
+      : [];
+    const additions = validCandidates.filter(candidate =>
       !existing.some(item =>
         item.sourceUrl === candidate.sourceUrl &&
-        item.text?.slice(0, 120) === candidate.text.slice(0, 120)
+        item.text?.slice(0, 120) === String(candidate.text || "").slice(0, 120)
       )
     ).map(candidate => ({
       ...candidate,
@@ -139,7 +144,7 @@
 
     return {
       savedCount: additions.length,
-      duplicateCount: candidates.length - additions.length
+      duplicateCount: validCandidates.length - additions.length
     };
   }
 
