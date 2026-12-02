@@ -113,7 +113,8 @@ Deno.serve(async (req) => {
   for (const admin of admins) {
     for (const workspace of ["SCLOM", "BAJWA"] as const) {
       const run = { user_id: admin.id, workspace, started_at: new Date().toISOString(), finished_at: undefined as string | undefined, query_count: 0, result_count: 0, inserted_count: 0, status: "running", error_message: "" };
-      const candidates = new Map<string, Record<string, unknown>>();\n      let runFailedCount = 0;
+      const candidates = new Map<string, Record<string, unknown>>();
+      let runFailedCount = 0;
       const selected = queries.filter(q => q.workspace === workspace);
       await runPool(selected, 4, async item => {
         run.query_count++;
