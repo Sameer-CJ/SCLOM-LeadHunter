@@ -2,8 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GOOGLE_API_KEY = Deno.env.get("GOOGLE_CSE_API_KEY") || "";
-const GOOGLE_CX = Deno.env.get("GOOGLE_CSE_CX") || "";
+const TAVILY_API_KEY = Deno.env.get("TAVILY_API_KEY") || "";
+
 const SCHEDULER_SECRET = Deno.env.get("SCHEDULER_SECRET") || "";
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
@@ -22,12 +22,12 @@ const bajwaTerms = [
   "rib fabric buyer", "single jersey interlock 100 500 GSM garment manufacturer buyer"
 ];
 const channels = [
-  { platform: "LinkedIn", site: "site:linkedin.com/posts OR site:linkedin.com/feed/update", tag: "LinkedIn public posts" },
-  { platform: "Facebook", site: "site:facebook.com", tag: "Facebook public pages and posts" },
-  { platform: "TikTok", site: "site:tiktok.com", tag: "TikTok public pages" },
-  { platform: "Instagram", site: "site:instagram.com", tag: "Instagram public pages" },
-  { platform: "Google", site: "", tag: "Public web pages" },
-  { platform: "Email", site: "", tag: "Public business contact pages" }
+  { platform: "LinkedIn", domains: ["linkedin.com"], tag: "LinkedIn public pages" },
+  { platform: "Facebook", domains: ["facebook.com"], tag: "Facebook public pages" },
+  { platform: "TikTok", domains: ["tiktok.com"], tag: "TikTok public pages" },
+  { platform: "Instagram", domains: ["instagram.com"], tag: "Instagram public pages" },
+  { platform: "Google", domains: [], tag: "Public web pages" },
+  { platform: "Email", domains: [], tag: "Public business contact pages" }
 ];
 
 function json(body: unknown, status = 200) {
@@ -57,31 +57,29 @@ async function fingerprint(value: string) {
   return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
 function makeQueries() {
-  const region = `("${countries.join('" OR "') }")`;
-  const out: Array<{ workspace: "SCLOM" | "BAJWA"; platform: string; service: string; query: string }> = [];
-  for (const service of services) {
-    for (const channel of channels) {
-      const contact = channel.platform === "Email" ? '("contact us" OR "contact@" OR "info@" OR "email")' : "";
-      const q = [channel.site ? `(${channel.site})` : "", `("${service}")`, `(${intent.join(" OR ")})`, contact, region].filter(Boolean).join(" ");
-      out.push({ workspace: "SCLOM", platform: channel.platform, service, query: q });
-    }
+  const region = "(" + countries.map(country => String.fromCharCode(34) + country + String.fromCharCode(34)).join(" OR ") + ")";
+  const serviceQuery = "(" + services.map(service => JSON.stringify(service)).join(" OR ") + ")";
+  const buyerQuery = "(" + intent.join(" OR ") + ")";
+  const out: Array<{ workspace: "SCLOM" | "BAJWA"; platform: string; service: string; query: string; domains: string[] }> = [];
+  for (const channel of channels) {
+    const contact = channel.platform === "Email" ? "(\"contact us\" OR \"contact@\" OR \"info@\" OR \"email\")" : "";
+    const query = [serviceQuery, buyerQuery, contact, region].filter(Boolean).join(" ");
+    out.push({ workspace: "SCLOM", platform: channel.platform, service: "Multiple SCLOM services", query, domains: channel.domains });
   }
-  for (const term of bajwaTerms) {
-    const q = [`("${term}")`, '("looking for" OR "need supplier" OR "sourcing" OR "requirement" OR "buyer")', region].join(" ");
-    out.push({ workspace: "BAJWA", platform: "Google", service: term, query: q });
-  }
+  const fabricQuery = "(" + bajwaTerms.map(term => JSON.stringify(term)).join(" OR ") + ")";
+  const bajwaQuery = [fabricQuery, "(\"looking for\" OR \"need supplier\" OR \"sourcing\" OR \"requirement\" OR \"buyer\")", region].join(" ");
+  out.push({ workspace: "BAJWA", platform: "Google", service: "Knitted fabric / textile sourcing", query: bajwaQuery, domains: [] });
   return out;
 }
-async function googleSearch(query: string) {
-  const url = new URL("https://www.googleapis.com/customsearch/v1");
-  url.searchParams.set("key", GOOGLE_API_KEY);
-  url.searchParams.set("cx", GOOGLE_CX);
-  url.searchParams.set("q", query);
-  url.searchParams.set("num", "10");
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Google CSE returned HTTP ${response.status}`);
+async function tavilySearch(query: string, domains: string[]) {
+  const response = await fetch("https://api.tavily.com/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ api_key: TAVILY_API_KEY, query, topic: "general", search_depth: "basic", max_results: 10, include_answer: false, include_raw_content: false, ...(domains.length ? { include_domains: domains } : {}) })
+  });
+  if (!response.ok) throw new Error("Tavily Search returned HTTP " + response.status);
   const data = await response.json();
-  return Array.isArray(data.items) ? data.items : [];
+  return Array.isArray(data.results) ? data.results : [];
 }
 async function runPool<T>(items: T[], limit: number, task: (item: T) => Promise<void>) {
   let cursor = 0;
@@ -99,8 +97,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
   if (!SCHEDULER_SECRET || req.headers.get("x-scheduler-secret") !== SCHEDULER_SECRET)
     return json({ error: "Unauthorized scheduler request" }, 401);
-  if (!GOOGLE_API_KEY || !GOOGLE_CX)
-    return json({ error: "Configure GOOGLE_CSE_API_KEY and GOOGLE_CSE_CX Edge Function secrets first." }, 503);
+  if (!TAVILY_API_KEY)
+    return json({ error: "Configure the TAVILY_API_KEY Edge Function secret first." }, 503);
 
   const { data: admins, error: adminError } = await supabase.from("profiles")
     .select("id,email").eq("role", "admin").eq("active", true);
@@ -120,12 +118,12 @@ Deno.serve(async (req) => {
       await runPool(selected, 4, async item => {
         run.query_count++;
         let items: any[];
-        try { items = await googleSearch(item.query); }
+        try { items = await tavilySearch(item.query, item.domains); }
         catch (error) { failedCount++; runFailedCount++; run.error_message = clean(String(error), 500); return; }
         for (const hit of items) {
           const title = clean(hit.title || "", 180);
-          const snippet = clean(hit.snippet || "", 3000);
-          const link = validHttpUrl(hit.link || "");
+          const snippet = clean(hit.content || "", 3000);
+          const link = validHttpUrl(hit.url || "");
           if (!title || !snippet || !link || !isBuyerSnippet(snippet) || isSeller(title + " " + snippet)) continue;
           run.result_count++;
           const email = extractEmail(title + " " + snippet);
@@ -137,7 +135,7 @@ Deno.serve(async (req) => {
           candidates.set(key, {
             user_id: admin.id, workspace, business_name: businessName,
             platform: item.platform, country: countries.find(c => (title + " " + snippet).toLowerCase().includes(c.toLowerCase())) || "Not specified",
-            service: item.service,
+            service: workspace === "BAJWA" ? (bajwaTerms.find(term => (title + " " + snippet).toLowerCase().includes(term.toLowerCase())) || item.service) : (services.find(term => (title + " " + snippet).toLowerCase().includes(term.toLowerCase())) || item.service),
             email, website: "", source_url: sourceUrl, requirement: snippet,
             score, status: "Needs Review", message_draft: "", lead_fingerprint: hash
           });
