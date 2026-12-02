@@ -8,6 +8,7 @@ let STORAGE_KEY = "sclom_leadhunter_user_";
 let activeWorkspace = "SCLOM";
 let activePage = "Dashboard";
 let leads = [];
+let outreachLogs = [];
 let activationInProgress = false;
 let activatedUserId = null;
 const platforms = ["LinkedIn","Facebook","TikTok","Instagram","Google","Email"];
@@ -52,8 +53,58 @@ async function persistLead(lead,fields){
 function serviceDetails(service,workspace){if(workspace==="BAJWA")return "knitted fabrics including fleece, rib, single jersey and interlock, with dyeing and finishing options";const map={"Online Media Management":"social media account management and content scheduling","Digital Marketing":"digital marketing and online business promotion","Digital Direct Marketing":"direct outreach and customer acquisition campaigns","PDF Conversion":"accurate PDF conversion and document processing","Document Formatting":"professional Word and business document formatting","Copy Paste Tasks":"accurate copy-paste and data transfer tasks","Web Development":"website development and web solutions","Excel to PDF":"Excel spreadsheet to PDF conversion","Web Design":"responsive website design","Data Entry":"data entry and spreadsheet management","Microsoft Office":"Word, Excel and office documentation support","Account Management":"online account and customer account administration","Typing":"accurate typing and document transcription"};return map[service]||"professional office and business support services";}
 function generateMessage(lead){const brand=lead.workspace==="BAJWA"?"Bajwa Industries, Faisalabad":"SCLOM | Office & Web Solutions";const requirement=lead.requirement?"\n\nI noticed your public post mentioning: "+lead.requirement.slice(0,500):"";return "Hello "+(lead.business_name||"there")+",\n\nI came across your public post and noticed you may have a requirement related to "+(lead.service||"business support")+"."+requirement+"\n\nI'm reaching out from "+brand+". We provide "+serviceDetails(lead.service,lead.workspace)+".\n\nWould you be open to sharing a little more about the scope and timeline so we can see whether we may be able to help?\n\nBest regards,\n"+brand;}
 function currentLeads(){return leads.filter(x=>x.workspace===activeWorkspace);}
+function reportStart(period){
+  const now=new Date();
+  if(period==="week"){
+    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const day=(start.getDay()+6)%7;
+    start.setDate(start.getDate()-day);
+    return start;
+  }
+  if(period==="month")return new Date(now.getFullYear(),now.getMonth(),1);
+  return new Date(now.getFullYear(),now.getMonth(),now.getDate());
+}
+function renderReports(){
+  const period=$("reportPeriod")?.value||"day";
+  const start=reportStart(period);
+  const end=Date.now();
+  for(const workspace of ["SCLOM","BAJWA"]){
+    const rows=leads.filter(x=>x.workspace===workspace&&new Date(x.created_at||0).getTime()>=start.getTime()&&new Date(x.created_at||0).getTime()<=end);
+    const pending=rows.filter(x=>["Needs Review","New"].includes(x.status)).length;
+    const sent=outreachLogs.filter(x=>x.workspace===workspace&&new Date(x.sent_at||0).getTime()>=start.getTime()&&new Date(x.sent_at||0).getTime()<=end).length;
+    const values={collected:rows.length,sent,pending,reviewed:Math.max(0,rows.length-pending)};
+    for(const [key,value] of Object.entries(values)){
+      const node=$("report-"+workspace+"-"+key);
+      if(node)node.textContent=String(value);
+    }
+  }
+}
+async function loadOutreachLogs(){
+  if(!currentUser)return false;
+  const {data,error}=await supabase.from("outreach_logs").select("id,workspace,lead_id,business_name,channel,recipient,sent_at").eq("user_id",currentUser.id).order("sent_at",{ascending:false});
+  if(error){
+    outreachLogs=[];
+    message("reportMessage","Message tracking needs the one-time Supabase SQL setup. The rest of the dashboard is available.",true);
+    return false;
+  }
+  outreachLogs=data||[];
+  return true;
+}
+async function logMessageSent(lead){
+  if(!confirm("Have you already sent this message manually outside LeadHunter? Only confirm after sending it."))return;
+  const record={user_id:currentUser.id,workspace:lead.workspace,lead_id:lead.id,business_name:lead.business_name,channel:lead.platform||"Manual",recipient:lead.email||lead.source_url||"",sent_at:new Date().toISOString()};
+  const {data,error}=await supabase.from("outreach_logs").insert(record).select("id,workspace,lead_id,business_name,channel,recipient,sent_at").single();
+  if(error){message("leadMessage","Could not record sent message: "+error.message,true);return;}
+  outreachLogs.unshift(data);
+  if(lead.status!=="Contacted"){
+    const updated=await persistLead(lead,{status:"Contacted"});
+    if(updated)lead.status="Contacted";
+  }
+  message("leadMessage","Sent message recorded in "+(lead.workspace==="BAJWA"?"Bajwa Industries":"SCLOM")+" reports.");
+  renderLeads();
+}
 function setPage(name){activePage=name;document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));document.querySelectorAll("[data-platform]").forEach(b=>b.classList.toggle("active",false));const copy=pageCopy[name]||[name,name+" saved in this workspace."];$("pageTitle").textContent=copy[0];$("crumbCurrent").textContent=copy[0];$("pageSubtitle").textContent=copy[1];$("dashboardView").hidden=name!=="Dashboard";$("businessView").hidden=name!=="Businesses";$("adminView").hidden=name!=="Admin Access";$("featureView").hidden=!["AI Reply Prompts","Content"].includes(name);if(!$("featureView").hidden){$("featureTitle").textContent=copy[0];$("featureText").textContent=copy[1]+" This module is not active yet.";}if(name==="Businesses")renderLeads();if(name==="Dashboard")renderDashboard();if(name==="Admin Access"&&currentProfile?.role==="admin")loadAdminUsers();}
-function renderDashboard(){loadScanActivity();const rows=currentLeads();const pending=rows.filter(x=>["Needs Review","New"].includes(x.status)).length;const contacted=rows.filter(x=>x.status==="Contacted").length;const interested=rows.filter(x=>x.status==="Interested").length;const total=rows.length;$("totalCount").textContent=total;$("reviewCount").textContent=pending;$("contactedCount").textContent=contacted;$("interestedCount").textContent=interested;$("flowTotal").textContent=total;$("flowPending").textContent=pending;$("flowContacted").textContent=contacted;$("focusReady").textContent=pending;$("replyRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";$("performanceContacted").textContent=contacted;$("performanceInterested").textContent=interested;$("performancePending").textContent=pending;$("performanceRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";
+function renderDashboard(){loadScanActivity();renderReports();const rows=currentLeads();const pending=rows.filter(x=>["Needs Review","New"].includes(x.status)).length;const contacted=rows.filter(x=>x.status==="Contacted").length;const interested=rows.filter(x=>x.status==="Interested").length;const total=rows.length;$("totalCount").textContent=total;$("reviewCount").textContent=pending;$("contactedCount").textContent=contacted;$("interestedCount").textContent=interested;$("flowTotal").textContent=total;$("flowPending").textContent=pending;$("flowContacted").textContent=contacted;$("focusReady").textContent=pending;$("replyRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";$("performanceContacted").textContent=contacted;$("performanceInterested").textContent=interested;$("performancePending").textContent=pending;$("performanceRate").textContent=total?Math.round((contacted/total)*100)+"%":"0%";
 const breakdown=platforms.map(p=>({name:p,count:rows.filter(x=>x.platform===p).length}));const max=Math.max(1,...breakdown.map(x=>x.count));$("platformBreakdown").innerHTML=breakdown.map(x=>`<div class="platform-row"><span class="platform-name">${escapeHtml(x.name)}</span><strong class="platform-count">${x.count}</strong><div class="platform-track"><div class="platform-fill" style="width:${x.count?Math.max(3,x.count/max*100):0}%"></div></div></div>`).join("");
 const chartRows=[{name:"Review",count:pending,cls:"review"},{name:"Contacted",count:contacted,cls:"contacted"},{name:"Interested",count:interested,cls:"interested"}];const chartMax=Math.max(1,...chartRows.map(x=>x.count));$("flowChart").innerHTML=total?chartRows.map(x=>`<div class="chart-bar-group"><div class="chart-bar ${x.cls}" style="height:${Math.max(3,x.count/chartMax*100)}%"></div><small>${x.name}</small></div>`).join(""):'<div class="chart-empty">Your lead activity will appear here after you add leads.</div>';
 $("queuePreview").innerHTML=pending?rows.filter(x=>["Needs Review","New"].includes(x.status)).slice(0,4).map(x=>`<div class="queue-item"><strong>${escapeHtml(x.business_name)}</strong><small>${escapeHtml(x.platform)} · ${escapeHtml(x.status)}</small></div>`).join(""):'<div class="empty-state"><span>✓</span><strong>Your queue is clear</strong><small>Add a prospect to start building your queue.</small></div>';
@@ -73,12 +124,13 @@ async function loadScanActivity(force=false){
   const state=run.status==="completed"?"Completed":run.status==="partial"?"Partially completed":run.status==="failed"?"Failed":"Running";
   box.innerHTML=`<div class="scan-symbol">⌁</div><strong>${escapeHtml(state)} · ${escapeHtml(when)}</strong><p>${Number(run.query_count)||0} searches · ${Number(run.result_count)||0} relevant results · ${Number(run.inserted_count)||0} new leads saved. All new leads enter Needs Review.</p>${run.error_message?`<small>${escapeHtml(run.error_message)}</small>`:""}`;
 }
-function renderLeads(){const rows=currentLeads();const term=$("searchInput").value.trim().toLowerCase();const platform=$("platformFilter").value;const status=$("statusFilter").value;const filtered=rows.filter(x=>{const hay=[x.business_name,x.email,x.website,x.country,x.service,x.requirement,x.platform].join(" ").toLowerCase();return(!term||hay.includes(term))&&(platform==="All"||x.platform===platform)&&(status==="All"||x.status===status);});$("leadList").innerHTML=filtered.length?filtered.map(lead=>{const msg=lead.message_draft||"";const open=safeUrl(lead.source_url)||safeUrl(lead.website);return `<article class="lead-card" data-id="${escapeHtml(lead.id)}"><div class="lead-card-head"><div><h3>${escapeHtml(lead.business_name)}</h3><p class="lead-meta">${escapeHtml(lead.platform)} · ${escapeHtml(lead.country||"Country unknown")} · ${escapeHtml(lead.service||"Service not set")}</p></div><span class="status">${escapeHtml(lead.status)}</span></div><p class="lead-notes">${escapeHtml(lead.requirement||lead.email||lead.website||"No additional notes")}</p><p class="lead-meta">${lead.email?"Email: "+escapeHtml(lead.email)+" · ":""}${lead.website?"Website available":"No website recorded"}</p><div class="lead-actions"><button data-action="generate">Generate Message</button><button data-action="copy" ${msg?"":"disabled"}>Copy Message</button>${open?`<a href="${escapeHtml(open)}" target="_blank" rel="noopener noreferrer">Open Lead</a>`:""}<select data-action="status" aria-label="Update status"><option ${lead.status==="Needs Review"?"selected":""}>Needs Review</option><option ${lead.status==="New"?"selected":""}>New</option><option ${lead.status==="Contacted"?"selected":""}>Contacted</option><option ${lead.status==="Interested"?"selected":""}>Interested</option><option ${lead.status==="Not Interested"?"selected":""}>Not Interested</option></select></div>${msg?`<details><summary>Generated message</summary><pre class="lead-notes">${escapeHtml(msg)}</pre></details>`:""}</article>`;}).join(""):'<p class="empty">No leads match this filter yet. Add a prospect above to get started.</p>';renderDashboard();}
+function renderLeads(){const rows=currentLeads();const term=$("searchInput").value.trim().toLowerCase();const platform=$("platformFilter").value;const status=$("statusFilter").value;const filtered=rows.filter(x=>{const hay=[x.business_name,x.email,x.website,x.country,x.service,x.requirement,x.platform].join(" ").toLowerCase();return(!term||hay.includes(term))&&(platform==="All"||x.platform===platform)&&(status==="All"||x.status===status);});$("leadList").innerHTML=filtered.length?filtered.map(lead=>{const msg=lead.message_draft||"";const open=safeUrl(lead.source_url)||safeUrl(lead.website);return `<article class="lead-card" data-id="${escapeHtml(lead.id)}"><div class="lead-card-head"><div><h3>${escapeHtml(lead.business_name)}</h3><p class="lead-meta">${escapeHtml(lead.platform)} · ${escapeHtml(lead.country||"Country unknown")} · ${escapeHtml(lead.service||"Service not set")}</p></div><span class="status">${escapeHtml(lead.status)}</span></div><p class="lead-notes">${escapeHtml(lead.requirement||lead.email||lead.website||"No additional notes")}</p><p class="lead-meta">${lead.email?"Email: "+escapeHtml(lead.email)+" · ":""}${lead.website?"Website available":"No website recorded"}</p><div class="lead-actions"><button data-action="generate">Generate Message</button><button data-action="copy" ${msg?"":"disabled"}>Copy Message</button><button data-action="sent">Log Sent Message</button>${open?`<a href="${escapeHtml(open)}" target="_blank" rel="noopener noreferrer">Open Lead</a>`:""}<select data-action="status" aria-label="Update status"><option ${lead.status==="Needs Review"?"selected":""}>Needs Review</option><option ${lead.status==="New"?"selected":""}>New</option><option ${lead.status==="Contacted"?"selected":""}>Contacted</option><option ${lead.status==="Interested"?"selected":""}>Interested</option><option ${lead.status==="Not Interested"?"selected":""}>Not Interested</option></select></div>${msg?`<details><summary>Generated message</summary><pre class="lead-notes">${escapeHtml(msg)}</pre></details>`:""}</article>`;}).join(""):'<p class="empty">No leads match this filter yet. Add a prospect above to get started.</p>';renderDashboard();}
 async function saveLead(event){event.preventDefault();const row={user_id:currentUser.id,workspace:activeWorkspace,business_name:$("businessName").value.trim(),platform:$("platform").value,country:$("country").value.trim(),service:$("service").value.trim(),email:$("email").value.trim(),website:safeUrl($("website").value),source_url:safeUrl($("sourceUrl").value),requirement:$("requirement").value.trim(),status:"Needs Review",score:0,message_draft:""};if(!row.business_name)return;row.lead_fingerprint=await createLeadFingerprint(row.workspace,row.source_url,row.business_name,row.email);const {data,error}=await supabase.from("leads").upsert(row,{onConflict:"user_id,workspace,lead_fingerprint",ignoreDuplicates:true}).select("*").maybeSingle();if(error){message("leadMessage","Cloud save failed: "+error.message,true);return;}if(!data){message("leadMessage","This lead is already saved in your cloud workspace.");return;}leads.unshift(data);$("leadForm").reset();message("leadMessage","Lead saved securely to your cloud workspace.");renderLeads();}
-async function handleLeadAction(event){const control=event.target.closest("[data-action]");if(!control)return;const card=event.target.closest("[data-id]");const lead=leads.find(x=>x.id===card?.dataset.id);if(!lead)return;if(control.dataset.action==="generate"){const draft=generateMessage(lead);if(await persistLead(lead,{message_draft:draft})){lead.message_draft=draft;renderLeads();}}else if(control.dataset.action==="copy"){if(!lead.message_draft)return;try{await navigator.clipboard.writeText(lead.message_draft);control.textContent="Copied";}catch{alert("Clipboard access was blocked by the browser.");}}else if(control.dataset.action==="status"){const status=control.value;if(await persistLead(lead,{status})){lead.status=status;renderLeads();}}}
+async function handleLeadAction(event){const control=event.target.closest("[data-action]");if(!control)return;const card=event.target.closest("[data-id]");const lead=leads.find(x=>x.id===card?.dataset.id);if(!lead)return;if(control.dataset.action==="sent"){await logMessageSent(lead);}else if(control.dataset.action==="generate"){const draft=generateMessage(lead);if(await persistLead(lead,{message_draft:draft})){lead.message_draft=draft;renderLeads();}}else if(control.dataset.action==="copy"){if(!lead.message_draft)return;try{await navigator.clipboard.writeText(lead.message_draft);control.textContent="Copied";}catch{alert("Clipboard access was blocked by the browser.");}}else if(control.dataset.action==="status"){const status=control.value;if(await persistLead(lead,{status})){lead.status=status;renderLeads();}}}
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();setPage(b.dataset.nav);}));
 document.addEventListener("click",e=>{const p=e.target.closest("[data-platform]");if(p){const platform=p.dataset.platform;setPage("Businesses");$("platformFilter").value=platform;$("platformFilter").dispatchEvent(new Event("change"));}});
 document.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>{activeWorkspace=b.dataset.workspace;document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x.dataset.workspace===activeWorkspace));renderDashboard();renderLeads();}));
+$("reportPeriod").addEventListener("change",renderReports);
 $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener("click",handleLeadAction);$("leadList").addEventListener("change",handleLeadAction);$("searchInput").addEventListener("input",renderLeads);$("platformFilter").addEventListener("change",renderLeads);$("statusFilter").addEventListener("change",renderLeads);
 
 function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
@@ -106,6 +158,7 @@ async function activateSession(session){
   if(!latest.session||latest.session.user.id!==currentUser.id){activationInProgress=false;showAuth();return;}
   const cloudLoaded=await loadCloudLeads();
   if(!cloudLoaded){activationInProgress=false;showAuth("Cloud database could not be loaded. Check Supabase tables and connection, then sign in again.",true);return;}
+  await loadOutreachLogs();
   $("appShell").hidden=false;
   $("adminNav").hidden=profile.role!=="admin";
   document.querySelector(".profile strong").textContent=profile.email;
