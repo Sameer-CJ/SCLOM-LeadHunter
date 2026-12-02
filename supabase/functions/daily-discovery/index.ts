@@ -9,7 +9,7 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistS
 
 const countries = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan"];
 const intent = ['"looking for"', '"need a"', '"seeking"', '"any recommendations"', '"looking to hire"', '"require"'];
-const excluded = ["we provide", "our services", "service provider", "digital agency", "marketing agency", "freelancer", "hire our team", "fabric supplier", "textile manufacturer", "wholesale supplier", "job vacancy", "career opportunity", "apply now"];
+const excluded = ["we provide", "our services", "service provider", "digital agency", "marketing agency", "freelancer", "hire our team", "fabric supplier", "we are a textile manufacturer", "wholesale supplier", "job vacancy", "career opportunity", "apply now"];
 const services = [
   "online media management", "digital marketing", "digital direct marketing",
   "PDF conversion", "document formatting", "copy paste tasks", "web development",
