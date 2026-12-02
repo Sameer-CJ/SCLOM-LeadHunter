@@ -26,7 +26,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 12. Account Management
 13. Typing
 
-## Cloud lead storage and scheduled discovery
+## Cloud lead storage and scheduled discovery\n\nFor click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 
 - Signed-in users save leads, message drafts and status changes to the Supabase `leads` table; each account can access only its own records. Existing browser-local leads are migrated on first cloud load when the cloud account has no leads yet.
 - The scheduled discovery worker searches public web results through Tavily. It does not log in to or scrape private LinkedIn, Facebook, TikTok or Instagram content. All collected prospects are saved as **Needs Review** and must be checked by a person.
@@ -34,7 +34,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 - Tavily's current free tier includes 1,000 API credits per month without a credit card. Basic Search uses one credit per request; seven daily searches are approximately 210 credits in a 30-day month. See [Tavily pricing](https://www.tavily.com/pricing) and [Tavily API credits](https://docs.tavily.com/documentation/api-credits).
 - To activate cloud discovery, first run `supabase-schema.sql`, then `cloud-discovery-schema.sql` in the Supabase SQL Editor.
 - Create a Tavily account and copy its API key from the dashboard. Deploy the worker with `supabase functions deploy daily-discovery`, then set Edge Function secrets `TAVILY_API_KEY` and a long random `SCHEDULER_SECRET`. Never put a service-role key in browser files.
-- Store the same scheduler secret in Supabase Vault under the name `leadhunter_scheduler_secret`, enable `pg_cron`, `pg_net` and Vault, then uncomment and run the daily schedule SQL at the bottom of `cloud-discovery-schema.sql`. The schedule runs at 04:00 UTC (09:00 Pakistan time) and continues while your laptop is off.
+- Store the same scheduler secret in Supabase Vault under the name `leadhunter_scheduler_secret`, enable `pg_cron`, `pg_net` and Vault, then run `cloud-discovery-schedule.sql` once in the Supabase SQL Editor. The schedule runs at 04:00 UTC (09:00 Pakistan time) and continues while your laptop is off.
 - Cloud lead storage is connected in the app code; scheduled discovery remains inactive until the database migration, Edge Function deployment, Tavily API key and Cron schedule are configured.
 
 ## Daily buyer discovery campaigns
