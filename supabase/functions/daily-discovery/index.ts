@@ -58,7 +58,7 @@ async function fingerprint(value: string) {
 }
 function makeQueries() {
   const region = "(" + countries.map(country => String.fromCharCode(34) + country + String.fromCharCode(34)).join(" OR ") + ")";
-  const serviceQuery = "(" + services.map(service => JSON.stringify(service)).join(" OR ") + ")";
+  const daySlot = Math.floor(Date.now() / 86400000) % services.length;\n  const dailyServices = [0, 1, 2].map(offset => services[(daySlot + offset) % services.length]);\n  const serviceQuery = "(" + dailyServices.map(service => JSON.stringify(service)).join(" OR ") + ")";
   const buyerQuery = "(" + intent.join(" OR ") + ")";
   const out: Array<{ workspace: "SCLOM" | "BAJWA"; platform: string; service: string; query: string; domains: string[] }> = [];
   for (const channel of channels) {
