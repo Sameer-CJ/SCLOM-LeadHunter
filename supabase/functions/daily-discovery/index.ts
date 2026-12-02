@@ -58,17 +58,17 @@ async function fingerprint(value: string) {
 }
 function makeQueries() {
   const region = `("${countries.join('" OR "') }")`;
-  const out: Array<{ workspace: "SCLOM" | "BAJWA"; platform: string; query: string }> = [];
+  const out: Array<{ workspace: "SCLOM" | "BAJWA"; platform: string; service: string; query: string }> = [];
   for (const service of services) {
     for (const channel of channels) {
       const contact = channel.platform === "Email" ? '("contact us" OR "contact@" OR "info@" OR "email")' : "";
-      const q = [channel.site, `("${service}")`, `(${intent.join(" OR ")})`, contact, region].filter(Boolean).join(" ");
-      out.push({ workspace: "SCLOM", platform: channel.platform, query: q });
+      const q = [channel.site ? `(${channel.site})` : "", `("${service}")`, `(${intent.join(" OR ")})`, contact, region].filter(Boolean).join(" ");
+      out.push({ workspace: "SCLOM", platform: channel.platform, service, query: q });
     }
   }
   for (const term of bajwaTerms) {
     const q = [`("${term}")`, '("looking for" OR "need supplier" OR "sourcing" OR "requirement" OR "buyer")', region].join(" ");
-    out.push({ workspace: "BAJWA", platform: "Google", query: q });
+    out.push({ workspace: "BAJWA", platform: "Google", service: term, query: q });
   }
   return out;
 }
@@ -110,18 +110,18 @@ Deno.serve(async (req) => {
   let resultCount = 0;
   let insertedCount = 0;
   let failedCount = 0;
-  const runRows: Array<{ user_id: string; workspace: string; started_at: string; query_count: number; result_count: number; inserted_count: number; status: string; error_message: string }> = [];
+  const runRows: Array<{ user_id: string; workspace: string; started_at: string; finished_at?: string; query_count: number; result_count: number; inserted_count: number; status: string; error_message: string }> = [];
 
   for (const admin of admins) {
     for (const workspace of ["SCLOM", "BAJWA"] as const) {
       const run = { user_id: admin.id, workspace, started_at: new Date().toISOString(), query_count: 0, result_count: 0, inserted_count: 0, status: "running", error_message: "" };
-      const candidates = new Map<string, Record<string, unknown>>();
+      const candidates = new Map<string, Record<string, unknown>>();\n      let runFailedCount = 0;
       const selected = queries.filter(q => q.workspace === workspace);
       await runPool(selected, 4, async item => {
         run.query_count++;
         let items: any[];
         try { items = await googleSearch(item.query); }
-        catch (error) { failedCount++; run.error_message = clean(String(error), 500); return; }
+        catch (error) { failedCount++; runFailedCount++; run.error_message = clean(String(error), 500); return; }
         for (const hit of items) {
           const title = clean(hit.title || "", 180);
           const snippet = clean(hit.snippet || "", 3000);
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
           candidates.set(key, {
             user_id: admin.id, workspace, business_name: businessName,
             platform: item.platform, country: countries.find(c => (title + " " + snippet).toLowerCase().includes(c.toLowerCase())) || "Not specified",
-            service: workspace === "SCLOM" ? services[selected.indexOf(item) % services.length] || "Business support" : "Knitted fabric / textile sourcing",
+            service: item.service,
             email, website: "", source_url: sourceUrl, requirement: snippet,
             score, status: "Needs Review", message_draft: "", lead_fingerprint: hash
           });
@@ -148,10 +148,10 @@ Deno.serve(async (req) => {
         const { data, error } = await supabase.from("leads")
           .upsert(rows, { onConflict: "user_id,workspace,lead_fingerprint", ignoreDuplicates: true })
           .select("id");
-        if (error) { run.error_message = clean(error.message, 500); failedCount++; }
+        if (error) { run.error_message = clean(error.message, 500); failedCount++; runFailedCount++; }
         else { run.inserted_count = data?.length || 0; insertedCount += run.inserted_count; }
       }
-      run.status = failedCount ? (run.inserted_count ? "partial" : "failed") : "completed";
+      run.status = runFailedCount ? (run.inserted_count ? "partial" : "failed") : "completed";
       run.finished_at = new Date().toISOString();
       runRows.push(run);
       resultCount += run.result_count;
