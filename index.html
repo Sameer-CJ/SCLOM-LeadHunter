@@ -75,6 +75,36 @@
         <article class="metric-card"><div class="metric-top"><span>Interested</span><span class="metric-icon">✳</span></div><strong id="interestedCount">0</strong><small>Positive prospects</small><div class="metric-foot"><span>Manually updated status</span></div></article>
       </div>
 
+      <section class="panel report-panel">
+        <div class="panel-head">
+          <div><h2>Daily / Weekly / Monthly Performance</h2><p>Lead collection, messages sent, pending and reviewed — tracked separately for each business.</p></div>
+          <label class="report-period">Report period
+            <select id="reportPeriod"><option value="day">Today</option><option value="week">This week</option><option value="month">This month</option></select>
+          </label>
+        </div>
+        <div class="report-workspace-grid">
+          <article class="report-workspace">
+            <div class="report-workspace-head"><span class="report-mark">SC</span><div><h3>SCLOM</h3><small>Office & Web Solutions</small></div></div>
+            <div class="report-metrics">
+              <div><strong id="report-SCLOM-collected">0</strong><small>Leads collected</small></div>
+              <div><strong id="report-SCLOM-sent">0</strong><small>Messages sent</small></div>
+              <div><strong id="report-SCLOM-pending">0</strong><small>Pending review</small></div>
+              <div><strong id="report-SCLOM-reviewed">0</strong><small>Reviewed</small></div>
+            </div>
+          </article>
+          <article class="report-workspace">
+            <div class="report-workspace-head"><span class="report-mark">BI</span><div><h3>Bajwa Industries</h3><small>Knitted Fabrics & Garments</small></div></div>
+            <div class="report-metrics">
+              <div><strong id="report-BAJWA-collected">0</strong><small>Leads collected</small></div>
+              <div><strong id="report-BAJWA-sent">0</strong><small>Messages sent</small></div>
+              <div><strong id="report-BAJWA-pending">0</strong><small>Pending review</small></div>
+              <div><strong id="report-BAJWA-reviewed">0</strong><small>Reviewed</small></div>
+            </div>
+          </article>
+        </div>
+        <p id="reportMessage" class="report-message" role="status"></p>
+      </section>
+
       <div class="content-grid">
         <section class="panel flow-panel">
           <div class="panel-head"><div><h2>Your lead flow</h2><p>Saved leads and their current status in this workspace.</p></div><span class="live-tag">CLOUD DATA</span></div>
