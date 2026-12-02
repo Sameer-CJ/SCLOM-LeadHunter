@@ -62,11 +62,12 @@ let scanRefreshAt=0;
 async function loadScanActivity(force=false){
   if(!currentUser||(!force&&Date.now()-scanRefreshAt<60000))return;
   scanRefreshAt=Date.now();
-  const box=$("scanActivity");if(!box)return;
+  const box=$("scanActivity");if(!box)return;const statusBadge=$("scanStatus");
   const {data,error}=await supabase.from("discovery_runs").select("started_at,finished_at,query_count,result_count,inserted_count,status,error_message").eq("user_id",currentUser.id).eq("workspace",activeWorkspace).order("started_at",{ascending:false}).limit(1);
-  if(error){box.innerHTML='<div class="scan-symbol">⌁</div><strong>Discovery setup pending</strong><p>Run the cloud discovery database migration and deploy the scheduled worker to enable scan history.</p>';return;}
+  if(error){if(statusBadge)statusBadge.textContent="SETUP REQUIRED";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Discovery setup pending</strong><p>Run the cloud discovery database migration and deploy the scheduled worker to enable scan history.</p>';return;}
   const run=data?.[0];
-  if(!run){box.innerHTML='<div class="scan-symbol">⌁</div><strong>Waiting for first cloud scan</strong><p>Connect the public search provider and enable the daily 9:00 AM Pakistan-time schedule. It will run even when your laptop is off.</p>';return;}
+  if(!run){if(statusBadge)statusBadge.textContent="AWAITING FIRST RUN";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Waiting for first cloud scan</strong><p>Connect the public search provider and enable the daily 9:00 AM Pakistan-time schedule. It will run even when your laptop is off.</p>';return;}
+  if(statusBadge)statusBadge.textContent=run.status==="completed"?"ACTIVE":run.status==="partial"?"PARTIAL":run.status==="failed"?"CHECK LOGS":"RUNNING";
   const when=new Date(run.started_at).toLocaleString();
   const state=run.status==="completed"?"Completed":run.status==="partial"?"Partially completed":run.status==="failed"?"Failed":"Running";
   box.innerHTML=`<div class="scan-symbol">⌁</div><strong>${escapeHtml(state)} · ${escapeHtml(when)}</strong><p>${Number(run.query_count)||0} searches · ${Number(run.result_count)||0} relevant results · ${Number(run.inserted_count)||0} new leads saved. All new leads enter Needs Review.</p>${run.error_message?`<small>${escapeHtml(run.error_message)}</small>`:""}`;
