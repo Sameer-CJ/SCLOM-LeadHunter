@@ -83,7 +83,7 @@ async function activateSession(session){
   const {data:latest}=await supabase.auth.getSession();
   if(!latest.session||latest.session.user.id!==currentUser.id){activationInProgress=false;showAuth();return;}
   const cloudLoaded=await loadCloudLeads();
-  if(!cloudLoaded){activationInProgress=false;return;}
+  if(!cloudLoaded){activationInProgress=false;showAuth("Cloud database could not be loaded. Check Supabase tables and connection, then sign in again.",true);return;}
   $("appShell").hidden=false;
   $("adminNav").hidden=profile.role!=="admin";
   document.querySelector(".profile strong").textContent=profile.email;
