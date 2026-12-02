@@ -58,7 +58,7 @@ const breakdown=platforms.map(p=>({name:p,count:rows.filter(x=>x.platform===p).l
 const chartRows=[{name:"Review",count:pending,cls:"review"},{name:"Contacted",count:contacted,cls:"contacted"},{name:"Interested",count:interested,cls:"interested"}];const chartMax=Math.max(1,...chartRows.map(x=>x.count));$("flowChart").innerHTML=total?chartRows.map(x=>`<div class="chart-bar-group"><div class="chart-bar ${x.cls}" style="height:${Math.max(3,x.count/chartMax*100)}%"></div><small>${x.name}</small></div>`).join(""):'<div class="chart-empty">Your lead activity will appear here after you add leads.</div>';
 $("queuePreview").innerHTML=pending?rows.filter(x=>["Needs Review","New"].includes(x.status)).slice(0,4).map(x=>`<div class="queue-item"><strong>${escapeHtml(x.business_name)}</strong><small>${escapeHtml(x.platform)} · ${escapeHtml(x.status)}</small></div>`).join(""):'<div class="empty-state"><span>✓</span><strong>Your queue is clear</strong><small>Add a prospect to start building your queue.</small></div>';
 $("sourceCards").innerHTML=platforms.map(p=>{const count=rows.filter(x=>x.platform===p).length;return `<article class="source-card"><strong>${escapeHtml(p)}</strong><small>${p+" leads"} saved for this workspace.</small><span class="source-count">${count}</span><button data-platform="${escapeHtml(p)}">View leads ↗</button></article>`;}).join("");}
-let scanRefreshAt=0;
+let scanRefreshAt=0;\nlet scanRefreshWorkspace="";
 async function loadScanActivity(force=false){
   if(!currentUser||(!force&&Date.now()-scanRefreshAt<60000))return;
   scanRefreshAt=Date.now();
