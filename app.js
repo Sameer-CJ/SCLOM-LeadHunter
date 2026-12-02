@@ -61,8 +61,8 @@ $("sourceCards").innerHTML=platforms.map(p=>{const count=rows.filter(x=>x.platfo
 let scanRefreshAt=0;
 let scanRefreshWorkspace="";
 async function loadScanActivity(force=false){
-  if(!currentUser||(!force&&Date.now()-scanRefreshAt<60000))return;
-  scanRefreshAt=Date.now();
+  if(!currentUser||(!force&&scanRefreshWorkspace===activeWorkspace&&Date.now()-scanRefreshAt<60000))return;
+  scanRefreshAt=Date.now();scanRefreshWorkspace=activeWorkspace;
   const box=$("scanActivity");if(!box)return;const statusBadge=$("scanStatus");
   const {data,error}=await supabase.from("discovery_runs").select("started_at,finished_at,query_count,result_count,inserted_count,status,error_message").eq("user_id",currentUser.id).eq("workspace",activeWorkspace).order("started_at",{ascending:false}).limit(1);
   if(error){if(statusBadge)statusBadge.textContent="SETUP REQUIRED";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Discovery setup pending</strong><p>Run the cloud discovery database migration and deploy the scheduled worker to enable scan history.</p>';return;}
