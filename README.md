@@ -26,7 +26,9 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 12. Account Management
 13. Typing
 
-## Cloud lead storage and scheduled discovery\n\nFor click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
+## Cloud lead storage and scheduled discovery
+
+For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 
 - Signed-in users save leads, message drafts and status changes to the Supabase `leads` table; each account can access only its own records. Existing browser-local leads are migrated on first cloud load when the cloud account has no leads yet.
 - The scheduled discovery worker searches public web results through Tavily. It does not log in to or scrape private LinkedIn, Facebook, TikTok or Instagram content. All collected prospects are saved as **Needs Review** and must be checked by a person.
