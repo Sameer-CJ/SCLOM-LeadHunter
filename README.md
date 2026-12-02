@@ -26,7 +26,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 12. Account Management
 13. Typing
 
-## Daily buyer discovery campaigns
+## Cloud lead storage and scheduled discovery\n\n- Signed-in users save leads, message drafts and status changes to the Supabase `leads` table; each account can access only its own records. Existing browser-local leads are migrated on first cloud load when the cloud account has no leads yet.\n- The scheduled discovery worker searches public Google-indexed results only. It does not log in to or scrape private LinkedIn, Facebook, TikTok or Instagram content. All collected prospects are saved as **Needs Review** and must be checked by a person.\n- The worker prepares 84 public-search queries per daily run: 13 SCLOM services across six source views, plus six Pakistan-focused Bajwa Industries searches. Search quota and result coverage depend on the Google Programmable Search Engine configuration.\n- To activate cloud discovery, first run `supabase-schema.sql`, then `cloud-discovery-schema.sql` in the Supabase SQL Editor.\n- Create a Google Programmable Search Engine configured to search the entire web, enable the Custom Search JSON API, and obtain its API key and search-engine ID (`cx`).\n- Deploy the worker with `supabase functions deploy daily-discovery`, then set Edge Function secrets `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_CX` and a long random `SCHEDULER_SECRET`. Never put a service-role key in browser files.\n- Store the same scheduler secret in Supabase Vault under the name `leadhunter_scheduler_secret`, enable `pg_cron`, `pg_net` and Vault, then uncomment and run the daily schedule SQL at the bottom of `cloud-discovery-schema.sql`. The schedule runs at 04:00 UTC (09:00 Pakistan time) and continues while your laptop is off.\n- Cloud lead storage is connected in the app code; scheduled discovery remains inactive until the database migration, Edge Function deployment, Google search credentials and Cron schedule are configured.\n\n## Daily buyer discovery campaigns
 
 - SCLOM and Bajwa Industries have separate search buttons and separate dashboard workspaces. SCLOM supports the selected target country; Bajwa searches Pakistan only.
 - The popup can run either workspace independently or enable a combined daily 9:00 AM local-time schedule (Chrome must be running).
@@ -65,7 +65,7 @@ A Manifest V3 Chrome extension for discovering, reviewing and organizing potenti
 
 ## Privacy and limitations
 
-- Lead records, review candidates, drafts and settings are stored in Chrome local extension storage.
-- Search tabs use Google public search results. Availability, visibility and indexing are controlled by the respective websites.
+- Signed-in web-app lead records, review candidates and message drafts are stored in Supabase and protected by row-level security. The older Chrome extension continues to use local extension storage.
+- Discovery uses Google public search results. Availability, visibility and indexing are controlled by the respective websites.
 - The extension applies buyer-intent and seller-exclusion checks but cannot guarantee that every saved prospect is a genuine buyer or that contact details are accurate. Review each requirement and company manually before outreach.
 - Always verify a prospect and follow applicable privacy, anti-spam and platform rules before contacting them.
