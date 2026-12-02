@@ -10,7 +10,7 @@ let activePage = "Dashboard";
 let leads = [];
 let activationInProgress = false;
 let activatedUserId = null;
-const platforms = ["LinkedIn","Facebook","Instagram","Google"];
+const platforms = ["LinkedIn","Facebook","TikTok","Instagram","Google","Email"];
 const pageCopy = {
   "Dashboard":["Dashboard","Your lead discovery and reply activity at a glance."],
   "Businesses":["Businesses","Manage your two business workspaces and saved prospects."],
