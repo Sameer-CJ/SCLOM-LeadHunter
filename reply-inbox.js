@@ -21,8 +21,8 @@ function buildReply(row){
   const nextStep=row.workspace==="BAJWA"
     ?"To help us guide you accurately, please confirm the fabric type (fleece, rib, single jersey or interlock), required GSM, quantity, colour and delivery destination."
     :"To help us understand the project, please share the exact scope, expected deliverables, timeline and any useful reference or sample files.";
-  const signoff=row.workspace==="BAJWA"?"Best regards,\\nBajwa Industries":"Best regards,\\nSCLOM | Office & Web Solutions";
-  return opening+"\\n\\nRegarding your message: \\""+String(row.incoming_message||"").trim().slice(0,350)+"\\"\\n\\n"+nextStep+"\\n\\n"+signoff+"\\nWhatsApp: "+c.whatsapp+"\\nEmail: "+c.email+"\\nWebsite: "+c.website;
+  const signoff=row.workspace==="BAJWA"?"Best regards,\nBajwa Industries":"Best regards,\nSCLOM | Office & Web Solutions";
+  return opening+"\n\nRegarding your message: \""+String(row.incoming_message||"").trim().slice(0,350)+"\"\n\n"+nextStep+"\n\n"+signoff+"\nWhatsApp: "+c.whatsapp+"\nEmail: "+c.email+"\nWebsite: "+c.website;
 }
 function message(text,error=false){const el=$("replyFormMessage");if(el){el.textContent=text;el.style.color=error?"#ff7777":"var(--lime)";}}
 export function initReplyInbox(context){
