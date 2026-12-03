@@ -49,6 +49,14 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 - New prospects are saved with a source link and marked **Needs Review**. A draft is created only when a valid public email or a supported public social-post URL is found; drafts remain pending approval and are never sent automatically.
 - Existing records matching known job-board or generic-result patterns are quarantined as rejected rather than deleted. Review all prospects manually: public search results can still contain false positives.
 
+## Incoming reply inbox
+
+- Open **Reply Inbox**, select the saved lead and paste the buyer's incoming message to store it against the correct SCLOM or Bajwa Industries workspace.
+- Generate a workspace-specific response draft. Bajwa replies include the Bajwa WhatsApp, email and website; SCLOM replies include the SCLOM WhatsApp, email and website.
+- Copy the prepared response and send it manually on the original platform. Mark the conversation as replied after sending.
+- Run `reply-inbox-schema.sql` once in the Supabase SQL Editor before using this feature.
+- Private social inboxes are not automatically monitored. Replies must currently be pasted into the inbox; the system does not send messages automatically.
+
 ## Lead management
 
 - Save leads manually or approve prospects from the review queue, including source-linked prospects when a public page is available.
