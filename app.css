@@ -27,3 +27,7 @@
 .report-message:empty{display:none}
 @media(max-width:850px){.report-workspace-grid{grid-template-columns:1fr}}
 @media(max-width:500px){.report-period{width:100%;justify-content:space-between}.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Incoming reply inbox */
+.reply-card{border:1px solid #292929;background:#090909;border-radius:8px;padding:14px}.reply-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.reply-card h3{font-size:11px;margin:0}.reply-card p{font-size:10px;color:#bbb;white-space:pre-wrap;overflow-wrap:anywhere}.reply-card .reply-meta{font-size:9px;color:#888}.reply-draft{background:#111;border:1px solid #303030;border-radius:6px;padding:12px;margin-top:10px}.reply-draft pre{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.6 inherit;color:#eee}.reply-actions{display:flex;gap:7px;flex-wrap:wrap}.reply-actions button{font-size:9px;padding:7px 9px;background:#171717;color:#ddd;border:1px solid #383838;border-radius:5px}.reply-actions button.primary{background:var(--lime);color:#111;border-color:var(--lime)}.reply-badge{font-size:8px;border:1px solid #45582a;color:var(--lime);border-radius:20px;padding:3px 7px;white-space:nowrap}
