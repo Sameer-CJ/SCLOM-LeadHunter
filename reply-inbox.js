@@ -42,7 +42,7 @@ async function refreshGmailStatus(workspace){
 async function connectGmail(){
   const {workspace}=getContext();const button=$("connectGmailBtn");if(button)button.disabled=true;
   gmailMessage("Opening secure Google authorization…");
-  const {data,error}=await supabase.functions.invoke("gmail-oauth-start",{body:{workspace}});
+  const {data,error}=await supabase.functions.invoke("gmail-oauth-start",{body:{workspace,return_url:window.location.href}});
   if(error||!data?.authorization_url){gmailMessage(data?.error||error?.message||"Could not start Google authorization.",true);if(button)button.disabled=false;return;}
   window.location.assign(data.authorization_url);
 }
@@ -53,6 +53,7 @@ async function syncGmail(){
   if(error||data?.error){gmailMessage(data?.error||error?.message||"Gmail check failed.",true);if(button)button.disabled=false;return;}
   gmailMessage(data.message||"Inbox checked.");
   await showReplyInbox();
+  if(button)button.disabled=false;
 }
 export function initReplyInbox(context){
   getContext=context.getContext;
