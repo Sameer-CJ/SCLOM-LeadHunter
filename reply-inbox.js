@@ -1,0 +1,70 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = (id) => document.getElementById(id);
+let getContext = () => ({user:null,leads:[],workspace:"SCLOM"});
+let wired = false;
+const contacts = {
+  BAJWA: {brand:"Bajwa Industries",whatsapp:"+92 321 1137545",email:"bajwaindustryfsd@gmail.com",website:"https://www.bajwaindustries.co/"},
+  SCLOM: {brand:"SCLOM | Office & Web Solutions",whatsapp:"+92 308 1600067",email:"naqvishahvlog@gmail.com",website:"https://sameer-cj.github.io/SClom/"}
+};
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buildReply(row){
+  const c=contacts[row.workspace]||contacts.SCLOM;
+  const incoming=String(row.incoming_message||"").toLowerCase();
+  let opening="Thank you for getting back to us. We'd be happy to understand your requirement in more detail.";
+  if(/price|pricing|cost|rate|quote|quotation|budget/.test(incoming)) opening="Thank you for your reply and interest. We can discuss pricing once we confirm the exact requirement, quantity and specifications.";
+  else if(/sample|swatch/.test(incoming)) opening="Thank you for your interest. We can discuss the suitable sample options and the details needed to proceed.";
+  else if(/meeting|call|discuss|talk/.test(incoming)) opening="Thank you for your reply. We'd be glad to discuss this with you and understand the next steps.";
+  else if(/not interested|no thanks|unsubscribe|stop contacting/.test(incoming)) opening="Thank you for letting us know. We respect your preference and will not follow up further.";
+  else if(/send details|more information|info|catalog|portfolio/.test(incoming)) opening="Thank you for your reply. Here are our contact details so we can share the relevant information and discuss your requirement.";
+  const signoff=row.workspace==="BAJWA"?"Best regards,\nBajwa Industries":"Best regards,\nSCLOM | Office & Web Solutions";
+  return opening+"\n\n"+signoff+"\nWhatsApp: "+c.whatsapp+"\nEmail: "+c.email+"\nWebsite: "+c.website;
+}
+function message(text,error=false){const el=$("replyFormMessage");if(el){el.textContent=text;el.style.color=error?"#ff7777":"var(--lime)";}}
+export function initReplyInbox(context){
+  getContext=context.getContext;
+  if(wired)return;wired=true;
+  $("incomingReplyForm")?.addEventListener("submit",saveIncomingReply);
+  $("replyInboxList")?.addEventListener("click",handleReplyAction);
+}
+export async function showReplyInbox(){
+  const {user,leads,workspace}=getContext();
+  if(!user)return;
+  const select=$("replyLead");if(!select)return;
+  const selected=select.value;
+  const options=leads.filter(x=>x.workspace===workspace).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.business_name)+' · '+esc(x.platform)+'</option>').join("");
+  select.innerHTML='<option value="">Select a saved lead</option>'+options;
+  if(leads.some(x=>x.id===selected&&x.workspace===workspace))select.value=selected;
+  const {data,error}=await supabase.from("lead_replies").select("*").eq("user_id",user.id).eq("workspace",workspace).order("received_at",{ascending:false}).limit(100);
+  const list=$("replyInboxList");if(error){list.innerHTML='<p class="empty">Reply inbox database setup is required. Run reply-inbox-schema.sql in Supabase.</p>';$("replyInboxCount").textContent="SETUP REQUIRED";return;}
+  const rows=data||[];$("replyInboxCount").textContent=rows.length+" REPLIES";
+  list.innerHTML=rows.length?rows.map(row=>'<article class="reply-card" data-reply-id="'+esc(row.id)+'"><div class="reply-card-head"><div><h3>'+esc(row.business_name)+(row.sender_name?' · '+esc(row.sender_name):'')+'</h3><p class="reply-meta">'+esc(row.workspace)+' · '+esc(row.platform)+' · '+esc(new Date(row.received_at).toLocaleString())+'</p></div><span class="reply-badge">'+esc(row.status)+'</span></div><p>'+esc(row.incoming_message)+'</p>'+(row.response_draft?'<div class="reply-draft"><strong>Prepared response</strong><pre>'+esc(row.response_draft)+'</pre></div>':'')+'<div class="reply-actions"><button data-reply-action="generate">Generate Reply</button>'+(row.response_draft?'<button data-reply-action="copy" class="primary">Copy Reply</button>':'')+'<button data-reply-action="replied">Mark Replied</button></div></article>').join(""):'<p class="empty">No incoming replies saved yet for '+esc(workspace)+'.</p>';
+}
+async function saveIncomingReply(event){
+  event.preventDefault();const {user,leads}=getContext();const lead=leads.find(x=>x.id===$("replyLead").value);
+  if(!user||!lead){message("Choose a saved lead first.",true);return;}
+  const incoming=$("incomingReplyText").value.trim();if(!incoming){message("Paste the incoming reply first.",true);return;}
+  const row={user_id:user.id,lead_id:lead.id,workspace:lead.workspace,business_name:lead.business_name,platform:lead.platform||"Other",sender_name:$("replySender").value.trim(),incoming_message:incoming,status:"Unread"};
+  const {error}=await supabase.from("lead_replies").insert(row);
+  if(error){message("Could not save reply: "+error.message,true);return;}
+  $("incomingReplyForm").reset();message("Incoming reply saved. Generate its business-specific response below.");await showReplyInbox();
+}
+async function handleReplyAction(event){
+  const button=event.target.closest("[data-reply-action]");if(!button)return;
+  const card=button.closest("[data-reply-id]");const {user}=getContext();if(!card||!user)return;
+  const {data:row,error}=await supabase.from("lead_replies").select("*").eq("id",card.dataset.replyId).eq("user_id",user.id).single();
+  if(error||!row)return;
+  if(button.dataset.replyAction==="generate"){
+    const draft=buildReply(row);
+    const {error:updateError}=await supabase.from("lead_replies").update({response_draft:draft,status:"Drafted"}).eq("id",row.id).eq("user_id",user.id);
+    if(updateError){alert("Could not save response draft: "+updateError.message);return;}
+  }else if(button.dataset.replyAction==="copy"){
+    if(!row.response_draft)return;
+    try{await navigator.clipboard.writeText(row.response_draft);button.textContent="Copied";}catch{alert("Clipboard access was blocked by the browser.");return;}
+  }else if(button.dataset.replyAction==="replied"){
+    const {error:updateError}=await supabase.from("lead_replies").update({status:"Replied"}).eq("id",row.id).eq("user_id",user.id);
+    if(updateError){alert(updateError.message);return;}
+  }
+  await showReplyInbox();
+}
