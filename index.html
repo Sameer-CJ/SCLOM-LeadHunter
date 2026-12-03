@@ -162,6 +162,11 @@
 
     <section id="replyView" class="panel business-view" hidden>
       <div class="panel-head"><div><h2>Incoming Reply Inbox</h2><p>Paste a buyer's reply to save the conversation and prepare the correct business response.</p></div><span class="live-tag">SCLOM + BAJWA</span></div>
+      <div class="panel-inner gmail-connect-panel">
+        <div class="panel-head"><div><h3>Automatic Gmail Reply Detection</h3><p>Connect the inbox for this workspace. LeadHunter reads incoming email only and prepares a reply draft for your review.</p></div><span class="live-tag">READ ONLY</span></div>
+        <p id="gmailConnectionStatus" class="reply-meta">Checking connection…</p>
+        <div class="form-actions"><button id="connectGmailBtn" class="primary" type="button">Connect Gmail</button><button id="syncGmailBtn" class="primary" type="button" hidden>Check Gmail Now</button><span id="gmailConnectionMessage" class="message" role="status"></span></div>
+      </div>
       <div class="panel-inner">
         <form id="incomingReplyForm" class="lead-form">
           <label>Lead<select id="replyLead" required><option value="">Select a saved lead</option></select></label>
