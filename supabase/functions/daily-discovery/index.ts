@@ -79,6 +79,21 @@ function isBuyerSnippet(text: string) {
     ["looking for","need help","need someone","seeking","recommend","requirement",
      "in search of","anyone who can","sourcing","procurement","buyer","bulk order"].some(term => s.includes(term));
 }
+function detectCountry(text: string, sourceUrl: string) {
+  const normalized = text.toLowerCase();
+  const match = countryNames.find(country => {
+    const escaped = country.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\function isBuyerSnippet(text: string) {
+  const s = text.toLowerCase();
+  return intent.some(term => s.includes(term.replaceAll('"',""))) ||
+    ["looking for","need help","need someone","seeking","recommend","requirement",
+     "in search of","anyone who can","sourcing","procurement","buyer","bulk order"].some(term => s.includes(term));
+}");
+    return new RegExp("(^|[^a-z])" + escaped + "([^a-z]|$)").test(normalized);
+  });
+  if (match) return match;
+  try { if (new URL(sourceUrl).hostname.toLowerCase().endsWith(".pk")) return "Pakistan"; } catch {}
+  return "Not specified";
+}
 function isSeller(text: string) {
   const s = text.toLowerCase();
   return excluded.some(term => s.includes(term));
@@ -205,8 +220,7 @@ Deno.serve(async(req)=>{
             const email=extractEmail(title+" "+snippet);
             const businessName=title.replace(/\s*[|–-]\s*(LinkedIn|Facebook|Instagram|TikTok).*$/i,"").slice(0,180);
             const sourceUrl=link;
-            const country=countryNames.find(c=>(title+" "+snippet).toLowerCase().includes(c.toLowerCase()))||
-              (new URL(sourceUrl).hostname.toLowerCase().endsWith(".pk")?"Pakistan":"Not specified");
+            const country=detectCountry(title+" "+snippet,sourceUrl);
             const lead={business_name:businessName,email,website:"",source_url:sourceUrl};
             const keys=identityKeys(lead);
             if(Array.from(keys).some(key=>knownKeys.has(key)))continue;
