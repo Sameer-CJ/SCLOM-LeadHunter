@@ -56,6 +56,19 @@ function validHttpUrl(value: string) {
   try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : ""; }
   catch { return ""; }
 }
+function matchesPlatformUrl(value: string, platform: string) {
+  const domains: Record<string,string> = {
+    Facebook:"facebook.com",
+    TikTok:"tiktok.com",
+    Instagram:"instagram.com"
+  };
+  const expected = domains[platform];
+  if (!expected) return false;
+  try {
+    const host = new URL(value).hostname.toLowerCase().replace(/^www\./,"");
+    return host === expected || host.endsWith("."+expected);
+  } catch { return false; }
+}
 function canonicalUrl(value: string) {
   try {
     const u = new URL(value);
@@ -144,16 +157,26 @@ function makeQueries() {
     domains:channel.domains
   });
 
+  // Bajwa discovery is intentionally social-first: one public-source search
+  // each for Facebook, TikTok and Instagram. Google/general-web leads are not
+  // collected into the Bajwa workspace by this worker.
   const fabricQuery = "("+bajwaTerms.map(term => JSON.stringify(term)).join(" OR ")+")";
-  const buyerFabricIntent = '("looking for" OR "need a supplier" OR "looking to source" OR "fabric sourcing" OR "bulk requirement" OR "procurement" OR "buyer")';
-  const globalQuery = [fabricQuery,buyerFabricIntent,'"garment manufacturer" OR "apparel brand" OR "clothing brand" OR "hoodie manufacturer"'].join(" ");
-  const pakistanRegion = '("Pakistan" OR "Bangladesh" OR "India" OR "Sri Lanka" OR "Nepal")';
-  const internationalRegion = '("United States" OR "USA" OR "Canada" OR "United Kingdom" OR "Germany" OR "France" OR "Italy" OR "Netherlands" OR "Turkey" OR "UAE" OR "Saudi Arabia" OR "Qatar" OR "Australia" OR "New Zealand" OR "Japan" OR "South Korea" OR "Malaysia" OR "Indonesia" OR "Vietnam" OR "Singapore" OR "South Africa" OR "Egypt" OR "Nigeria" OR "Kenya" OR "Brazil" OR "Mexico" OR "Chile" OR "Argentina")';
-  out.push(
-    {workspace:"BAJWA",platform:"Google",service:"Worldwide knitted fabric buyers",query:globalQuery,domains:[]},
-    {workspace:"BAJWA",platform:"Google",service:"Pakistan & South Asia knitted fabric buyers",query:[fabricQuery,buyerFabricIntent,pakistanRegion].join(" "),domains:[]},
-    {workspace:"BAJWA",platform:"Google",service:"International knitted fabric buyers",query:[fabricQuery,buyerFabricIntent,internationalRegion].join(" "),domains:[]}
-  );
+  const buyerFabricIntent = '("looking for" OR "need a supplier" OR "looking to source" OR "fabric sourcing" OR "bulk requirement" OR "procurement" OR "buyer" OR "where can I buy" OR "supplier recommendation" OR "seeking fabric")';
+  const buyerTypes = '("garment manufacturer" OR "apparel brand" OR "clothing brand" OR "hoodie manufacturer" OR "fashion brand" OR "activewear brand" OR "uniform manufacturer" OR "sportswear brand")';
+  const socialTargets = [
+    {platform:"Facebook",domains:["facebook.com"],service:"Facebook knitted fabric buyers",cue:'("Facebook post" OR "Facebook group" OR "fabric requirement")'},
+    {platform:"TikTok",domains:["tiktok.com"],service:"TikTok knitted fabric buyers",cue:'("TikTok" OR "video" OR "fabric sourcing")'},
+    {platform:"Instagram",domains:["instagram.com"],service:"Instagram knitted fabric buyers",cue:'("Instagram" OR "post" OR "fashion brand")'}
+  ];
+  for (const target of socialTargets) {
+    out.push({
+      workspace:"BAJWA",
+      platform:target.platform,
+      service:target.service,
+      query:[fabricQuery,buyerFabricIntent,buyerTypes,target.cue].join(" "),
+      domains:target.domains
+    });
+  }
   return out;
 }
 async function tavilySearch(query:string,domains:string[]) {
@@ -210,7 +233,8 @@ Deno.serve(async(req)=>{
             const title=clean(hit.title||"",180);
             const snippet=clean(hit.content||"",3000);
             const link=validHttpUrl(hit.url||"");
-            if(!title||!snippet||!link||!isBuyerSnippet(snippet)||isSeller(title+" "+snippet))continue;
+            if(!title||!snippet||!link||!isBuyerSnippet(title+" "+snippet)||isSeller(title+" "+snippet))continue;
+            if(item.workspace==="BAJWA"&&!matchesPlatformUrl(link,item.platform))continue;
             run.result_count++;
             const email=extractEmail(title+" "+snippet);
             const businessName=title.replace(/\s*[|–-]\s*(LinkedIn|Facebook|Instagram|TikTok).*$/i,"").slice(0,180);
