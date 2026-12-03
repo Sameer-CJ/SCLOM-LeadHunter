@@ -120,7 +120,7 @@ async function loadScanActivity(force=false){
   const {data,error}=await supabase.from("discovery_runs").select("started_at,finished_at,query_count,result_count,inserted_count,status,error_message").eq("user_id",currentUser.id).eq("workspace",activeWorkspace).order("started_at",{ascending:false}).limit(1);
   if(error){if(statusBadge)statusBadge.textContent="SETUP REQUIRED";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Discovery setup pending</strong><p>Run the cloud discovery database migration and deploy the scheduled worker to enable scan history.</p>';return;}
   const run=data?.[0];
-  if(!run){if(statusBadge)statusBadge.textContent="AWAITING FIRST RUN";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Waiting for first cloud scan</strong><p>Connect the public search provider and enable the daily 9:00 AM Pakistan-time schedule. It will run even when your laptop is off.</p>';return;}
+  if(!run){if(statusBadge)statusBadge.textContent="AWAITING FIRST RUN";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Waiting for first cloud scan</strong><p>Cloud discovery runs every four hours, around the clock, even when your laptop is off.</p>';return;}
   if(statusBadge)statusBadge.textContent=run.status==="completed"?"ACTIVE":run.status==="partial"?"PARTIAL":run.status==="failed"?"CHECK LOGS":"RUNNING";
   const when=new Date(run.started_at).toLocaleString();
   const state=run.status==="completed"?"Completed":run.status==="partial"?"Partially completed":run.status==="failed"?"Failed":"Running";
