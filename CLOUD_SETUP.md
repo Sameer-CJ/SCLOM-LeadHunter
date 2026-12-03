@@ -17,7 +17,7 @@ Open the Supabase project:
 
 Create or use a Tavily API key from [Tavily](https://app.tavily.com/). Keep it private.
 
-The cloud worker makes four basic searches every four hours: three Bajwa Industries searches (worldwide, Pakistan/South Asia, and international markets) plus one rotating SCLOM channel. That is 24 searches per day or approximately 720 basic-search credits in a 30-day month, within the 1,000-credit monthly free allowance described in the existing setup. Actual availability and pricing are controlled by Tavily.
+The cloud worker makes four basic searches every four hours: one each for Bajwa Industries on Facebook, TikTok and Instagram, plus one rotating SCLOM channel. Bajwa results must link to the matching public social platform; general Google/web results are not saved in the Bajwa workspace. That is 24 searches per day or approximately 720 basic-search credits in a 30-day month. Actual availability and pricing are controlled by Tavily.
 
 ## 3. Set Edge Function secrets
 
@@ -34,7 +34,7 @@ Use your existing working secrets if they are already configured. Never put keys
 ## 4. Deploy the updated worker
 
 ```powershell
-supabase functions deploy daily-discovery
+supabase functions deploy daily-discovery --no-verify-jwt
 ```
 
 ## 5. Check the Supabase Vault secret
@@ -49,6 +49,6 @@ Then run the complete `cloud-discovery-schedule.sql` file in SQL Editor. It repl
 
 ## 7. Verify
 
-Open the LeadHunter website and check **Dashboard → Scan activity**. A new run should appear every four hours. Each run allocates three searches to Bajwa and one rotating search to SCLOM. New leads enter **Needs Review**; verify them before outreach.
+Open the LeadHunter website and check **Dashboard → Scan activity**. A new run should appear every four hours. Each run allocates one search each to Facebook, TikTok and Instagram for Bajwa, plus one rotating search to SCLOM. Each saved Bajwa lead includes its original social URL; use **Open Facebook**, **Open TikTok** or **Open Instagram** on the lead card, then contact the prospect manually from your own account. New leads enter **Needs Review**; verify them before outreach.
 
 The worker searches public web results only. It does not log in to private social accounts, and it never sends outreach messages.
