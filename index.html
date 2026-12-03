@@ -39,6 +39,7 @@
       <p class="nav-label">WORKSPACE</p>
       <button class="nav-link active" data-nav="Dashboard"><span>▦</span>Dashboard</button>
       <button class="nav-link" data-nav="Businesses"><span>▣</span>Businesses</button>
+      <button class="nav-link" data-nav="Reply Inbox"><span>↩</span>Reply Inbox</button>
       <button class="nav-link" data-nav="Admin Access" id="adminNav" hidden><span>♙</span>Admin Access</button>
       <button class="nav-link" data-nav="AI Reply Prompts"><span>✳</span>AI Reply Prompts <em>Setup</em></button>
       <p class="nav-label">LEAD SOURCES</p>
@@ -159,6 +160,18 @@
       <div class="panel-inner"><div class="panel-head"><div><h3>Saved leads</h3><p>Search, filter and manage your prospects.</p></div><div class="filters"><input id="searchInput" type="search" placeholder="Search leads"><select id="platformFilter"><option value="All">All platforms</option><option>LinkedIn</option><option>Facebook</option><option>TikTok</option><option>Instagram</option><option>Google</option><option>Email</option></select><select id="statusFilter"><option value="All">All statuses</option><option>Needs Review</option><option>New</option><option>Contacted</option><option>Interested</option><option>Not Interested</option></select></div></div><div id="leadList" class="lead-list"><p class="empty">Your saved leads will appear here.</p></div></div>
     </section>
 
+    <section id="replyView" class="panel business-view" hidden>
+      <div class="panel-head"><div><h2>Incoming Reply Inbox</h2><p>Paste a buyer's reply to save the conversation and prepare the correct business response.</p></div><span class="live-tag">SCLOM + BAJWA</span></div>
+      <div class="panel-inner">
+        <form id="incomingReplyForm" class="lead-form">
+          <label>Lead<select id="replyLead" required><option value="">Select a saved lead</option></select></label>
+          <label>Sender name<input id="replySender" maxlength="180" placeholder="Contact name (optional)"></label>
+          <label class="wide">Incoming reply<textarea id="incomingReplyText" rows="4" maxlength="6000" required placeholder="Paste the buyer's reply here..."></textarea></label>
+          <div class="wide form-actions"><button class="primary" type="submit">Save Incoming Reply</button><span id="replyFormMessage" class="message" role="status"></span></div>
+        </form>
+      </div>
+      <div class="panel-inner"><div class="panel-head"><div><h3>Conversation history</h3><p>Replies are separated automatically by SCLOM and Bajwa Industries.</p></div><span id="replyInboxCount" class="live-tag">0 REPLIES</span></div><div id="replyInboxList" class="lead-list"><p class="empty">No incoming replies saved yet.</p></div></div>
+    </section>
     <section id="adminView" class="panel admin-view" hidden>
       <div class="panel-head"><div><h2>Manage user access</h2><p>Only you can invite users or revoke their access.</p></div><span class="live-tag">ADMIN ONLY</span></div>
       <form id="inviteForm" class="invite-form"><label>Invite email address<input id="inviteEmail" type="email" required placeholder="person@example.com"></label><button class="primary" type="submit">Grant access & send invite</button><span id="inviteMessage" class="message" role="status"></span></form>
