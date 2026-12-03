@@ -2,7 +2,7 @@
 -- the Vault secret named leadhunter_scheduler_secret.
 -- The Vault secret value must exactly match the Edge Function SCHEDULER_SECRET.
 -- Four searches run every four hours: three for Bajwa Industries and one rotating SCLOM search.
--- This is 24 basic searches per 30-day month? No: 4 searches x 6 runs/day x 30 days = 720 searches/month.
+-- Six runs per day x four searches per run x 30 days = approximately 720 basic searches per month.
 
 select cron.unschedule(jobid)
 from cron.job
