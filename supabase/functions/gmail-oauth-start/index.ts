@@ -27,13 +27,13 @@ Deno.serve(async req=>{
   const service=createClient(SUPABASE_URL,SERVICE_ROLE_KEY,{auth:{persistSession:false}});
   const {data:profile,error:profileError}=await service.from("profiles").select("id,email,role,active").eq("id",authData.user.id).single();
   if(profileError||!profile?.active||profile.role!=="admin") return json({error:"Only the active LeadHunter owner can connect the two business inboxes."},403);
-  let body:{workspace?:string}; try{body=await req.json();}catch{return json({error:"Invalid request body."},400);}
+  let body:{workspace?:string;return_url?:string}; try{body=await req.json();}catch{return json({error:"Invalid request body."},400);}
   const workspace=body.workspace==="BAJWA"?"BAJWA":body.workspace==="SCLOM"?"SCLOM":"";
   if(!workspace) return json({error:"Choose SCLOM or BAJWA workspace."},400);
   const referer=req.headers.get("Referer")||"";
   const origin=req.headers.get("Origin")||"";
   let returnUrl="https://sameer-cj.github.io/SClom/";
-  try { const candidate=new URL(referer); if(candidate.protocol==="https:"&&candidate.hostname==="sameer-cj.github.io"){candidate.search="";candidate.hash="";returnUrl=candidate.toString();} else if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; } catch { if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; }
+  try { const candidate=new URL(body.return_url||referer); if(candidate.protocol==="https:"&&candidate.hostname==="sameer-cj.github.io"){candidate.search="";candidate.hash="";returnUrl=candidate.toString();} else if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; } catch { if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; }
   const nonce=crypto.randomUUID();
   const expiresAt=new Date(Date.now()+10*60*1000).toISOString();
   const {error:stateError}=await service.from("gmail_oauth_states").insert({nonce,user_id:authData.user.id,workspace,expires_at:expiresAt});
