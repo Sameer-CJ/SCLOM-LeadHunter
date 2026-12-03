@@ -6,7 +6,7 @@ const GOOGLE_CLIENT_SECRET=Deno.env.get("GOOGLE_CLIENT_SECRET")||"";
 const REDIRECT_URI=SUPABASE_URL+"/functions/v1/gmail-oauth-callback";
 const APP_RETURN_URL="https://sameer-cj.github.io/SClom/";
 const supabase=createClient(SUPABASE_URL,SERVICE_ROLE_KEY,{auth:{persistSession:false}});
-function redirect(message:string,ok=false){const url=new URL(APP_RETURN_URL);if(ok)url.searchParams.set("gmail_connected",message);else url.searchParams.set("gmail_error",message);return Response.redirect(url.toString(),302);}
+function redirect(message:string,ok=false,returnUrl=APP_RETURN_URL){const url=new URL(returnUrl);if(ok)url.searchParams.set("gmail_connected",message);else url.searchParams.set("gmail_error",message);return Response.redirect(url.toString(),302);}
 function fromBase64url(value:string){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0));}
 async function verifyState(state:string){
   const parts=state.split(".");if(parts.length!==2)throw new Error("Invalid Google authorization state.");
@@ -15,7 +15,8 @@ async function verifyState(state:string){
   if(!valid)throw new Error("Google authorization state could not be verified.");
   const payload=JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
   if(!payload.nonce||!payload.user_id||!["SCLOM","BAJWA"].includes(payload.workspace)||Number(payload.exp)<Date.now())throw new Error("Google authorization session expired. Start Connect Gmail again.");
-  return payload as {nonce:string;user_id:string;workspace:"SCLOM"|"BAJWA";exp:number};
+  try { const target=new URL(payload.return_url); if(target.protocol!=="https:"||target.hostname!=="sameer-cj.github.io") payload.return_url=APP_RETURN_URL; } catch { payload.return_url=APP_RETURN_URL; }
+  return payload as {nonce:string;user_id:string;workspace:"SCLOM"|"BAJWA";return_url:string;exp:number};
 }
 Deno.serve(async req=>{
   if(req.method!=="GET")return new Response("GET required",{status:405});
@@ -23,8 +24,10 @@ Deno.serve(async req=>{
   if(params.get("error"))return redirect("Google authorization was cancelled or denied.");
   const code=params.get("code")||"";
   if(!code||!stateValue||!GOOGLE_CLIENT_ID||!GOOGLE_CLIENT_SECRET)return redirect("Google did not return an authorization code. Please connect again.");
+  let returnUrl=APP_RETURN_URL;
   try{
     const state=await verifyState(stateValue);
+    returnUrl=state.return_url||APP_RETURN_URL;
     const {data:stateRow,error:stateReadError}=await supabase.from("gmail_oauth_states").select("nonce,user_id,workspace,expires_at,used_at").eq("nonce",state.nonce).eq("user_id",state.user_id).eq("workspace",state.workspace).gt("expires_at",new Date().toISOString()).is("used_at",null).maybeSingle();
     if(stateReadError||!stateRow)throw new Error("This Google authorization link has expired or was already used. Connect again.");
     const {data:consumed,error:consumeError}=await supabase.from("gmail_oauth_states").update({used_at:new Date().toISOString()}).eq("nonce",state.nonce).is("used_at",null).select("nonce").maybeSingle();
@@ -43,6 +46,6 @@ Deno.serve(async req=>{
     if(profileError||!account?.active||account.role!=="admin")throw new Error("The LeadHunter owner account is no longer active.");
     const {error:saveError}=await supabase.from("gmail_connections").upsert({user_id:state.user_id,workspace:state.workspace,gmail_email:gmailEmail,refresh_token:tokens.refresh_token,connected_at:new Date().toISOString(),last_synced_at:null,last_sync_status:"Connected",last_sync_message:""},{onConflict:"user_id,workspace"});
     if(saveError)throw new Error("Could not securely save the Gmail connection: "+saveError.message);
-    return redirect(state.workspace,true);
-  }catch(error){return redirect(error instanceof Error?error.message:"Gmail connection failed.");}
+    return redirect(state.workspace,true,returnUrl);
+  }catch(error){return redirect(error instanceof Error?error.message:"Gmail connection failed.",false,returnUrl);}
 });
