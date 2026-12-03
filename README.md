@@ -32,7 +32,7 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 
 - Signed-in users save leads, message drafts and status changes to the Supabase `leads` table; each account can access only its own records. Existing browser-local leads are migrated on first cloud load when the cloud account has no leads yet.
 - The scheduled discovery worker searches public web results through Tavily. It does not log in to or scrape private LinkedIn, Facebook, TikTok or Instagram content. All collected prospects are saved as **Needs Review** and must be checked by a person.
-- Cloud discovery runs every four hours, around the clock. Each cycle makes four basic searches: three for Bajwa Industries (worldwide, Pakistan/South Asia, and international fabric buyers) plus one rotating SCLOM channel. This allocates 75% of scheduled searches to Bajwa: 18 Bajwa and 6 SCLOM searches per day, approximately 720 basic-search credits in a 30-day month.
+- Cloud discovery runs every four hours, around the clock. Each cycle makes four basic searches: one each for Bajwa Industries on Facebook, TikTok and Instagram, plus one rotating SCLOM channel. Bajwa cloud discovery does not save Google/general-web results. This allocates 75% of scheduled searches to Bajwa: 18 Bajwa and 6 SCLOM searches per day, approximately 720 basic-search credits in a 30-day month.
 - Bajwa searches target fleece, rib, single jersey, interlock, knitted fabrics, 100–500 GSM, hoodie and garment fabric buyers, sourcing teams, apparel brands and garment manufacturers. The worldwide query is not restricted to a fixed country list; additional searches focus on Pakistan/South Asia and international markets.
 - Duplicate protection checks saved leads in the same workspace using normalized email, source URL, website and business name before inserting. Database fingerprint uniqueness provides an additional safeguard.
 - Tavily's existing free tier information lists 1,000 API credits per month; actual pricing and availability are controlled by Tavily. See [Tavily pricing](https://www.tavily.com/pricing) and [Tavily API credits](https://docs.tavily.com/documentation/api-credits).
@@ -46,8 +46,8 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 - SCLOM and Bajwa Industries have separate dashboard workspaces. The cloud worker prioritizes worldwide Bajwa fabric buyers and keeps SCLOM searches separate.
 - The popup can run either workspace independently or enable a combined daily 9:00 AM local-time schedule (Chrome must be running).
 - The cloud schedule runs six cycles per day. Each cycle makes three Bajwa buyer searches and one rotating SCLOM channel search. The Chrome extension's local campaign controls remain a separate feature.
-- Bajwa cloud discovery targets Pakistan and worldwide buyers for commercial knitting, fabric dyeing and finishing, ready-to-use fabrics, fleece, rib, single jersey, interlock, 100–500 GSM, hoodie fabric and garment manufacturing.
-- Public Google result pages are scanned for visible buyer-intent snippets where the page permits it. Generic headings, job boards, employment listings, weak-intent matches and seller/service-provider advertising are rejected. A prospect can be retained when a public business website, email address or supported social post is available.
+- Bajwa cloud discovery targets public Facebook, TikTok and Instagram results for Pakistan and worldwide buyers of commercial knitting, fabric dyeing and finishing, ready-to-use fabrics, fleece, rib, single jersey, interlock, 100–500 GSM, hoodie fabric and garment manufacturing. Each saved social lead carries its original public post/profile URL.
+- For Bajwa cloud discovery, public Facebook, TikTok and Instagram URLs are searched directly through the public search index; results are accepted only when the source URL belongs to the requested platform and the title/snippet shows buyer intent. Private accounts and private inboxes are not accessed.
 - New prospects are saved with a source link and marked **Needs Review**. A draft is created only when a valid public email or a supported public social-post URL is found; drafts remain pending approval and are never sent automatically.
 - Existing records matching known job-board or generic-result patterns are quarantined as rejected rather than deleted. Review all prospects manually: public search results can still contain false positives.
 
@@ -64,7 +64,7 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 - Save leads manually or approve prospects from the review queue, including source-linked prospects when a public page is available.
 - Search, filter by status and priority, and sort saved leads.
 - Export the currently filtered leads as CSV or Excel-compatible XLS.
-- Open a saved lead's website or source page and schedule follow-up reminders.
+- Use the platform-specific **Open Facebook**, **Open TikTok** or **Open Instagram** link on a lead card to open its original public post/profile in a new tab. Sign in to your own account there and contact the prospect manually. Leads without a valid source URL show that no source link is available.
 
 ## Responsible outreach
 
