@@ -80,19 +80,14 @@ function isBuyerSnippet(text: string) {
      "in search of","anyone who can","sourcing","procurement","buyer","bulk order"].some(term => s.includes(term));
 }
 function detectCountry(text: string, sourceUrl: string) {
-  const normalized = text.toLowerCase();
+  const normalized = ' ' + text.toLowerCase().replace(/[^a-z0-9]+/g,' ') + ' ';
   const match = countryNames.find(country => {
-    const escaped = country.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\function isBuyerSnippet(text: string) {
-  const s = text.toLowerCase();
-  return intent.some(term => s.includes(term.replaceAll('"',""))) ||
-    ["looking for","need help","need someone","seeking","recommend","requirement",
-     "in search of","anyone who can","sourcing","procurement","buyer","bulk order"].some(term => s.includes(term));
-}");
-    return new RegExp("(^|[^a-z])" + escaped + "([^a-z]|$)").test(normalized);
+    const candidate = ' ' + country.toLowerCase().replace(/[^a-z0-9]+/g,' ') + ' ';
+    return normalized.includes(candidate);
   });
   if (match) return match;
-  try { if (new URL(sourceUrl).hostname.toLowerCase().endsWith(".pk")) return "Pakistan"; } catch {}
-  return "Not specified";
+  try { if (new URL(sourceUrl).hostname.toLowerCase().endsWith('.pk')) return 'Pakistan'; } catch {}
+  return 'Not specified';
 }
 function isSeller(text: string) {
   const s = text.toLowerCase();
