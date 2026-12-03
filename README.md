@@ -37,7 +37,7 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 - Duplicate protection checks saved leads in the same workspace using normalized email, source URL, website and business name before inserting. Database fingerprint uniqueness provides an additional safeguard.
 - Tavily's existing free tier information lists 1,000 API credits per month; actual pricing and availability are controlled by Tavily. See [Tavily pricing](https://www.tavily.com/pricing) and [Tavily API credits](https://docs.tavily.com/documentation/api-credits).
 - To activate cloud discovery, first run `supabase-schema.sql`, then `cloud-discovery-schema.sql` in the Supabase SQL Editor.
-- Create a Tavily account and copy its API key from the dashboard. Deploy the worker with `supabase functions deploy daily-discovery`, then set Edge Function secrets `TAVILY_API_KEY` and a long random `SCHEDULER_SECRET`. Never put a service-role key in browser files.
+- Create a Tavily account and copy its API key from the dashboard. Deploy the worker with `supabase functions deploy daily-discovery --no-verify-jwt`, then set Edge Function secrets `TAVILY_API_KEY` and a long random `SCHEDULER_SECRET`. Never put a service-role key in browser files.
 - Store the same scheduler secret in Supabase Vault under the name `leadhunter_scheduler_secret`, enable `pg_cron`, `pg_net` and Vault, then run `cloud-discovery-schedule.sql` in the Supabase SQL Editor. It replaces the old daily job with an every-four-hours schedule and continues while your laptop is off.
 - Cloud lead storage is connected in the app code; scheduled discovery remains inactive until the database migration, Edge Function deployment, Tavily API key and Cron schedule are configured.
 
