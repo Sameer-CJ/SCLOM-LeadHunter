@@ -30,11 +30,15 @@ Deno.serve(async req=>{
   let body:{workspace?:string}; try{body=await req.json();}catch{return json({error:"Invalid request body."},400);}
   const workspace=body.workspace==="BAJWA"?"BAJWA":body.workspace==="SCLOM"?"SCLOM":"";
   if(!workspace) return json({error:"Choose SCLOM or BAJWA workspace."},400);
+  const referer=req.headers.get("Referer")||"";
+  const origin=req.headers.get("Origin")||"";
+  let returnUrl="https://sameer-cj.github.io/SClom/";
+  try { const candidate=new URL(referer); if(candidate.protocol==="https:"&&candidate.hostname==="sameer-cj.github.io"){candidate.search="";candidate.hash="";returnUrl=candidate.toString();} else if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; } catch { if(origin==="https://sameer-cj.github.io") returnUrl=origin+"/SClom/"; }
   const nonce=crypto.randomUUID();
   const expiresAt=new Date(Date.now()+10*60*1000).toISOString();
   const {error:stateError}=await service.from("gmail_oauth_states").insert({nonce,user_id:authData.user.id,workspace,expires_at:expiresAt});
   if(stateError) return json({error:"Could not prepare a secure Google sign-in. Apply gmail-integration-schema.sql first. "+stateError.message},500);
-  const state=await signState({nonce,user_id:authData.user.id,workspace,exp:Date.now()+10*60*1000});
+  const state=await signState({nonce,user_id:authData.user.id,workspace,return_url:returnUrl,exp:Date.now()+10*60*1000});
   const params=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:REDIRECT_URI,response_type:"code",scope:"openid email https://www.googleapis.com/auth/gmail.readonly",access_type:"offline",prompt:"consent",include_granted_scopes:"true",state});
   return json({authorization_url:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString(),workspace});
 });
