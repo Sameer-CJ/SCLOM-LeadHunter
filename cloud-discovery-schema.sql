@@ -6,7 +6,7 @@ update public.leads
 set lead_fingerprint = md5(user_id::text || '|' || workspace || '|' ||
   coalesce(nullif(lower(trim(source_url)),''), lower(trim(business_name)) || '|' || lower(trim(email))))
 where lead_fingerprint = '';
-create unique index if not exists leads_user_workspace_fingerprint_uidx
+create unique index if not exists leads_workspace_fingerprint_uidx
   on public.leads(workspace, lead_fingerprint);
 
 alter table public.leads drop constraint if exists leads_platform_check;
