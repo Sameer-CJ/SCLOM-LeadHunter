@@ -147,10 +147,11 @@ async function activateSession(session){
   if(activatedUserId===session.user.id&&(!$("appShell").hidden||!$("brandSplash").hidden))return;
   if(activationInProgress)return;
   activationInProgress=true;
-  if(location.search.includes("setup=1")||location.hash.includes("type=recovery")){
+  if(location.search.includes("setup=1")||location.search.includes("reset=1")||location.hash.includes("type=recovery")){
     activationInProgress=false;
     $("loginForm").hidden=true;$("adminMagicBtn").hidden=true;$("setPasswordForm").hidden=false;
-    showAuth("Set a password to activate your invited account.");return;
+    const isRecovery=location.search.includes("reset=1")||location.hash.includes("type=recovery");
+    showAuth(isRecovery?"Set your new password to continue.":"Set a password to activate your invited account.");return;
   }
   const {data:profile,error}=await supabase.from("profiles").select("id,email,role,active").eq("id",session.user.id).single();
   if(error||!profile||!profile.active){activationInProgress=false;await supabase.auth.signOut();showAuth("This account has no active permission. Ask the administrator for access.",true);return;}
