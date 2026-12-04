@@ -12,6 +12,7 @@ Open the Supabase project:
 2. Run `supabase-schema.sql` if the base tables are not already installed.
 3. Run `cloud-discovery-schema.sql` if discovery tables/indexes are not already installed.
 4. Confirm that `leads` and `discovery_runs` exist.
+5. Run `supabase/migrations/20261204_workspace_sharing.sql` to enable secure shared workspace access. This assigns `bajwaindustryfsd@gmail.com` to Bajwa Industries only; the administrator can access both workspaces.
 
 ## 2. Configure Tavily
 
