@@ -174,14 +174,61 @@ async function loadAdminUsers(){
   const box=$("adminUserList");box.innerHTML='<p class="empty">Loading users…</p>';
   const {data,error}=await supabase.from("profiles").select("id,email,role,active,created_at").order("created_at",{ascending:true});
   if(error){box.innerHTML='<p class="empty">Could not load accounts. Check the profiles table and RLS policies.</p>';return;}
-  box.innerHTML=(data||[]).map(user=>`<div class="admin-user"><div class="admin-user-info"><strong>${escapeHtml(user.email)}</strong><small>${user.role==="admin"?"Workspace owner":"Invited account"} · ${user.active?"Active":"Access revoked"}</small></div><span class="admin-role">${user.role.toUpperCase()}</span><button class="${user.active?"revoke":""}" data-user-access="${escapeHtml(user.id)}" data-active="${user.active}" ${user.role==="admin"?"disabled":""}>${user.active?"Revoke access":"Restore access"}</button></div>`).join("")||'<p class="empty">No user accounts found.</p>';
+  box.innerHTML=(data||[]).map(user=>{
+    const protectedUser=user.role==="admin"||user.id===currentUser.id;
+    const disabled=protectedUser?"disabled":"";
+    return `<div class="admin-user">
+      <div class="admin-user-info"><strong>${escapeHtml(user.email)}</strong><small>${user.role==="admin"?"Workspace owner":"Invited account"} · ${user.active?"Active":"Access revoked"}</small></div>
+      <span class="admin-role">${user.role.toUpperCase()}</span>
+      <div class="admin-user-actions">
+        <button class="${user.active?"revoke":""}" data-user-access="${escapeHtml(user.id)}" data-active="${user.active}" ${disabled}>${user.active?"Revoke":"Restore"}</button>
+        <button data-user-action="edit" data-user-id="${escapeHtml(user.id)}" data-user-email="${escapeHtml(user.email)}" ${disabled}>Edit email</button>
+        <button data-user-action="reset" data-user-id="${escapeHtml(user.id)}" data-user-email="${escapeHtml(user.email)}" ${disabled}>Reset password</button>
+        <button class="delete-user" data-user-action="delete" data-user-id="${escapeHtml(user.id)}" data-user-email="${escapeHtml(user.email)}" ${disabled}>Delete</button>
+      </div>
+    </div>`;
+  }).join("")||'<p class="empty">No user accounts found.</p>';
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim().toLowerCase();const password=$("authPassword").value;if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Signing in…");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)authNotice(error.message,true);});
 $("adminMagicBtn").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(email!==ADMIN_EMAIL){authNotice("Admin passwordless access is only for the registered owner email.",true);return;}if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Sending secure sign-in link…");const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});authNotice(error?error.message:"Secure login link sent to your administrator email.",!!error);});
 $("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("newAccountPassword").value;if(password.length<8){authNotice("Password must be at least 8 characters.",true);return;}const {error}=await supabase.auth.updateUser({password});if(error){authNotice(error.message,true);return;}history.replaceState(null,"",location.pathname);authNotice("Password saved. Opening your workspace…");const {data}=await supabase.auth.getSession();await activateSession(data.session);});
 $("signOutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();});
 $("inviteForm").addEventListener("submit",async e=>{e.preventDefault();if(currentProfile?.role!=="admin")return;const email=$("inviteEmail").value.trim().toLowerCase();$("inviteMessage").textContent="Sending invitation…";const {data,error}=await supabase.functions.invoke("invite-user",{body:{email}});if(error||data?.error){$("inviteMessage").textContent=data?.error||error.message;$("inviteMessage").style.color="#ff7777";return;}$("inviteForm").reset();$("inviteMessage").textContent="Invitation sent to "+email;$("inviteMessage").style.color="var(--lime)";loadAdminUsers();});
-$("adminUserList").addEventListener("click",async e=>{const btn=e.target.closest("[data-user-access]");if(!btn||currentProfile?.role!=="admin")return;const id=btn.dataset.userAccess;const active=btn.dataset.active!=="true";if(id===currentUser.id)return;btn.disabled=true;const {error}=await supabase.from("profiles").update({active}).eq("id",id);if(error){btn.disabled=false;alert(error.message);return;}loadAdminUsers();});
+$("adminUserList").addEventListener("click",async e=>{
+  if(currentProfile?.role!=="admin")return;
+  const accessBtn=e.target.closest("[data-user-access]");
+  if(accessBtn){
+    const id=accessBtn.dataset.userAccess;const active=accessBtn.dataset.active!=="true";
+    if(id===currentUser.id)return;
+    accessBtn.disabled=true;
+    const {error}=await supabase.from("profiles").update({active}).eq("id",id);
+    if(error){accessBtn.disabled=false;alert(error.message);return;}
+    loadAdminUsers();return;
+  }
+  const actionBtn=e.target.closest("[data-user-action]");
+  if(!actionBtn)return;
+  const id=actionBtn.dataset.userId;const email=actionBtn.dataset.userEmail;const action=actionBtn.dataset.userAction;
+  if(!id||id===currentUser.id)return;
+  let body={action,targetUserId:id};
+  if(action==="edit"){
+    const nextEmail=prompt("Enter the new email address for this user:",email);
+    if(nextEmail===null)return;
+    body.email=nextEmail.trim().toLowerCase();
+    if(!body.email||body.email===email)return;
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.email)){alert("Enter a valid email address.");return;}
+    if(!confirm("Update this user's login email to "+body.email+"?"))return;
+  }else if(action==="reset"){
+    if(!confirm("Send a password reset email to "+email+"?"))return;
+  }else if(action==="delete"){
+    if(!confirm("Permanently delete "+email+"? Their sign-in will be removed. Their SCLOM/Bajwa leads, replies and outreach history will be preserved as archived records."))return;
+    body.confirmDelete=true;
+  }
+  actionBtn.disabled=true;
+  const {data,error}=await supabase.functions.invoke("manage-user",{body});
+  if(error||data?.error){actionBtn.disabled=false;alert(data?.error||error.message||"User action failed.");return;}
+  alert(data?.message||"User updated successfully.");
+  loadAdminUsers();
+});
 $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){showAuth("Add your Supabase publishable/anon key in supabase-config.js before login can work.");}
 else{
