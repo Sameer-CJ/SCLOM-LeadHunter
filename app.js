@@ -138,8 +138,8 @@ $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener
 
 function applyWorkspaceAccess(){
   const isAdmin=currentProfile?.role==="admin";
-  document.querySelectorAll('[data-workspace="SCLOM"]').forEach(node=>{node.hidden=!isAdmin;});
-  document.querySelectorAll('[data-workspace="BAJWA"]').forEach(node=>{node.hidden=false;});
+  document.querySelectorAll('[data-workspace="SCLOM"], [data-workspace-access="SCLOM"]').forEach(node=>{node.hidden=!isAdmin;});
+  document.querySelectorAll('[data-workspace="BAJWA"], [data-workspace-access="BAJWA"]').forEach(node=>{node.hidden=false;});
   document.querySelectorAll("[data-workspace]").forEach(node=>node.classList.toggle("active",node.dataset.workspace===activeWorkspace));
 }
 function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
