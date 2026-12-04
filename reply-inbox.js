@@ -76,7 +76,7 @@ export async function showReplyInbox(){
   const options=leads.filter(x=>x.workspace===workspace).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.business_name)+' · '+esc(x.platform)+'</option>').join("");
   select.innerHTML='<option value="">Select a saved lead</option>'+options;
   if(leads.some(x=>x.id===selected&&x.workspace===workspace))select.value=selected;
-  const {data,error}=await supabase.from("lead_replies").select("*").eq("user_id",user.id).eq("workspace",workspace).order("received_at",{ascending:false}).limit(100);
+  const {data,error}=await supabase.from("lead_replies").select("*").eq("workspace",workspace).order("received_at",{ascending:false}).limit(100);
   const list=$("replyInboxList");if(error){list.innerHTML='<p class="empty">Reply inbox database setup is required. Run reply-inbox-schema.sql in Supabase.</p>';$("replyInboxCount").textContent="SETUP REQUIRED";return;}
   const rows=data||[];$("replyInboxCount").textContent=rows.length+" REPLIES";
   list.innerHTML=rows.length?rows.map(row=>'<article class="reply-card" data-reply-id="'+esc(row.id)+'"><div class="reply-card-head"><div><h3>'+esc(row.business_name)+(row.sender_name?' · '+esc(row.sender_name):'')+'</h3><p class="reply-meta">'+esc(row.workspace)+' · '+esc(row.platform)+' · '+esc(new Date(row.received_at).toLocaleString())+'</p>'+(row.sender_email?'<p class="reply-meta">'+esc(row.sender_email)+(row.email_subject?' · '+esc(row.email_subject):'')+'</p>':'')+'</div><span class="reply-badge">'+esc(row.status)+'</span></div><p>'+esc(row.incoming_message)+'</p>'+(row.response_draft?'<div class="reply-draft"><strong>Prepared response</strong><pre>'+esc(row.response_draft)+'</pre></div>':'')+'<div class="reply-actions"><button data-reply-action="generate">Generate Reply</button>'+(row.response_draft?'<button data-reply-action="copy" class="primary">Copy Reply</button>':'')+'<button data-reply-action="replied">Mark Replied</button></div></article>').join(""):'<p class="empty">No incoming replies saved yet for '+esc(workspace)+'.</p>';
@@ -94,17 +94,17 @@ async function saveIncomingReply(event){
 async function handleReplyAction(event){
   const button=event.target.closest("[data-reply-action]");if(!button)return;
   const card=button.closest("[data-reply-id]");const {user}=getContext();if(!card||!user)return;
-  const {data:row,error}=await supabase.from("lead_replies").select("*").eq("id",card.dataset.replyId).eq("user_id",user.id).single();
+  const {data:row,error}=await supabase.from("lead_replies").select("*").eq("id",card.dataset.replyId).single();
   if(error||!row)return;
   if(button.dataset.replyAction==="generate"){
     const draft=buildReply(row);
-    const {error:updateError}=await supabase.from("lead_replies").update({response_draft:draft,status:"Drafted"}).eq("id",row.id).eq("user_id",user.id);
+    const {error:updateError}=await supabase.from("lead_replies").update({response_draft:draft,status:"Drafted"}).eq("id",row.id);
     if(updateError){alert("Could not save response draft: "+updateError.message);return;}
   }else if(button.dataset.replyAction==="copy"){
     if(!row.response_draft)return;
     try{await navigator.clipboard.writeText(row.response_draft);button.textContent="Copied";}catch{alert("Clipboard access was blocked by the browser.");return;}
   }else if(button.dataset.replyAction==="replied"){
-    const {error:updateError}=await supabase.from("lead_replies").update({status:"Replied"}).eq("id",row.id).eq("user_id",user.id);
+    const {error:updateError}=await supabase.from("lead_replies").update({status:"Replied"}).eq("id",row.id);
     if(updateError){alert(updateError.message);return;}
   }
   await showReplyInbox();
