@@ -123,14 +123,14 @@ function identityKeys(lead: Record<string, any>) {
   if (name.length >= 5) keys.add("name:"+name);
   return keys;
 }
-async function loadExistingKeys(userId: string, workspace: string) {
+async function loadExistingKeys(workspace: string) {
   const keys = new Set<string>();
   let offset = 0;
   const pageSize = 1000;
   while (true) {
     const { data, error } = await supabase.from("leads")
       .select("business_name,email,website,source_url")
-      .eq("user_id",userId).eq("workspace",workspace)
+      .eq("workspace",workspace)
       .range(offset,offset+pageSize-1);
     if (error) throw new Error("Could not check existing lead duplicates: "+error.message);
     for (const lead of data || []) for (const key of identityKeys(lead)) keys.add(key);
@@ -220,7 +220,7 @@ Deno.serve(async(req)=>{
       const candidates=new Map<string,Record<string,unknown>>();
       let runFailedCount=0;
       let knownKeys:Set<string>;
-      try{knownKeys=await loadExistingKeys(admin.id,workspace);}
+      try{knownKeys=await loadExistingKeys(workspace);}
       catch(error){runFailedCount++;failedCount++;run.error_message=clean(String(error),500);knownKeys=new Set<string>();}
       const selected=queries.filter(q=>q.workspace===workspace);
       if(!runFailedCount){
@@ -260,7 +260,7 @@ Deno.serve(async(req)=>{
       const rows=Array.from(candidates.values());
       if(rows.length){
         const {data,error}=await supabase.from("leads")
-          .upsert(rows,{onConflict:"user_id,workspace,lead_fingerprint",ignoreDuplicates:true})
+          .upsert(rows,{onConflict:"workspace,lead_fingerprint",ignoreDuplicates:true})
           .select("id");
         if(error){run.error_message=clean(error.message,500);failedCount++;runFailedCount++;}
         else{run.inserted_count=data?.length||0;insertedCount+=run.inserted_count;}
