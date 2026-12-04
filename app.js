@@ -35,7 +35,7 @@ async function loadCloudLeads(){
   const {data,error}=await supabase.from("leads").select("*").order("created_at",{ascending:false});
   if(error){authNotice("Could not load cloud leads: "+error.message,true);return false;}
   if((data||[]).length===0){
-    const legacy=readSavedLeads();
+    const legacy=readSavedLeads().filter(x=>currentProfile?.role==="admin"||x.workspace==="BAJWA");
     if(legacy.length){
       const migratedBase=legacy.map(x=>({user_id:currentUser.id,workspace:x.workspace==="BAJWA"?"BAJWA":"SCLOM",business_name:String(x.business_name||"").slice(0,180),platform:["LinkedIn","Facebook","TikTok","Instagram","Google","Email","Other"].includes(x.platform)?x.platform:"Other",country:String(x.country||"").slice(0,80),service:String(x.service||"").slice(0,180),email:String(x.email||"").slice(0,180),website:safeUrl(x.website),source_url:safeUrl(x.source_url),requirement:String(x.requirement||"").slice(0,3000),score:Math.max(0,Math.min(100,Number(x.score)||0)),status:["Needs Review","New","Contacted","Interested","Not Interested"].includes(x.status)?x.status:"Needs Review",message_draft:String(x.message_draft||"").slice(0,10000),created_at:x.created_at||new Date().toISOString()})).filter(x=>x.business_name);
       const migrated=await Promise.all(migratedBase.map(async x=>({...x,lead_fingerprint:await createLeadFingerprint(x.workspace,x.source_url,x.business_name,x.email)})));
