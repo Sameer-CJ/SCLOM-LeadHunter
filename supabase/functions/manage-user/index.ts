@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
   if (action === "reset") {
     const resetClient = createClient(url, anonKey);
     const { error } = await resetClient.auth.resetPasswordForEmail(target.email, {
-      redirectTo: "https://sameer-cj.github.io/SCLOM-LeadHunter/?reset=1"
+      redirectTo: "https://sameer-cj.github.io/SCLOM-LeadHunter/?setup=1"
     });
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true, message: "Password reset email sent to " + target.email });
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       const { error } = await adminClient.from(table)
         .update({ archived_owner_email: email, user_id: null })
         .eq("user_id", targetId);
-      if (error && !error.message.toLowerCase().includes("does not exist")) {
+      if (error && !["42P01", "PGRST205"].includes(error.code || "") && !error.message.toLowerCase().includes("does not exist")) {
         return json({ error: "Could not preserve " + table + " history: " + error.message }, 500);
       }
     }
