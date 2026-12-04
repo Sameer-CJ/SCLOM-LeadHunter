@@ -32,15 +32,15 @@ async function createLeadFingerprint(workspace,sourceUrl,businessName,email){
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function readSavedLeads(){try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(parsed)?parsed:[];}catch{return [];}}
 async function loadCloudLeads(){
-  const {data,error}=await supabase.from("leads").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await supabase.from("leads").select("*").order("created_at",{ascending:false});
   if(error){authNotice("Could not load cloud leads: "+error.message,true);return false;}
   if((data||[]).length===0){
     const legacy=readSavedLeads();
     if(legacy.length){
       const migratedBase=legacy.map(x=>({user_id:currentUser.id,workspace:x.workspace==="BAJWA"?"BAJWA":"SCLOM",business_name:String(x.business_name||"").slice(0,180),platform:["LinkedIn","Facebook","TikTok","Instagram","Google","Email","Other"].includes(x.platform)?x.platform:"Other",country:String(x.country||"").slice(0,80),service:String(x.service||"").slice(0,180),email:String(x.email||"").slice(0,180),website:safeUrl(x.website),source_url:safeUrl(x.source_url),requirement:String(x.requirement||"").slice(0,3000),score:Math.max(0,Math.min(100,Number(x.score)||0)),status:["Needs Review","New","Contacted","Interested","Not Interested"].includes(x.status)?x.status:"Needs Review",message_draft:String(x.message_draft||"").slice(0,10000),created_at:x.created_at||new Date().toISOString()})).filter(x=>x.business_name);
       const migrated=await Promise.all(migratedBase.map(async x=>({...x,lead_fingerprint:await createLeadFingerprint(x.workspace,x.source_url,x.business_name,x.email)})));
-      if(migrated.length){const {error:migrateError}=await supabase.from("leads").upsert(migrated,{onConflict:"user_id,workspace,lead_fingerprint",ignoreDuplicates:true});if(migrateError){authNotice("Cloud migration needs attention: "+migrateError.message,true);return false;}}
-      const {data:afterMigration,error:reloadError}=await supabase.from("leads").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+      if(migrated.length){const {error:migrateError}=await supabase.from("leads").upsert(migrated,{onConflict:"workspace,lead_fingerprint",ignoreDuplicates:true});if(migrateError){authNotice("Cloud migration needs attention: "+migrateError.message,true);return false;}}
+      const {data:afterMigration,error:reloadError}=await supabase.from("leads").select("*").order("created_at",{ascending:false});
       if(reloadError){authNotice("Could not refresh migrated leads: "+reloadError.message,true);return false;}
       leads=afterMigration||[];return true;
     }
@@ -48,7 +48,7 @@ async function loadCloudLeads(){
   leads=data||[];return true;
 }
 async function persistLead(lead,fields){
-  const {error}=await supabase.from("leads").update(fields).eq("id",lead.id).eq("user_id",currentUser.id);
+  const {error}=await supabase.from("leads").update(fields).eq("id",lead.id);
   if(error){message("leadMessage","Cloud save failed: "+error.message,true);return false;}
   return true;
 }
@@ -83,7 +83,7 @@ function renderReports(){
 }
 async function loadOutreachLogs(){
   if(!currentUser)return false;
-  const {data,error}=await supabase.from("outreach_logs").select("id,workspace,lead_id,business_name,channel,recipient,sent_at").eq("user_id",currentUser.id).order("sent_at",{ascending:false});
+  const {data,error}=await supabase.from("outreach_logs").select("id,workspace,lead_id,business_name,channel,recipient,sent_at").order("sent_at",{ascending:false});
   if(error){
     outreachLogs=[];
     message("reportMessage","Message tracking needs the one-time Supabase SQL setup. The rest of the dashboard is available.",true);
@@ -117,7 +117,7 @@ async function loadScanActivity(force=false){
   if(!currentUser||(!force&&scanRefreshWorkspace===activeWorkspace&&Date.now()-scanRefreshAt<60000))return;
   scanRefreshAt=Date.now();scanRefreshWorkspace=activeWorkspace;
   const box=$("scanActivity");if(!box)return;const statusBadge=$("scanStatus");
-  const {data,error}=await supabase.from("discovery_runs").select("started_at,finished_at,query_count,result_count,inserted_count,status,error_message").eq("user_id",currentUser.id).eq("workspace",activeWorkspace).order("started_at",{ascending:false}).limit(1);
+  const {data,error}=await supabase.from("discovery_runs").select("started_at,finished_at,query_count,result_count,inserted_count,status,error_message").eq("workspace",activeWorkspace).order("started_at",{ascending:false}).limit(1);
   if(error){if(statusBadge)statusBadge.textContent="SETUP REQUIRED";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Discovery setup pending</strong><p>Run the cloud discovery database migration and deploy the scheduled worker to enable scan history.</p>';return;}
   const run=data?.[0];
   if(!run){if(statusBadge)statusBadge.textContent="AWAITING FIRST RUN";box.innerHTML='<div class="scan-symbol">⌁</div><strong>Waiting for first cloud scan</strong><p>Cloud discovery runs every four hours, around the clock, even when your laptop is off.</p>';return;}
@@ -127,15 +127,21 @@ async function loadScanActivity(force=false){
   box.innerHTML=`<div class="scan-symbol">⌁</div><strong>${escapeHtml(state)} · ${escapeHtml(when)}</strong><p>${Number(run.query_count)||0} searches · ${Number(run.result_count)||0} relevant results · ${Number(run.inserted_count)||0} new leads saved. All new leads enter Needs Review.</p>${run.error_message?`<small>${escapeHtml(run.error_message)}</small>`:""}`;
 }
 function renderLeads(){const rows=currentLeads();const term=$("searchInput").value.trim().toLowerCase();const platform=$("platformFilter").value;const status=$("statusFilter").value;const filtered=rows.filter(x=>{const hay=[x.business_name,x.email,x.website,x.country,x.service,x.requirement,x.platform].join(" ").toLowerCase();return(!term||hay.includes(term))&&(platform==="All"||x.platform===platform)&&(status==="All"||x.status===status);});$("leadList").innerHTML=filtered.length?filtered.map(lead=>{const msg=lead.message_draft||"";const open=safeUrl(lead.source_url)||safeUrl(lead.website);const openLabel=({Facebook:"Open Facebook",TikTok:"Open TikTok",Instagram:"Open Instagram",LinkedIn:"Open LinkedIn"})[lead.platform]||"Open Lead";return `<article class="lead-card" data-id="${escapeHtml(lead.id)}"><div class="lead-card-head"><div><h3>${escapeHtml(lead.business_name)}</h3><p class="lead-meta">${escapeHtml(lead.platform)} · ${escapeHtml(lead.country||"Country unknown")} · ${escapeHtml(lead.service||"Service not set")}</p></div><span class="status">${escapeHtml(lead.status)}</span></div><p class="lead-notes">${escapeHtml(lead.requirement||lead.email||lead.website||"No additional notes")}</p><p class="lead-meta">${lead.email?"Email: "+escapeHtml(lead.email)+" · ":""}${lead.website?"Website available":"No website recorded"}</p><div class="lead-actions"><button data-action="generate">Generate Message</button><button data-action="copy" ${msg?"":"disabled"}>Copy Message</button><button data-action="sent">Log Sent Message</button>${open?`<a href="${escapeHtml(open)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(openLabel)}">${escapeHtml(openLabel)} ↗</a>`:"<span class=\"lead-meta\">No source link available</span>"}<select data-action="status" aria-label="Update status"><option ${lead.status==="Needs Review"?"selected":""}>Needs Review</option><option ${lead.status==="New"?"selected":""}>New</option><option ${lead.status==="Contacted"?"selected":""}>Contacted</option><option ${lead.status==="Interested"?"selected":""}>Interested</option><option ${lead.status==="Not Interested"?"selected":""}>Not Interested</option></select></div>${msg?`<details><summary>Generated message</summary><pre class="lead-notes">${escapeHtml(msg)}</pre></details>`:""}</article>`;}).join(""):'<p class="empty">No leads match this filter yet. Add a prospect above to get started.</p>';renderDashboard();}
-async function saveLead(event){event.preventDefault();const row={user_id:currentUser.id,workspace:activeWorkspace,business_name:$("businessName").value.trim(),platform:$("platform").value,country:$("country").value.trim(),service:$("service").value.trim(),email:$("email").value.trim(),website:safeUrl($("website").value),source_url:safeUrl($("sourceUrl").value),requirement:$("requirement").value.trim(),status:"Needs Review",score:0,message_draft:""};if(!row.business_name)return;row.lead_fingerprint=await createLeadFingerprint(row.workspace,row.source_url,row.business_name,row.email);const {data,error}=await supabase.from("leads").upsert(row,{onConflict:"user_id,workspace,lead_fingerprint",ignoreDuplicates:true}).select("*").maybeSingle();if(error){message("leadMessage","Cloud save failed: "+error.message,true);return;}if(!data){message("leadMessage","This lead is already saved in your cloud workspace.");return;}leads.unshift(data);$("leadForm").reset();message("leadMessage","Lead saved securely to your cloud workspace.");renderLeads();}
+async function saveLead(event){event.preventDefault();const row={user_id:currentUser.id,workspace:activeWorkspace,business_name:$("businessName").value.trim(),platform:$("platform").value,country:$("country").value.trim(),service:$("service").value.trim(),email:$("email").value.trim(),website:safeUrl($("website").value),source_url:safeUrl($("sourceUrl").value),requirement:$("requirement").value.trim(),status:"Needs Review",score:0,message_draft:""};if(!row.business_name)return;row.lead_fingerprint=await createLeadFingerprint(row.workspace,row.source_url,row.business_name,row.email);const {data,error}=await supabase.from("leads").upsert(row,{onConflict:"workspace,lead_fingerprint",ignoreDuplicates:true}).select("*").maybeSingle();if(error){message("leadMessage","Cloud save failed: "+error.message,true);return;}if(!data){message("leadMessage","This lead is already saved in your cloud workspace.");return;}leads.unshift(data);$("leadForm").reset();message("leadMessage","Lead saved securely to your cloud workspace.");renderLeads();}
 async function handleLeadAction(event){const control=event.target.closest("[data-action]");if(!control)return;const card=event.target.closest("[data-id]");const lead=leads.find(x=>x.id===card?.dataset.id);if(!lead)return;if(control.dataset.action==="sent"){await logMessageSent(lead);}else if(control.dataset.action==="generate"){const draft=generateMessage(lead);if(await persistLead(lead,{message_draft:draft})){lead.message_draft=draft;renderLeads();}}else if(control.dataset.action==="copy"){if(!lead.message_draft)return;try{await navigator.clipboard.writeText(lead.message_draft);control.textContent="Copied";}catch{alert("Clipboard access was blocked by the browser.");}}else if(control.dataset.action==="status"){const status=control.value;if(await persistLead(lead,{status})){lead.status=status;renderLeads();}}}
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();setPage(b.dataset.nav);}));
 document.addEventListener("click",e=>{const p=e.target.closest("[data-platform]");if(p){const platform=p.dataset.platform;setPage("Businesses");$("platformFilter").value=platform;$("platformFilter").dispatchEvent(new Event("change"));}});
-document.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>{activeWorkspace=b.dataset.workspace;document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x.dataset.workspace===activeWorkspace));renderDashboard();renderLeads();if(activePage==="Reply Inbox")showReplyInbox({user:currentUser,leads,workspace:activeWorkspace});}));
+document.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>{if(currentProfile?.role!=="admin"&&b.dataset.workspace!=="BAJWA")return;activeWorkspace=b.dataset.workspace;document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x.dataset.workspace===activeWorkspace));renderDashboard();renderLeads();if(activePage==="Reply Inbox")showReplyInbox({user:currentUser,leads,workspace:activeWorkspace});}));
 $("reportPeriod").addEventListener("change",renderReports);
 initReplyInbox({getContext:()=>({user:currentUser,leads,workspace:activeWorkspace})});
 $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener("click",handleLeadAction);$("leadList").addEventListener("change",handleLeadAction);$("searchInput").addEventListener("input",renderLeads);$("platformFilter").addEventListener("change",renderLeads);$("statusFilter").addEventListener("change",renderLeads);
 
+function applyWorkspaceAccess(){
+  const isAdmin=currentProfile?.role==="admin";
+  document.querySelectorAll('[data-workspace="SCLOM"]').forEach(node=>{node.hidden=!isAdmin;});
+  document.querySelectorAll('[data-workspace="BAJWA"]').forEach(node=>{node.hidden=false;});
+  document.querySelectorAll("[data-workspace]").forEach(node=>node.classList.toggle("active",node.dataset.workspace===activeWorkspace));
+}
 function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
 function showAuth(text){$("brandSplash").hidden=true;$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
 function showBrandSplash(){
@@ -155,7 +161,7 @@ async function activateSession(session){
   }
   const {data:profile,error}=await supabase.from("profiles").select("id,email,role,active").eq("id",session.user.id).single();
   if(error||!profile||!profile.active){activationInProgress=false;await supabase.auth.signOut();showAuth("This account has no active permission. Ask the administrator for access.",true);return;}
-  currentUser=session.user;currentProfile=profile;STORAGE_KEY="sclom_leadhunter_user_"+currentUser.id;
+  currentUser=session.user;currentProfile=profile;activeWorkspace=profile.role==="admin"?"SCLOM":"BAJWA";STORAGE_KEY="sclom_leadhunter_user_"+currentUser.id;applyWorkspaceAccess();
   leads=[];activatedUserId=currentUser.id;
   await showBrandSplash();
   const {data:latest}=await supabase.auth.getSession();
