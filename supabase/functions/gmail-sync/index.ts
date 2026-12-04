@@ -56,7 +56,7 @@ Deno.serve(async req=>{
     const listResponse=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q="+query,{headers:{Authorization:"Bearer "+tokenData.access_token}});
     const listData=await listResponse.json();if(!listResponse.ok)throw new Error(listData.error?.message||"Gmail inbox search failed.");
     const messages=Array.isArray(listData.messages)?listData.messages:[];
-    const {data:leads,error:leadsError}=await service.from("leads").select("id,email,business_name,platform").eq("user_id",authData.user.id).eq("workspace",workspace).not("email","is",null);
+    const {data:leads,error:leadsError}=await service.from("leads").select("id,email,business_name,platform").eq("workspace",workspace).not("email","is",null);
     if(leadsError)throw new Error("Could not match incoming emails to saved leads: "+leadsError.message);
     const leadByEmail=new Map<string,any>();for(const lead of leads||[]){const email=String(lead.email||"").trim().toLowerCase();if(email&&!leadByEmail.has(email))leadByEmail.set(email,lead);}
     const rows:any[]=[];let unmatched=0;
