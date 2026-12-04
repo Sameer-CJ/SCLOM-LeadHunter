@@ -32,10 +32,13 @@ supabase secrets set TAVILY_API_KEY="YOUR_TAVILY_API_KEY" SCHEDULER_SECRET="YOUR
 
 Use your existing working secrets if they are already configured. Never put keys in GitHub files, website code, or chat.
 
-## 4. Deploy the updated worker
+## 4. Deploy the updated workspace-aware functions
+
+From the repository root, deploy both updated functions:
 
 ```powershell
-supabase functions deploy daily-discovery --no-verify-jwt
+npx supabase functions deploy daily-discovery --no-verify-jwt --project-ref qinjuljukuofyhilscjs
+npx supabase functions deploy gmail-sync --project-ref qinjuljukuofyhilscjs
 ```
 
 ## 5. Check the Supabase Vault secret
