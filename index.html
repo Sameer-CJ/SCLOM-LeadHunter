@@ -86,7 +86,8 @@
   <div class="splash-content"><div class="splash-logo">LH</div><h1>SCLOM LeadHunter</h1></div>
 </section>
 <div class="app-shell" id="appShell" hidden>
-  <aside class="sidebar">
+  <aside class="sidebar" id="appSidebar">
+    <button class="sidebar-close" id="sidebarCloseBtn" type="button" aria-label="Close navigation">×</button>
     <a class="brand" href="#" data-nav="Dashboard"><span class="brand-icon">LH</span><span>SCLOM<span class="brand-sub">LEADHUNTER</span></span></a>
     <div class="profile"><div class="avatar">S</div><div><strong>Sameer</strong><small>Workspace manager</small></div><span class="online-dot"></span></div>
     <nav class="side-nav" aria-label="Main navigation">
@@ -111,6 +112,7 @@
 
   <main class="main-area">
     <header class="topbar">
+      <button class="menu-toggle" id="menuToggleBtn" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <div><div class="crumb">Workspace <span>/</span> <strong id="crumbCurrent">Dashboard</strong></div><h1 id="pageTitle">Dashboard</h1><p class="subheading" id="pageSubtitle">Your lead discovery and reply activity at a glance.</p></div>
       <div class="top-actions"><span class="date-chip" id="todayLabel">Today</span><button id="signOutBtn" class="signout-btn" type="button">Sign out</button><div class="top-avatar">S</div></div>
     </header>
