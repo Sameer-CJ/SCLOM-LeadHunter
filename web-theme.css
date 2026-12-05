@@ -330,3 +330,42 @@ footer span{color:var(--orange)}
     font-size:23px!important;line-height:1!important;z-index:2!important;
   }
 }
+
+
+/* Landing page must never share the viewport with the private app sidebar.
+   The app shell follows the landing/auth sections in index.html, so this
+   sibling guard also protects against a stale session/UI state. */
+#landingPage:not([hidden]) ~ #appShell,
+#landingPage:not([hidden]) ~ .app-shell{
+  display:none!important;
+}
+#landingPage:not([hidden]){
+  position:relative;
+  z-index:1;
+  isolation:isolate;
+  width:100%;
+  min-width:0;
+}
+#landingPage:not([hidden]) .landing-hero{
+  width:100%;
+  box-sizing:border-box;
+}
+#landingPage:not([hidden]) .hero-copy{
+  min-width:0;
+}
+#landingPage:not([hidden]) .hero-copy h1{
+  max-width:100%;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+@media(max-width:900px){
+  #landingPage:not([hidden]) .landing-hero{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:620px){
+  #landingPage:not([hidden]) .hero-copy h1{
+    font-size:clamp(39px,10vw,49px);
+    letter-spacing:-2.5px;
+  }
+}
