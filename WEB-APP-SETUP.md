@@ -1,6 +1,6 @@
-# SCLOM LeadHunter web app
+# SCLOM LeadHunter website and web app
 
-This repository now includes a static web-app entry point at `index.html`. The Chrome extension files are retained for reference and migration; the website does not execute Chrome extension APIs.
+The repository includes a public marketing landing page and private web-app entry point at `index.html`. The site uses a responsive cream / black / burnt-orange theme with 3D-inspired CSS depth and motion. The Chrome extension files are retained for reference; the website does not execute Chrome extension APIs.
 
 ## Supabase setup
 1. Open the Supabase project connected to this app.
@@ -10,7 +10,8 @@ This repository now includes a static web-app entry point at `index.html`. The C
 
 The browser uses the Supabase project URL and publishable key in `app.js`. Never put a Supabase service-role key, database password, or other secret in browser code.
 
-## Current web-app features
+## Website and web-app features
+- Public landing page with feature, workflow and workspace sections.
 - Invitation-only Supabase authentication: passwordless owner email link and password sign-in for invited users.
 - Separate SCLOM and Bajwa Industries workspaces.
 - Browser-local lead storage scoped to each signed-in account; cloud lead sync is not enabled in this release.
