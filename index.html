@@ -11,8 +11,61 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-<section id="authGate" class="auth-gate">
-  <div class="auth-card">
+<section id="landingPage" class="landing-page">
+  <header class="landing-nav">
+    <a class="landing-brand" href="#"><span class="landing-mark">LH</span><span>SCLOM <small>LEADHUNTER</small></span></a>
+    <nav><a href="#platformFeatures">Platform</a><a href="#howItWorks">How it works</a><a href="#workspaces">Workspaces</a></nav>
+    <button id="landingLoginBtn" class="landing-login" type="button">Sign in <span>↗</span></button>
+  </header>
+  <main>
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> BUYER INTELLIGENCE WORKSPACE</span>
+        <h1>Find better leads.<br><em>Build better</em> business.</h1>
+        <p>One focused workspace to discover public buyer opportunities, review prospects and manage every conversation across your businesses.</p>
+        <div class="hero-actions"><button id="landingGetStartedBtn" class="hero-primary" type="button">Open your workspace <span>↗</span></button><a class="hero-secondary" href="#platformFeatures">Explore the platform <span>↓</span></a></div>
+        <div class="hero-proof"><span class="proof-avatars"><b>S</b><b>B</b><b>+</b></span><span>Built for focused, human-reviewed outreach</span></div>
+      </div>
+      <div class="hero-visual" aria-label="LeadHunter workspace preview">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-glow"></div>
+        <div class="preview-window">
+          <div class="preview-top"><span class="preview-dots"><i></i><i></i><i></i></span><span>LEADHUNTER / OVERVIEW</span><b>•••</b></div>
+          <div class="preview-body">
+            <div class="preview-heading"><div><small>YOUR WORKSPACE</small><strong>Lead overview</strong></div><span class="preview-live"><i></i> PRIVATE</span></div>
+            <div class="preview-stats"><div><small>Saved leads</small><strong>248</strong><span>Across workspaces</span></div><div><small>Needs review</small><strong>36</strong><span>Ready for checking</span></div></div>
+            <div class="preview-chart"><div class="chart-head"><b>Lead activity</b><small>LAST 7 DAYS</small></div><div class="chart-bars"><i style="height:35%"></i><i style="height:58%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:72%"></i></div><div class="chart-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div></div>
+            <div class="preview-lead"><span class="lead-avatar">AC</span><div><b>Acme Clothing Co.</b><small>Public buyer prospect · United States</small></div><em>REVIEW</em></div>
+            <div class="preview-lead"><span class="lead-avatar orange">TF</span><div><b>Textile Form Studio</b><small>Fabric sourcing · United Kingdom</small></div><em>NEW</em></div>
+          </div>
+        </div>
+        <div class="float-chip chip-top"><span>✳</span> Human review first</div><div class="float-chip chip-bottom"><span>↗</span> Two business workspaces</div>
+      </div>
+      <div class="hero-bottomline"><span>SCLOM LEADHUNTER</span><span>DISCOVER · REVIEW · CONNECT</span><span>BUILT FOR BUSINESS GROWTH</span></div>
+    </section>
+    <section id="platformFeatures" class="landing-section features-section">
+      <div class="section-kicker">THE PLATFORM</div><div class="section-title-row"><h2>Everything you need to<br><em>move prospects forward.</em></h2><p>From first discovery to the next conversation, keep your lead workflow organized and under your control.</p></div>
+      <div class="feature-grid">
+        <article class="feature-tile feature-main"><span class="feature-number">01 / DISCOVER</span><div class="feature-symbol">⌕</div><h3>Find the right opportunities</h3><p>Organize buyer prospects from public search sources across LinkedIn, Facebook, TikTok, Instagram, Google and email discovery.</p><span class="tile-link">PUBLIC SOURCES ONLY ↗</span></article>
+        <article class="feature-tile"><span class="feature-number">02 / ORGANIZE</span><div class="feature-symbol">▤</div><h3>Keep every lead in order</h3><p>Save company details, source links, requirements and statuses in a searchable workspace.</p></article>
+        <article class="feature-tile"><span class="feature-number">03 / RESPOND</span><div class="feature-symbol">↩</div><h3>Handle replies with context</h3><p>Keep incoming conversations together and prepare business-specific response drafts.</p></article>
+        <article class="feature-tile"><span class="feature-number">04 / IMPROVE</span><div class="feature-symbol">◫</div><h3>See your progress clearly</h3><p>Review lead activity, outreach outcomes and performance across your assigned workspaces.</p></article>
+      </div>
+    </section>
+    <section id="howItWorks" class="landing-section process-section">
+      <div class="section-kicker">A CLEARER WORKFLOW</div><div class="section-title-row"><h2>From search to<br><em>meaningful follow-up.</em></h2><p>LeadHunter keeps the process simple. You stay in control at every step.</p></div>
+      <div class="process-steps"><article><b>01</b><h3>Discover</h3><p>Find public information and buyer-intent opportunities.</p></article><article><b>02</b><h3>Review</h3><p>Check relevance, source links and contact details before saving.</p></article><article><b>03</b><h3>Connect</h3><p>Prepare a thoughtful message and contact prospects manually.</p></article><article><b>04</b><h3>Track</h3><p>Update lead status and keep conversations organized.</p></article></div>
+    </section>
+    <section id="workspaces" class="landing-section workspace-section">
+      <div class="section-kicker">BUILT AROUND YOUR BUSINESSES</div><div class="section-title-row"><h2>Two businesses.<br><em>One organized view.</em></h2><p>Keep each company's prospects, replies and performance separated in its own workspace.</p></div>
+      <div class="workspace-tiles"><article><span class="workspace-monogram">SC</span><div><small>OFFICE & WEB SOLUTIONS</small><h3>SCLOM</h3><p>Digital marketing, web development, office support and business services.</p></div><span class="workspace-arrow">↗</span></article><article><span class="workspace-monogram">BI</span><div><small>TEXTILE & GARMENTS</small><h3>Bajwa Industries</h3><p>Knitted fabrics, fleece, rib, jersey and garment buyer opportunities.</p></div><span class="workspace-arrow">↗</span></article></div>
+    </section>
+    <section class="landing-cta"><div><span class="section-kicker">YOUR NEXT STEP STARTS HERE</span><h2>Make every lead<br><em>count.</em></h2><p>Sign in to your private LeadHunter workspace and keep your business development moving.</p></div><button id="landingCtaBtn" type="button">Enter LeadHunter <span>↗</span></button></section>
+  </main>
+  <footer class="landing-footer"><a class="landing-brand" href="#"><span class="landing-mark">LH</span><span>SCLOM <small>LEADHUNTER</small></span></a><span>Private workspace · Human-reviewed outreach</span><span>© 2026 SCLOM LeadHunter</span></footer>
+</section>
+<section id="authGate" class="auth-gate" hidden>
+  <div class="auth-card"><button id="backToHomeBtn" class="back-home" type="button">← Back to home</button>
     <div class="brand-icon">LH</div>
     <h1>SCLOM LeadHunter</h1>
     <p>Private workspace · Invitation only</p>
