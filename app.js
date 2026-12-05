@@ -170,7 +170,7 @@ $("landingGetStartedBtn").addEventListener("click",openLogin);
 $("landingCtaBtn").addEventListener("click",openLogin);
 $("backToHomeBtn").addEventListener("click",()=>{ $("authGate").hidden=true; $("landingPage").hidden=false; });
 function showBrandSplash(){
-  $("authGate").hidden=true;$("appShell").hidden=true;$("brandSplash").hidden=false;
+  $("landingPage").hidden=true;$("authGate").hidden=true;$("appShell").hidden=true;$("brandSplash").hidden=false;
   return new Promise(resolve=>setTimeout(()=>{$("brandSplash").hidden=true;resolve();},5000));
 }
 async function activateSession(session){
