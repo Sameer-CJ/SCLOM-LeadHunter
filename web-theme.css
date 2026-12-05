@@ -283,3 +283,7 @@ footer span{color:var(--orange)}
  .sidebar{z-index:1200!important}
  .main-area{z-index:1!important}
 }
+
+/* Decorative cursor trail stays transparent to all page interactions */
+.snake-cursor-canvas{position:fixed;inset:0;z-index:9999;pointer-events:none!important;display:block;overflow:hidden}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.snake-cursor-canvas{display:none!important}}
