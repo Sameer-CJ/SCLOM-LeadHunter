@@ -1,6 +1,6 @@
 # SCLOM LeadHunter
 
-A Manifest V3 Chrome extension for discovering, reviewing and organizing potential clients for SCLOM services.
+A private, responsive SaaS-style web application for discovering public buyer opportunities, reviewing prospects and managing outreach across SCLOM and Bajwa Industries. The repository also retains the legacy Manifest V3 Chrome extension for reference and local workflows.
 
 ## Discovery
 
@@ -78,7 +78,11 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 - Export buyer search history separately as UTF-8 CSV. Restore replaces the saved values for recognized keys included in the backup.
 - No automated likes, follows, comments, bulk messaging or fake engagement.
 
-## Installation (developer mode)
+## Web application
+
+The public website and private workspace are served from `index.html`. The responsive interface uses a cream `#F3EEE3`, ink `#111111` and burnt-orange `#D9541E` visual system, with CSS 3D-inspired depth and motion. Publish the repository root with GitHub Pages and configure the Supabase Site URL / redirect URLs for that exact address. See [`WEB-APP-SETUP.md`](WEB-APP-SETUP.md) and [`AUTH-SETUP.md`](AUTH-SETUP.md).
+
+## Legacy extension installation (developer mode)
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` in Chrome.
