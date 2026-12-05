@@ -143,7 +143,12 @@ function applyWorkspaceAccess(){
   document.querySelectorAll("[data-workspace]").forEach(node=>node.classList.toggle("active",node.dataset.workspace===activeWorkspace));
 }
 function authNotice(text,error=false){const el=$("authMessage");el.textContent=text;el.style.color=error?"#ff7777":"#aaa";}
-function showAuth(text){$("brandSplash").hidden=true;$("appShell").hidden=true;$("authGate").hidden=false;if(text)authNotice(text);}
+function showAuth(text){$("brandSplash").hidden=true;$("appShell").hidden=true;$("authGate").hidden= !text;$("landingPage").hidden=!!text;if(text)authNotice(text);}
+function openLogin(){ $("landingPage").hidden=true; $("authGate").hidden=false; $("authEmail").focus(); }
+$("landingLoginBtn").addEventListener("click",openLogin);
+$("landingGetStartedBtn").addEventListener("click",openLogin);
+$("landingCtaBtn").addEventListener("click",openLogin);
+$("backToHomeBtn").addEventListener("click",()=>{ $("authGate").hidden=true; $("landingPage").hidden=false; });
 function showBrandSplash(){
   $("authGate").hidden=true;$("appShell").hidden=true;$("brandSplash").hidden=false;
   return new Promise(resolve=>setTimeout(()=>{$("brandSplash").hidden=true;resolve();},5000));
