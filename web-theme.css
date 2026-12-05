@@ -287,3 +287,46 @@ footer span{color:var(--orange)}
 /* Decorative cursor trail stays transparent to all page interactions */
 .snake-cursor-canvas{position:fixed;inset:0;z-index:9999;pointer-events:none!important;display:block;overflow:hidden}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.snake-cursor-canvas{display:none!important}}
+
+
+/* Final hardening: true off-canvas drawer above page content */
+@media(max-width:700px){
+  body.menu-lock{overflow:hidden!important;touch-action:none}
+  .app-shell .sidebar{
+    position:fixed!important;
+    top:0!important;left:0!important;bottom:0!important;right:auto!important;
+    width:min(290px,86vw)!important;height:100vh!important;height:100dvh!important;
+    max-height:100dvh!important;margin:0!important;
+    transform:translate3d(-110%,0,0)!important;
+    visibility:hidden!important;opacity:1!important;
+    z-index:2147483000!important;
+    background:#111!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    transition:transform .28s ease,visibility .28s ease!important;
+    border-radius:0 18px 18px 0!important;
+  }
+  .app-shell.menu-open .sidebar{
+    transform:translate3d(0,0,0)!important;
+    visibility:visible!important;
+  }
+  .app-shell .sidebar-backdrop{
+    position:fixed!important;inset:0!important;
+    z-index:2147482000!important;
+    display:block!important;
+    background:rgba(0,0,0,.58)!important;
+    opacity:0!important;visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell.menu-open .sidebar-backdrop{
+    opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  .app-shell .main-area{position:relative!important;z-index:0!important}
+  .app-shell .sidebar-close{
+    display:grid!important;place-items:center!important;
+    position:sticky!important;top:0!important;margin:0 0 8px auto!important;
+    width:34px!important;height:34px!important;
+    color:#fff!important;background:#29241f!important;
+    border:1px solid #514238!important;border-radius:9px!important;
+    font-size:23px!important;line-height:1!important;z-index:2!important;
+  }
+}
