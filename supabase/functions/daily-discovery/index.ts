@@ -20,15 +20,19 @@ const intent = [
 ];
 const excluded = [
   "we provide","our services","service provider","digital agency","marketing agency",
-  "hire our team","we are a textile manufacturer","job vacancy","career opportunity",
-  "apply now","we manufacture","we supply","manufacturer of","exporter of",
+  "hire our team","we are a textile manufacturer","we manufacture","we supply","manufacturer of","exporter of",
   "our fabric collection","our products"
 ];
-const services = [
-  "online media management","digital marketing","digital direct marketing",
-  "PDF conversion","document formatting","copy paste tasks","web development",
-  "Excel to PDF","web design","data entry","Microsoft Office support",
-  "account management","typing services"
+const sclomTargets = [
+  {service:"Web Design",kind:"service",query:'("looking for a web designer" OR "need a website designer" OR "website design project" OR "website redesign required")',keywords:["web design","web designer","website design","website redesign"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
+  {service:"Web Development",kind:"service",query:'("looking for a web developer" OR "need website development" OR "website development project" OR "hire a developer")',keywords:["web development","web developer","website development","website developer"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
+  {service:"Data Entry",kind:"service",query:'("data entry work required" OR "need a data entry operator" OR "data entry project" OR "data entry freelancer needed")',keywords:["data entry","data entry operator","data entry specialist","data processing"],intent:["looking for","need a","hiring","hire","required","project","vacancy","job","seeking"]},
+  {service:"MS Office Jobs",kind:"job",query:'("MS Office job vacancy" OR "Microsoft Office operator required" OR "MS Excel jobs" OR "MS Word jobs" OR "computer operator vacancy" OR "office assistant jobs")',keywords:["microsoft office","ms office","ms excel","ms word","excel","word","powerpoint","computer operator","office assistant"],intent:["job","jobs","vacancy","vacancies","hiring","recruitment","recruiting","required","career","apply","position","government","govt","private sector","remote"]},
+  {service:"Medical Billing",kind:"service",query:'("medical billing specialist required" OR "medical billing freelancer" OR "medical billing services needed" OR "revenue cycle management hiring")',keywords:["medical billing","medical biller","medical billing specialist","revenue cycle management","rcm"],intent:["looking for","need a","hiring","hire","required","project","seeking","freelancer"]},
+  {service:"Independent Fabric Sales",kind:"fabric",query:'("looking to buy knitted fabric" OR "need knitted fabric supplier" OR "fabric purchase requirement" OR "bulk knitted fabric order" OR "looking for fleece fabric" OR "rib fabric buyer")',keywords:["knitted fabric","fleece fabric","rib fabric","single jersey","interlock fabric","fabric sourcing","fabric requirement"],intent:["looking to buy","looking for","need","purchase","buy","buyer","sourcing","procurement","supplier","bulk order","requirement"]},
+  {service:"Digital Marketing Specialist",kind:"service",query:'("looking for a digital marketing specialist" OR "need a digital marketer" OR "digital marketing project" OR "hire digital marketing expert")',keywords:["digital marketing","digital marketer","digital marketing specialist","online marketing"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
+  {service:"Freelance Web Development",kind:"freelance",query:'("freelance web developer needed" OR "looking for freelance web developer" OR "web development freelance project" OR "hire freelance website developer")',keywords:["web development","web developer","website development","website developer"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]},
+  {service:"Freelance Digital Marketing",kind:"freelance",query:'("freelance digital marketer needed" OR "freelance digital marketing specialist" OR "digital marketing freelance project" OR "hire freelance digital marketer")',keywords:["digital marketing","digital marketer","digital marketing specialist"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]}
 ];
 const bajwaTerms = [
   "fleece fabric","fleece knit fabric","rib fabric","rib knit fabric",
@@ -140,26 +144,23 @@ async function loadExistingKeys(workspace: string) {
   return keys;
 }
 function makeQueries() {
-  const daySlot = Math.floor(Date.now()/86400000) % services.length;
-  const dailyServices = [0,1,2].map(offset => services[(daySlot+offset)%services.length]);
-  const serviceQuery = "("+dailyServices.map(service => JSON.stringify(service)).join(" OR ")+")";
-  const buyerQuery = "("+intent.join(" OR ")+")";
-  const out: Array<{workspace:"SCLOM"|"BAJWA";platform:string;service:string;query:string;domains:string[]}> = [];
+  const out: Array<{workspace:"SCLOM"|"BAJWA";platform:string;service:string;query:string;domains:string[];target?:typeof sclomTargets[number]}> = [];
 
-  // One SCLOM channel per four-hour run; channel rotates so all six channels stay in the cycle.
-  const channelSlot = Math.floor(Date.now()/14400000) % channels.length;
-  const channel = channels[channelSlot];
-  const contact = channel.platform === "Email" ? '("contact us" OR "contact@" OR "info@" OR "email")' : "";
-  const sclomRegion = '("United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "Pakistan")';
+  // SCLOM rotates only through the user's approved categories.
+  // One focused category is searched per four-hour run; MS Office vacancies
+  // include government/private and Pakistan/international/remote opportunities.
+  const runSlot = Math.floor(Date.now()/14400000);
+  const target = sclomTargets[runSlot % sclomTargets.length];
+  const channel = channels[runSlot % channels.length];
+  const globalRegion = '("Pakistan" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
+  const jobRegion = '("Pakistan" OR "government" OR "public sector" OR "private sector" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
   out.push({
-    workspace:"SCLOM", platform:channel.platform, service:"Multiple SCLOM services",
-    query:[serviceQuery,buyerQuery,contact,sclomRegion].filter(Boolean).join(" "),
-    domains:channel.domains
+    workspace:"SCLOM", platform:channel.platform, service:target.service,
+    query:[target.query,target.kind==="job"?jobRegion:globalRegion].join(" "),
+    domains:channel.domains, target
   });
 
-  // Bajwa discovery is intentionally social-first: one public-source search
-  // each for Facebook, TikTok and Instagram. Google/general-web leads are not
-  // collected into the Bajwa workspace by this worker.
+  // Bajwa discovery remains separate and unchanged: social-first knitted-fabric buyers.
   const fabricQuery = "("+bajwaTerms.map(term => JSON.stringify(term)).join(" OR ")+")";
   const buyerFabricIntent = '("looking for" OR "need a supplier" OR "looking to source" OR "fabric sourcing" OR "bulk requirement" OR "procurement" OR "buyer" OR "where can I buy" OR "supplier recommendation" OR "seeking fabric")';
   const buyerTypes = '("garment manufacturer" OR "apparel brand" OR "clothing brand" OR "hoodie manufacturer" OR "fashion brand" OR "activewear brand" OR "uniform manufacturer" OR "sportswear brand")';
@@ -168,16 +169,22 @@ function makeQueries() {
     {platform:"TikTok",domains:["tiktok.com"],service:"TikTok knitted fabric buyers",cue:'("TikTok" OR "video" OR "fabric sourcing")'},
     {platform:"Instagram",domains:["instagram.com"],service:"Instagram knitted fabric buyers",cue:'("Instagram" OR "post" OR "fashion brand")'}
   ];
-  for (const target of socialTargets) {
+  for (const item of socialTargets) {
     out.push({
-      workspace:"BAJWA",
-      platform:target.platform,
-      service:target.service,
-      query:[fabricQuery,buyerFabricIntent,buyerTypes,target.cue].join(" "),
-      domains:target.domains
+      workspace:"BAJWA", platform:item.platform, service:item.service,
+      query:[fabricQuery,buyerFabricIntent,buyerTypes,item.cue].join(" "),
+      domains:item.domains
     });
   }
   return out;
+}
+function matchesSclomTarget(text:string,target:typeof sclomTargets[number]) {
+  const normalized=text.toLowerCase();
+  return target.keywords.some(term=>normalized.includes(term.toLowerCase()));
+}
+function hasSclomIntent(text:string,target:typeof sclomTargets[number]) {
+  const normalized=text.toLowerCase();
+  return target.intent.some(term=>normalized.includes(term.toLowerCase()));
 }
 async function tavilySearch(query:string,domains:string[]) {
   const response = await fetch("https://api.tavily.com/search",{
@@ -233,7 +240,10 @@ Deno.serve(async(req)=>{
             const title=clean(hit.title||"",180);
             const snippet=clean(hit.content||"",3000);
             const link=validHttpUrl(hit.url||"");
-            if(!title||!snippet||!link||!isBuyerSnippet(title+" "+snippet)||isSeller(title+" "+snippet))continue;
+            const combined=title+" "+snippet;
+            if(!title||!snippet||!link||isSeller(combined))continue;
+            if(item.workspace==="BAJWA"&&!isBuyerSnippet(combined))continue;
+            if(item.workspace==="SCLOM"&&(!item.target||!matchesSclomTarget(combined,item.target)||!hasSclomIntent(combined,item.target)))continue;
             if(item.workspace==="BAJWA"&&!matchesPlatformUrl(link,item.platform))continue;
             run.result_count++;
             const email=extractEmail(title+" "+snippet);
@@ -248,7 +258,7 @@ Deno.serve(async(req)=>{
             const score=Math.min(98,50+(email?15:0)+(snippet.length>160?10:0)+(/(looking for|need|seeking|requirement|sourcing|procurement)/i.test(snippet)?15:0));
             const row={
               user_id:admin.id,workspace,business_name:businessName,platform:item.platform,country,
-              service:workspace==="BAJWA"?(bajwaTerms.find(term=>(title+" "+snippet).toLowerCase().includes(term.toLowerCase()))||item.service):(services.find(term=>(title+" "+snippet).toLowerCase().includes(term.toLowerCase()))||item.service),
+              service:workspace==="BAJWA"?(bajwaTerms.find(term=>combined.toLowerCase().includes(term.toLowerCase()))||item.service):item.service,
               email,website:"",source_url:sourceUrl,requirement:snippet,score,status:"Needs Review",
               message_draft:"",lead_fingerprint:hash
             };
