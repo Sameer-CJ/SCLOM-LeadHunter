@@ -53,7 +53,14 @@ async function persistLead(lead,fields){
   return true;
 }
 function serviceDetails(service,workspace){if(workspace==="BAJWA")return "knitted fabrics including fleece, rib, single jersey and interlock, with dyeing and finishing options";const map={"Online Media Management":"social media account management and content scheduling","Digital Marketing":"digital marketing and online business promotion","Digital Direct Marketing":"direct outreach and customer acquisition campaigns","PDF Conversion":"accurate PDF conversion and document processing","Document Formatting":"professional Word and business document formatting","Copy Paste Tasks":"accurate copy-paste and data transfer tasks","Web Development":"website development and web solutions","Excel to PDF":"Excel spreadsheet to PDF conversion","Web Design":"responsive website design","Data Entry":"data entry and spreadsheet management","Microsoft Office":"Word, Excel and office documentation support","Account Management":"online account and customer account administration","Typing":"accurate typing and document transcription"};return map[service]||"professional office and business support services";}
-function generateMessage(lead){const brand=lead.workspace==="BAJWA"?"Bajwa Industries, Faisalabad":"SCLOM | Office & Web Solutions";const requirement=lead.requirement?"\n\nI noticed your public post mentioning: "+lead.requirement.slice(0,500):"";return "Hello "+(lead.business_name||"there")+",\n\nI came across your public post and noticed you may have a requirement related to "+(lead.service||"business support")+"."+requirement+"\n\nI'm reaching out from "+brand+". We provide "+serviceDetails(lead.service,lead.workspace)+".\n\nWould you be open to sharing a little more about the scope and timeline so we can see whether we may be able to help?\n\nBest regards,\n"+brand;}
+function generateMessage(lead){
+  const name=String(lead.business_name||"there").trim();
+  if(lead.workspace==="BAJWA"){
+    return "Hello "+name+",\nI'm reaching out from Bajwa Industries, a knitted fabric manufacturer based in Faisalabad, Pakistan. We specialize in fleece, rib, single jersey and interlock fabrics, with dyeing and finishing facilities.\nI'd be interested in exploring potential business opportunities and understanding whether you work with external fabric manufacturing partners.\nWould you be open to discussing a possible collaboration?";
+  }
+  const brand="SCLOM | Office & Web Solutions";
+  return "Hello "+name+",\nI'm reaching out from "+brand+". We provide "+serviceDetails(lead.service,lead.workspace)+".\nI'd be interested in learning whether you are currently looking for support with "+(lead.service||"business services")+".\nWould you be open to discussing a possible collaboration?";
+}
 function currentLeads(){return leads.filter(x=>x.workspace===activeWorkspace);}
 function reportStart(period){
   const now=new Date();
