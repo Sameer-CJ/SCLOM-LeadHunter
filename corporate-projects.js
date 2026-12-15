@@ -77,7 +77,7 @@ export function initCorporateProjects({supabase,getContext}){
       '<div class="corp-metrics"><span>Views <b>'+(d.views??"—")+'</b></span><span>Reach <b>'+(d.reach??"—")+'</b></span><span>Engagements <b>'+(d.engagements??"—")+'</b></span><span>Clicks <b>'+(d.clicks??"—")+'</b></span></div>'+
       '<small class="corp-source">Metrics: '+esc(d.metrics_source||"Not reported")+'</small>'+
       (latest&&!admin?'<p class="corp-feedback">Latest response: '+esc(latest.decision)+' — '+esc(latest.feedback||"No feedback")+'</p>':"")+
-      (!admin&&d.status==="In Review"?'<form class="corp-approval-form" data-approval-form="'+esc(d.id)+'"><label>Feedback (required for revision)<textarea name="feedback" maxlength="3000" rows="2" placeholder="Add a note for the team…"></textarea></label><div><button type="submit" data-decision="Approved">Approve</button><button type="submit" class="corp-revision" data-decision="Revision Requested">Request revision</button></div></form>':"")+
+      (!admin&&d.status==="In Review"&&(!latest||latest.decision==="Revision Requested")?'<form class="corp-approval-form" data-approval-form="'+esc(d.id)+'"><label>Feedback (required for revision)<textarea name="feedback" maxlength="3000" rows="2" placeholder="Add a note for the team…"></textarea></label><div><button type="submit" data-decision="Approved">Approve</button><button type="submit" class="corp-revision" data-decision="Revision Requested">Request revision</button></div></form>':"")+
       (admin?'<div class="corp-admin-tools"><button type="button" data-edit-deliverable="'+esc(d.id)+'">Update status / links / metrics</button></div>':"")+
       '</article>';
   }
