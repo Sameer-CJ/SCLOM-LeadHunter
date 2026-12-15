@@ -69,3 +69,24 @@
 @media(max-width:850px){.lh-hero{grid-template-columns:1fr;gap:35px;padding:65px 0}.lh-preview{max-width:560px;width:100%;margin:auto}.lh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lh-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lh-navlinks{gap:13px}}
 @media(max-width:600px){.lh-wrap{width:min(100% - 32px,1160px)}.lh-nav{height:68px}.lh-navlinks{display:none}.lh-hero{padding:55px 0}.lh-hero h1{font-size:49px;letter-spacing:-2.8px}.lh-hero p{font-size:12px}.lh-section{padding:64px 0}.lh-section-head{display:block}.lh-section-head>p{margin-top:14px}.lh-grid{grid-template-columns:1fr}.lh-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lh-steps{grid-template-columns:1fr 1fr}.lh-step:nth-child(3){border-left:0;padding-left:0;border-top:1px solid #ded5c8}.lh-step:nth-child(4){border-top:1px solid #ded5c8}.lh-cta{display:block;padding:28px 23px}.lh-cta .lh-btn{margin-top:22px}.lh-footer{flex-wrap:wrap}.lh-footer span:last-child{width:100%}}
 @media(prefers-reduced-motion:reduce){.lh-site *{scroll-behavior:auto!important;transition:none!important}}
+
+/* LeadHunter public conversion, payment and trust sections */
+.lh-order-btn{display:block;width:100%;margin-top:22px;border:1px solid #d9541e;border-radius:9px;padding:12px;background:#fff5ec;color:#a9431d;font-size:11px;font-weight:850;cursor:pointer}
+.lh-price-card.featured .lh-order-btn{background:#d9541e;color:#fff;border-color:#d9541e}
+.lh-quote-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#fffdf8;border:1px solid #e5dccf;border-radius:16px;padding:24px}
+.lh-quote-form label{display:grid;gap:7px;color:#655d52;font-size:10px;font-weight:800}
+.lh-quote-form input,.lh-quote-form select,.lh-quote-form textarea{width:100%;border:1px solid #ded5c8;border-radius:8px;padding:12px;background:#fff;color:#111;font:inherit;font-size:12px;min-width:0}
+.lh-quote-form textarea{resize:vertical}
+.lh-wide{grid-column:1/-1}
+.lh-form-message{margin:0;color:#7c4a2d;font-size:11px}
+.lh-payment-card{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;background:#fffdf8;border:1px solid #e5dccf;border-radius:16px;padding:26px}
+.lh-payment-card h3{margin:0 0 16px;font-size:17px}
+.lh-payment-card p{font-size:12px;line-height:1.7;color:#665d51}
+.lh-account-number{font-weight:900;letter-spacing:1px}
+.lh-payment-note,.lh-payment-side span{font-size:10px!important;color:#8a8174!important}
+.lh-payment-side{padding:18px;background:#f6eee3;border-radius:12px}
+.lh-payment-side strong{font-size:13px}
+.lh-payment-side p{font-size:11px}
+.lh-contact-line{margin-top:22px;font-size:12px;color:#6e665a}
+.lh-site a{color:#a9431d}
+@media(max-width:600px){.lh-quote-form,.lh-payment-card{grid-template-columns:1fr}.lh-quote-form{padding:17px}.lh-wide{grid-column:auto}}
