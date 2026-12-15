@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
       const name = title.replace(/\s*[|–-]\s*(linkedin|facebook|instagram|tiktok).*$/i, "").slice(0, 180);
       const sourceKey = canonical(sourceUrl);
       const identity = email ? "email:" + email : sourceKey ? "source:" + sourceKey : "name:" + normalize(name);
-      const hash = await fingerprint("SCLOM|client-request|" + identity);
+      const hash = await fingerprint("SCLOM|" + identity);
       if (seen.has(hash)) { duplicateCount++; continue; }
       seen.add(hash);
       const country = (business.target_countries || []).find((c: string) =>
