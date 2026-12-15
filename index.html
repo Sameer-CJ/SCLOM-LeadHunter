@@ -3,66 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SCLOM LeadHunter — a focused workspace for discovering, reviewing and managing buyer leads.">
-  <title>SCLOM LeadHunter | Buyer Intelligence Workspace</title>
+  <meta name="description" content="LeadHunter helps businesses discover prospects, organize leads and manage multi-channel outreach through agency services and a self-service platform.">
+  <title>LeadHunter | Lead Generation & Multi-Channel Outreach</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4">
   <link rel="stylesheet" href="app.css">
-  <link rel="stylesheet" href="web-theme.css">
+  <link rel="stylesheet" href="web-theme.css">\n  <link rel="stylesheet" href="marketing-v2.css">
   <script type="module" src="app.js?v=sclom-targets-20261208"></script>
 </head>
 <body>
-<section id="landingPage" class="landing-page">
-  <header class="landing-nav">
-    <a class="landing-brand" href="#"><span class="landing-mark">LH</span><span>SCLOM <small>LEADHUNTER</small></span></a>
-    <nav><a href="#platformFeatures">Platform</a><a href="#howItWorks">How it works</a><a href="#workspaces">Workspaces</a></nav>
-    <button id="landingLoginBtn" class="landing-login" type="button">Sign in <span>↗</span></button>
-  </header>
-  <main>
-    <section class="landing-hero">
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i> BUYER INTELLIGENCE WORKSPACE</span>
-        <h1>Find better leads.<br><em>Build better</em> business.</h1>
-        <p>One focused workspace to capture public buyer opportunities, review prospects and manage every conversation across your businesses.</p>
-        <div class="hero-actions"><button id="landingGetStartedBtn" class="hero-primary" type="button">Open your workspace <span>↗</span></button><a class="hero-secondary" href="#platformFeatures">Explore the platform <span>↓</span></a></div>
-        <div class="hero-proof"><span class="proof-avatars"><b>S</b><b>B</b><b>+</b></span><span>Built for focused, human-reviewed outreach</span></div>
-      </div>
-      <div class="hero-visual" aria-label="LeadHunter workspace preview">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-glow"></div>
-        <div class="preview-window">
-          <div class="preview-top"><span class="preview-dots"><i></i><i></i><i></i></span><span>LEADHUNTER / SAMPLE PREVIEW</span><b>•••</b></div>
-          <div class="preview-body">
-            <div class="preview-heading"><div><small>YOUR WORKSPACE</small><strong>Lead overview</strong></div><span class="preview-live"><i></i> PRIVATE</span></div>
-            <div class="preview-stats"><div><small>Saved leads</small><strong>248</strong><span>Across workspaces</span></div><div><small>Needs review</small><strong>36</strong><span>Ready for checking</span></div></div>
-            <div class="preview-chart"><div class="chart-head"><b>Lead activity</b><small>LAST 7 DAYS</small></div><div class="chart-bars"><i style="height:35%"></i><i style="height:58%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:72%"></i></div><div class="chart-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div></div>
-            <div class="preview-lead"><span class="lead-avatar">AC</span><div><b>Acme Clothing Co.</b><small>Public buyer prospect · United States</small></div><em>REVIEW</em></div>
-            <div class="preview-lead"><span class="lead-avatar orange">TF</span><div><b>Textile Form Studio</b><small>Fabric sourcing · United Kingdom</small></div><em>NEW</em></div>
+<section id="landingPage" class="landing-page lh-site">
+  <div class="lh-wrap">
+    <header class="lh-nav">
+      <a class="lh-logo" href="#"><span class="lh-logo-mark">LH</span><span>LeadHunter<small>LEAD GENERATION & OUTREACH</small></span></a>
+      <nav class="lh-navlinks"><a href="#lhPlatform">Platform</a><a href="#lhServices">Services</a><a href="#lhChannels">Channels</a><a href="#lhPricing">Pricing</a><a href="#lhHow">How it works</a></nav>
+      <button id="landingLoginBtn" type="button">Sign in ↗</button>
+    </header>
+    <main>
+      <section class="lh-hero">
+        <div>
+          <span class="lh-eyebrow">LEADS · OUTREACH · BUSINESS GROWTH</span>
+          <h1>Find the right people.<br><em>Start better</em> conversations.</h1>
+          <p>LeadHunter helps businesses discover potential customers, organize qualified prospects and manage outreach across the channels they use every day — with a hands-on agency team and a growing self-service platform.</p>
+          <div class="lh-hero-actions"><button id="landingGetStartedBtn" class="lh-btn" type="button">Explore your workspace ↗</button><a class="lh-btn-secondary" href="#lhHow">See how it works ↓</a></div>
+          <div class="lh-trustline">Built for small businesses, startups, agencies and B2B teams.</div>
+        </div>
+        <div class="lh-preview" aria-label="Illustrative LeadHunter dashboard preview">
+          <div class="lh-preview-top"><span>LH / LEAD WORKSPACE</span><span>ILLUSTRATIVE PREVIEW</span></div>
+          <div class="lh-preview-grid"><div class="lh-preview-stat"><small>Prospects organized</small><strong>01</strong><small>One clear pipeline</small></div><div class="lh-preview-stat"><small>Outreach channels</small><strong>07+</strong><small>Connected workflows</small></div></div>
+          <div class="lh-preview-list">
+            <div class="lh-preview-row"><b class="lh-preview-icon">@</b><span><strong>Email outreach</strong><small>Draft · Review · Track</small></span><i class="lh-tag">EMAIL</i></div>
+            <div class="lh-preview-row"><b class="lh-preview-icon">W</b><span><strong>WhatsApp Business</strong><small>Approved customer messaging</small></span><i class="lh-tag">WHATSAPP</i></div>
+            <div class="lh-preview-row"><b class="lh-preview-icon">in</b><span><strong>B2B prospecting</strong><small>Research · Organize · Follow up</small></span><i class="lh-tag">B2B</i></div>
           </div>
         </div>
-        <div class="float-chip chip-top"><span>✳</span> Human review first</div><div class="float-chip chip-bottom"><span>↗</span> Two business workspaces</div>
-      </div>
-      <div class="hero-bottomline"><span>SCLOM LEADHUNTER</span><span>DISCOVER · REVIEW · CONNECT</span><span>BUILT FOR BUSINESS GROWTH</span></div>
-    </section>
-    <section id="platformFeatures" class="landing-section features-section">
-      <div class="section-kicker">THE PLATFORM</div><div class="section-title-row"><h2>Everything you need to<br><em>move prospects forward.</em></h2><p>From first discovery to the next conversation, keep your lead workflow organized and under your control.</p></div>
-      <div class="feature-grid">
-        <article class="feature-tile feature-main"><span class="feature-number">01 / DISCOVER</span><div class="feature-symbol">⌕</div><h3>Keep discovery organized</h3><p>Record buyer prospects you find through public sources such as LinkedIn, Facebook, TikTok, Instagram, Google and business email listings.</p><span class="tile-link">PUBLIC SOURCES ONLY ↗</span></article>
-        <article class="feature-tile"><span class="feature-number">02 / ORGANIZE</span><div class="feature-symbol">▤</div><h3>Keep every lead in order</h3><p>Save company details, source links, requirements and statuses in a searchable workspace.</p></article>
-        <article class="feature-tile"><span class="feature-number">03 / RESPOND</span><div class="feature-symbol">↩</div><h3>Handle replies with context</h3><p>Keep incoming conversations together and prepare business-specific response drafts.</p></article>
-        <article class="feature-tile"><span class="feature-number">04 / IMPROVE</span><div class="feature-symbol">◫</div><h3>See your progress clearly</h3><p>Review lead activity, outreach outcomes and performance across your assigned workspaces.</p></article>
+      </section>
+    </div>
+    <section id="lhPlatform" class="lh-section lh-section-alt">
+      <div class="lh-wrap"><span class="lh-kicker">ONE PLATFORM · TWO WAYS TO WORK</span><div class="lh-section-head"><h2>Expert support or<br><em>self-service software.</em></h2><p>Choose a managed service where our team does the work, or use the LeadHunter workspace to organize your own lead generation and outreach.</p></div>
+        <div class="lh-grid">
+          <article class="lh-card"><div class="lh-card-mark">01</div><h3>LeadHunter Agency</h3><p>We research prospects, prepare outreach campaigns, manage agreed follow-ups and deliver clear reports for your business.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">02</div><h3>LeadHunter SaaS</h3><p>Discover and organize prospects, manage campaign workflows, save templates and monitor progress from one dashboard.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">03</div><h3>One organized pipeline</h3><p>Keep lead sources, business details, campaign activity and customer responses connected to the right client workspace.</p></article>
+        </div>
       </div>
     </section>
-    <section id="howItWorks" class="landing-section process-section">
-      <div class="section-kicker">A CLEARER WORKFLOW</div><div class="section-title-row"><h2>From search to<br><em>meaningful follow-up.</em></h2><p>LeadHunter keeps the process simple. You stay in control at every step.</p></div>
-      <div class="process-steps"><article><b>01</b><h3>Discover</h3><p>Collect public information and buyer-intent opportunities for human review.</p></article><article><b>02</b><h3>Review</h3><p>Check relevance, source links and contact details before saving.</p></article><article><b>03</b><h3>Connect</h3><p>Prepare a thoughtful message and contact prospects manually.</p></article><article><b>04</b><h3>Track</h3><p>Update lead status and keep conversations organized.</p></article></div>
+    <section id="lhServices" class="lh-section">
+      <div class="lh-wrap"><span class="lh-kicker">WHAT WE DO</span><div class="lh-section-head"><h2>From prospect research<br>to <em>customer outreach.</em></h2><p>Practical services for teams that need a more consistent way to find and connect with potential customers.</p></div>
+        <div class="lh-grid">
+          <article class="lh-card"><div class="lh-card-mark">⌕</div><h3>Business Lead Research</h3><p>Identify relevant companies and potential buyers using public business information and agreed targeting criteria.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">✉</div><h3>Email Campaign Support</h3><p>Prepare personalized email campaigns, organize approved contacts and track delivery and responses through supported providers.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">↗</div><h3>Multi-Channel Outreach</h3><p>Plan channel-specific business outreach using available, authorized tools and human-reviewed messaging.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">▤</div><h3>Lead Database Management</h3><p>Clean, categorize, deduplicate and organize prospect records so teams can act on useful information.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">↩</div><h3>Follow-up Management</h3><p>Keep conversations and next steps organized, with reminders and clear ownership for each prospect.</p></article>
+          <article class="lh-card"><div class="lh-card-mark">▥</div><h3>Campaign Reporting</h3><p>Understand campaign activity with transparent reports covering researched leads, outreach activity and recorded responses.</p></article>
+        </div>
+      </div>
     </section>
-    <section id="workspaces" class="landing-section workspace-section">
-      <div class="section-kicker">BUILT AROUND YOUR BUSINESSES</div><div class="section-title-row"><h2>Two businesses.<br><em>One organized view.</em></h2><p>Keep each company's prospects, replies and performance separated in its own workspace.</p></div>
-      <div class="workspace-tiles"><article><span class="workspace-monogram">SC</span><div><small>OFFICE & WEB SOLUTIONS</small><h3>SCLOM</h3><p>Digital marketing, web development, office support and business services.</p></div><span class="workspace-arrow">↗</span></article><article><span class="workspace-monogram">BI</span><div><small>TEXTILE & GARMENTS</small><h3>Bajwa Industries</h3><p>Knitted fabrics, fleece, rib, jersey and garment buyer opportunities.</p></div><span class="workspace-arrow">↗</span></article></div>
+    <section id="lhChannels" class="lh-section lh-section-alt">
+      <div class="lh-wrap"><span class="lh-kicker">REACH PEOPLE WHERE BUSINESS HAPPENS</span><div class="lh-section-head"><h2>Multi-channel by<br><em>design.</em></h2><p>Choose the channels that make sense for your audience. Actual messaging and automation depend on each platform's approved access and policies.</p></div>
+        <div class="lh-channel-grid">
+          <div class="lh-channel"><b>@</b>Email</div><div class="lh-channel"><b>W</b>WhatsApp</div><div class="lh-channel"><b>f</b>Facebook</div><div class="lh-channel"><b>◎</b>Instagram</div><div class="lh-channel"><b>in</b>LinkedIn</div><div class="lh-channel"><b>♪</b>TikTok</div><div class="lh-channel"><b>◈</b>Discord</div><div class="lh-channel"><b>+</b>More channels</div>
+        </div>
+      </div>
     </section>
-    <section class="landing-cta"><div><span class="section-kicker">YOUR NEXT STEP STARTS HERE</span><h2>Make every lead<br><em>count.</em></h2><p>Sign in to your private LeadHunter workspace and keep your business development moving.</p></div><button id="landingCtaBtn" type="button">Enter LeadHunter <span>↗</span></button></section>
+    <section id="lhHow" class="lh-section">
+      <div class="lh-wrap"><span class="lh-kicker">A SIMPLE, TRANSPARENT PROCESS</span><div class="lh-section-head"><h2>From target audience<br>to <em>measurable activity.</em></h2><p>Clear steps keep the work focused and make it easier to understand what has — and has not — happened.</p></div>
+        <div class="lh-steps">
+          <article class="lh-step"><strong>01</strong><h3>Tell us your goal</h3><p>Define your product, ideal customer, location and target industry.</p></article>
+          <article class="lh-step"><strong>02</strong><h3>Research prospects</h3><p>Find and review relevant public business information and contact sources.</p></article>
+          <article class="lh-step"><strong>03</strong><h3>Choose outreach</h3><p>Prepare relevant messages and use approved channels with appropriate permissions.</p></article>
+          <article class="lh-step"><strong>04</strong><h3>Review results</h3><p>Track activity, replies and next steps in an organized workspace.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="lhPricing" class="lh-section lh-section-alt">
+      <div class="lh-wrap"><span class="lh-kicker">SIMPLE STARTING PACKAGES</span><div class="lh-section-head"><h2>Start small.<br><em>Grow with clarity.</em></h2><p>Illustrative launch packages. Final scope, lead criteria, delivery time and channel availability are confirmed before an order is accepted.</p></div>
+        <div class="lh-grid">
+          <article class="lh-card lh-price-card"><h3>Starter</h3><div class="lh-price">Rs. 5,000 <small>/ campaign</small></div><p>For a focused first prospecting campaign.</p><ul><li>Up to 100 researched prospects</li><li>One target industry</li><li>One selected channel</li><li>Basic activity report</li></ul></article>
+          <article class="lh-card lh-price-card featured"><h3>Growth</h3><div class="lh-price">Rs. 12,000 <small>/ campaign</small></div><p>For businesses ready to test more than one audience segment.</p><ul><li>Up to 300 researched prospects</li><li>Two target segments</li><li>Up to two selected channels</li><li>Campaign management and report</li></ul></article>
+          <article class="lh-card lh-price-card"><h3>Business</h3><div class="lh-price">Rs. 20,000 <small>/ campaign</small></div><p>For broader prospect research and managed outreach.</p><ul><li>Up to 500 researched prospects</li><li>Multiple target segments</li><li>Up to three selected channels</li><li>Follow-up management and report</li></ul></article>
+        </div>
+        <p class="lh-price-note">Prospect counts are research deliverables, not guaranteed replies, sales or customers. Paid messaging, third-party API and advertising costs are separate where applicable.</p>
+      </div>
+    </section>
+    <section class="lh-section"><div class="lh-wrap"><div class="lh-cta"><div><span class="lh-kicker">READY TO BUILD YOUR PIPELINE?</span><h2>Make your next<br><em>connection count.</em></h2><p>Start with a focused lead research project or sign in to explore your existing LeadHunter workspace.</p></div><button id="landingCtaBtn" class="lh-btn" type="button">Get started ↗</button></div></div></section>
+    <footer class="lh-wrap lh-footer"><a class="lh-logo" href="#"><span class="lh-logo-mark">LH</span><span>LeadHunter<small>LEAD GENERATION & OUTREACH</small></span></a><span>Research thoughtfully. Reach responsibly.</span><span>© 2026 LeadHunter</span></footer>
   </main>
-  <footer class="landing-footer"><a class="landing-brand" href="#"><span class="landing-mark">LH</span><span>SCLOM <small>LEADHUNTER</small></span></a><span>Private workspace · Human-reviewed outreach</span><span>© 2026 SCLOM LeadHunter</span></footer>
 </section>
 <section id="authGate" class="auth-gate" hidden>
   <div class="auth-card"><button id="backToHomeBtn" class="back-home" type="button">← Back to home</button>
