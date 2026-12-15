@@ -219,6 +219,7 @@ async function loadAdminUsers(){
   const box=$("adminUserList");box.innerHTML='<p class="empty">Loading users…</p>';
   const {data,error}=await supabase.from("profiles").select("id,email,role,active,created_at").order("created_at",{ascending:true});
   if(error){box.innerHTML='<p class="empty">Could not load accounts. Check the profiles table and RLS policies.</p>';return;}
+  await loadQuoteRequests();
   box.innerHTML=(data||[]).map(user=>{
     const protectedUser=user.role==="admin"||user.id===currentUser.id;
     const disabled=protectedUser?"disabled":"";
@@ -234,6 +235,70 @@ async function loadAdminUsers(){
     </div>`;
   }).join("")||'<p class="empty">No user accounts found.</p>';
 }
+
+document.querySelectorAll("[data-package]").forEach(button=>button.addEventListener("click",()=>{
+  const choice=$("quotePackage");if(choice)choice.value=button.dataset.package;
+  $("lhContact")?.scrollIntoView({behavior:"smooth",block:"start"});
+  $("quoteForm")?.querySelector('[name="full_name"]')?.focus({preventScroll:true});
+}));
+$("quoteForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  const values=Object.fromEntries(new FormData(form).entries());
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true;$("quoteMessage").textContent="Submitting your request…";
+  const {error}=await supabase.from("leadhunter_inquiries").insert({
+    full_name:String(values.full_name||"").trim(),
+    business_name:String(values.business_name||"").trim(),
+    email:String(values.email||"").trim().toLowerCase(),
+    whatsapp:String(values.whatsapp||"").trim(),
+    service:String(values.service||"").trim(),
+    target_country:String(values.target_country||"").trim(),
+    package:String(values.package||"").trim(),
+    requirements:String(values.requirements||"").trim()
+  });
+  submit.disabled=false;
+  if(error){$("quoteMessage").textContent="Could not submit right now. Please email naqvishahvlog@gmail.com. ("+error.message+")";return;}
+  form.reset();$("quoteMessage").textContent="Thank you! Your quote request has been received. We will contact you after reviewing it.";
+});
+$("registerForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("registerEmail").value.trim().toLowerCase();
+  const password=$("registerPassword").value;
+  const fullName=$("registerName").value.trim();
+  const businessName=$("registerBusiness").value.trim();
+  if(password.length<8){authNotice("Password must contain at least 8 characters.",true);return;}
+  authNotice("Creating your client account…");
+  const {data,error}=await supabase.auth.signUp({
+    email,password,
+    options:{data:{full_name:fullName,business_name:businessName,signup_source:"leadhunter_public"},emailRedirectTo:location.origin+location.pathname}
+  });
+  if(error){authNotice(error.message,true);return;}
+  if(data.session){await supabase.auth.signOut();}
+  $("registerForm").reset();
+  authNotice("Registration received. Check your email to verify your address. Workspace access is enabled by the LeadHunter administrator after review.");
+});
+async function loadQuoteRequests(){
+  if(currentProfile?.role!=="admin")return;
+  const box=$("quoteRequestList");if(!box)return;
+  const {data,error}=await supabase.from("leadhunter_inquiries").select("id,full_name,business_name,email,whatsapp,service,target_country,package,requirements,status,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){box.innerHTML='<p class="empty">Quote inbox setup is pending. Run the LeadHunter quote migration in Supabase SQL Editor.</p>';return;}
+  box.innerHTML=(data||[]).map(item=>`
+    <article class="admin-user">
+      <div class="admin-user-info"><strong>${escapeHtml(item.full_name)} · ${escapeHtml(item.package||"Custom")}</strong><small>${escapeHtml(item.business_name||"No business name")} · ${escapeHtml(item.service)} · ${escapeHtml(item.target_country||"Market not specified")}</small><small>${escapeHtml(item.email)} · ${escapeHtml(item.whatsapp)}</small><small>${escapeHtml(item.requirements||"No extra requirements")} · ${escapeHtml(new Date(item.created_at).toLocaleString())}</small></div>
+      <span class="admin-role">${escapeHtml(item.status)}</span>
+      <div class="admin-user-actions"><button data-quote-status="Contacted" data-quote-id="${escapeHtml(item.id)}">Contacted</button><button data-quote-status="Converted" data-quote-id="${escapeHtml(item.id)}">Converted</button><button data-quote-status="Closed" data-quote-id="${escapeHtml(item.id)}">Close</button></div>
+    </article>`).join("")||'<p class="empty">No quote requests received yet.</p>';
+}
+$("quoteRequestList")?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-quote-status]");
+  if(!button||currentProfile?.role!=="admin")return;
+  button.disabled=true;
+  const {error}=await supabase.from("leadhunter_inquiries").update({status:button.dataset.quoteStatus}).eq("id",button.dataset.quoteId);
+  if(error){button.disabled=false;alert("Could not update request: "+error.message);return;}
+  await loadQuoteRequests();
+});
+
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("authEmail").value.trim().toLowerCase();const password=$("authPassword").value;if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Signing in…");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)authNotice(error.message,true);});
 $("adminMagicBtn").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(email!==ADMIN_EMAIL){authNotice("Admin passwordless access is only for the registered owner email.",true);return;}if(!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes("PASTE_")){authNotice("Supabase publishable/anon key is not configured yet.",true);return;}authNotice("Sending secure sign-in link…");const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});authNotice(error?error.message:"Secure login link sent to your administrator email.",!!error);});
 $("setPasswordForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("newAccountPassword").value;if(password.length<8){authNotice("Password must be at least 8 characters.",true);return;}const {error}=await supabase.auth.updateUser({password});if(error){authNotice(error.message,true);return;}history.replaceState(null,"",location.pathname);authNotice("Password saved. Opening your workspace…");const {data}=await supabase.auth.getSession();await activateSession(data.session);});
