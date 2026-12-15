@@ -24,6 +24,20 @@ for all to authenticated using (owner_user_id=auth.uid() or public.is_admin())
 with check (owner_user_id=auth.uid() or public.is_admin());
 grant select,insert,update,delete on public.client_businesses to authenticated;
 
+create or replace function public.protect_client_business_status()
+returns trigger language plpgsql security definer set search_path=public
+as $
+begin
+  if not public.is_admin() and new.status is distinct from old.status then
+    raise exception 'Only LeadHunter administrators can activate, pause or archive a business profile.';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists protect_client_business_status_trigger on public.client_businesses;
+create trigger protect_client_business_status_trigger before update on public.client_businesses
+for each row execute function public.protect_client_business_status();
+
 create table if not exists public.lead_subscriptions (
   id uuid primary key default gen_random_uuid(),
   client_user_id uuid not null references auth.users(id) on delete cascade,
@@ -69,6 +83,7 @@ alter table public.lead_requests enable row level security;
 drop policy if exists "Clients read and create own lead requests" on public.lead_requests;
 create policy "Clients read and create own lead requests" on public.lead_requests
 for select to authenticated using (client_user_id=auth.uid() or public.is_admin());
+drop policy if exists "Clients create requests for own businesses" on public.lead_requests;
 create policy "Clients create requests for own businesses" on public.lead_requests
 for insert to authenticated with check (
   client_user_id=auth.uid() and exists (
@@ -147,8 +162,7 @@ begin
   return changed;
 end;
 $$;
-revoke all on function public.expire_elapsed_lead_subscriptions() from public;
-grant execute on function public.expire_elapsed_lead_subscriptions() to authenticated;
+revoke all on function public.expire_elapsed_lead_subscriptions() from public, authenticated;
 
 comment on table public.client_businesses is 'Client-owned business profiles and targeting context for lead discovery.';
 comment on table public.lead_subscriptions is 'Lead quota packages. Subscription expires at the earlier of quota completion or duration expiry.';
