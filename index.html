@@ -15,7 +15,7 @@
   <div class="lh-wrap">
     <header class="lh-nav">
       <a class="lh-logo" href="#"><span class="lh-logo-mark">LH</span><span>LeadHunter<small>LEAD GENERATION & OUTREACH</small></span></a>
-      <nav class="lh-navlinks"><a href="#lhPlatform">Platform</a><a href="#lhServices">Services</a><a href="#lhChannels">Channels</a><a href="#lhPricing">Pricing</a><a href="#lhHow">How it works</a></nav>
+      <nav class="lh-navlinks"><a href="#lhPlatform">Platform</a><a href="#lhServices">Services</a><a href="#lhChannels">Channels</a><a href="#lhPricing">Pricing</a><a href="#lhHow">How it works</a><a href="#lhContact">Get a Quote</a></nav>
       <button id="landingLoginBtn" type="button">Sign in ↗</button>
     </header>
     <main>
@@ -28,8 +28,8 @@
           <div class="lh-trustline">Built for small businesses, startups, agencies and B2B teams.</div>
         </div>
         <div class="lh-preview" aria-label="Illustrative LeadHunter dashboard preview">
-          <div class="lh-preview-top"><span>LH / LEAD WORKSPACE</span><span>ILLUSTRATIVE PREVIEW</span></div>
-          <div class="lh-preview-grid"><div class="lh-preview-stat"><small>Prospects organized</small><strong>01</strong><small>One clear pipeline</small></div><div class="lh-preview-stat"><small>Outreach channels</small><strong>07+</strong><small>Connected workflows</small></div></div>
+          <div class="lh-preview-top"><span>LH / LEAD WORKSPACE</span><span>DEMO PREVIEW</span></div>
+          <div class="lh-preview-grid"><div class="lh-preview-stat"><small>Leads in workspace</small><strong>128</strong><small>Sample demo data</small></div><div class="lh-preview-stat"><small>Campaigns tracked</small><strong>06</strong><small>Sample demo data</small></div></div>
           <div class="lh-preview-list">
             <div class="lh-preview-row"><b class="lh-preview-icon">@</b><span><strong>Email outreach</strong><small>Draft · Review · Track</small></span><i class="lh-tag">EMAIL</i></div>
             <div class="lh-preview-row"><b class="lh-preview-icon">W</b><span><strong>WhatsApp Business</strong><small>Approved customer messaging</small></span><i class="lh-tag">WHATSAPP</i></div>
@@ -79,33 +79,80 @@
     <section id="lhPricing" class="lh-section lh-section-alt">
       <div class="lh-wrap"><span class="lh-kicker">SIMPLE STARTING PACKAGES</span><div class="lh-section-head"><h2>Start small.<br><em>Grow with clarity.</em></h2><p>Illustrative launch packages. Final scope, lead criteria, delivery time and channel availability are confirmed before an order is accepted.</p></div>
         <div class="lh-grid">
-          <article class="lh-card lh-price-card"><h3>Starter</h3><div class="lh-price">Rs. 5,000 <small>/ campaign</small></div><p>For a focused first prospecting campaign.</p><ul><li>Up to 100 researched prospects</li><li>One target industry</li><li>One selected channel</li><li>Basic activity report</li></ul></article>
-          <article class="lh-card lh-price-card featured"><h3>Growth</h3><div class="lh-price">Rs. 12,000 <small>/ campaign</small></div><p>For businesses ready to test more than one audience segment.</p><ul><li>Up to 300 researched prospects</li><li>Two target segments</li><li>Up to two selected channels</li><li>Campaign management and report</li></ul></article>
-          <article class="lh-card lh-price-card"><h3>Business</h3><div class="lh-price">Rs. 20,000 <small>/ campaign</small></div><p>For broader prospect research and managed outreach.</p><ul><li>Up to 500 researched prospects</li><li>Multiple target segments</li><li>Up to three selected channels</li><li>Follow-up management and report</li></ul></article>
+          <article class="lh-card lh-price-card"><h3>Starter</h3><div class="lh-price">Rs. 5,000 <small>/ campaign</small></div><p>For a focused first prospecting campaign.</p><ul><li>Up to 100 researched prospects</li><li>One target industry</li><li>One selected channel</li><li>Basic activity report</li></ul><button class="lh-order-btn" type="button" data-package="Starter">Order Starter ↗</button></article>
+          <article class="lh-card lh-price-card featured"><h3>Growth</h3><div class="lh-price">Rs. 12,000 <small>/ campaign</small></div><p>For businesses ready to test more than one audience segment.</p><ul><li>Up to 300 researched prospects</li><li>Two target segments</li><li>Up to two selected channels</li><li>Campaign management and report</li></ul><button class="lh-order-btn" type="button" data-package="Growth">Order Growth ↗</button></article>
+          <article class="lh-card lh-price-card"><h3>Business</h3><div class="lh-price">Rs. 20,000 <small>/ campaign</small></div><p>For broader prospect research and managed outreach.</p><ul><li>Up to 500 researched prospects</li><li>Multiple target segments</li><li>Up to three selected channels</li><li>Follow-up management and report</li></ul><button class="lh-order-btn" type="button" data-package="Business">Order Business ↗</button></article>
         </div>
         <p class="lh-price-note">Prospect counts are research deliverables, not guaranteed replies, sales or customers. Paid messaging, third-party API and advertising costs are separate where applicable.</p>
       </div>
     </section>
+    <section id="lhContact" class="lh-section">
+      <div class="lh-wrap">
+        <span class="lh-kicker">CONTACT / GET A QUOTE</span>
+        <div class="lh-section-head"><h2>Tell us what<br><em>you need.</em></h2><p>Share your target market and service requirements. We will review your request and contact you with the next steps.</p></div>
+        <form id="quoteForm" class="lh-quote-form">
+          <label>Full name<input name="full_name" required maxlength="120" placeholder="Your name"></label>
+          <label>Business name<input name="business_name" maxlength="160" placeholder="Company / brand"></label>
+          <label>Email address<input name="email" type="email" required maxlength="180" placeholder="you@example.com"></label>
+          <label>WhatsApp number<input name="whatsapp" required maxlength="40" placeholder="+92..."></label>
+          <label>Service required<select name="service" required><option value="">Choose a service</option><option>Business Lead Research</option><option>Email Campaign Support</option><option>Multi-Channel Outreach</option><option>Lead Database Management</option><option>Follow-up Management</option><option>Campaign Reporting</option><option>LeadHunter SaaS</option><option>Other</option></select></label>
+          <label>Target country / market<input name="target_country" maxlength="120" placeholder="Pakistan, UK, USA..."></label>
+          <label>Selected package<select id="quotePackage" name="package"><option value="">Not selected / Custom</option><option>Starter</option><option>Growth</option><option>Business</option><option>Enterprise / Custom</option></select></label>
+          <label class="lh-wide">Requirements<textarea name="requirements" rows="4" maxlength="3000" placeholder="Tell us your industry, target audience, lead quantity and preferred channels."></textarea></label>
+          <button class="lh-btn lh-wide" type="submit">Submit quote request ↗</button>
+          <p id="quoteMessage" class="lh-form-message lh-wide" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <section id="lhPayment" class="lh-section lh-section-alt">
+      <div class="lh-wrap">
+        <span class="lh-kicker">PAYMENT INFORMATION</span>
+        <div class="lh-section-head"><h2>Simple, clear<br><em>payments.</em></h2><p>Place your order first. We confirm the final scope and amount before you transfer payment.</p></div>
+        <div class="lh-payment-card">
+          <div><h3>Bank transfer · Pakistan</h3><p><strong>Account title:</strong> Syed Sameer Mehdi</p><p><strong>Bank:</strong> Meezan Bank</p><p><strong>Account number:</strong> <span class="lh-account-number">04090115553300</span></p><p class="lh-payment-note">Please submit your transaction reference through WhatsApp or email after payment. Orders are confirmed only after payment is verified.</p></div>
+          <div class="lh-payment-side"><strong>International payments</strong><p>Payoneer receiving details will be added after setup is confirmed.</p><span>Do not send payment before receiving an approved invoice / order confirmation.</span></div>
+        </div>
+      </div>
+    </section>
+    <section id="lhTrust" class="lh-section">
+      <div class="lh-wrap">
+        <span class="lh-kicker">TRUST & TRANSPARENCY</span>
+        <div class="lh-grid">
+          <article class="lh-card"><h3>Who operates LeadHunter?</h3><p>LeadHunter is operated by Syed Sameer Mehdi, based in Faisalabad, Pakistan. We provide lead research and outreach support with clear project scope.</p></article>
+          <article class="lh-card"><h3>Privacy first</h3><p>Client details are used to respond to requests, deliver agreed services and manage accounts. We do not sell customer contact information.</p><p><a href="privacy.html">Read Privacy Policy ↗</a></p></article>
+          <article class="lh-card"><h3>Clear terms</h3><p>Research counts are not guaranteed sales or replies. Scope, delivery, payment and refund terms are confirmed before an order begins.</p><p><a href="terms.html">Read Terms of Service ↗</a></p></article>
+        </div>
+        <p class="lh-contact-line">Contact: <a href="mailto:naqvishahvlog@gmail.com">naqvishahvlog@gmail.com</a></p>
+      </div>
+    </section>
     <section class="lh-section"><div class="lh-wrap"><div class="lh-cta"><div><span class="lh-kicker">READY TO BUILD YOUR PIPELINE?</span><h2>Make your next<br><em>connection count.</em></h2><p>Start with a focused lead research project or sign in to explore your existing LeadHunter workspace.</p></div><button id="landingCtaBtn" class="lh-btn" type="button">Get started ↗</button></div></div></section>
-    <footer class="lh-wrap lh-footer"><a class="lh-logo" href="#"><span class="lh-logo-mark">LH</span><span>LeadHunter<small>LEAD GENERATION & OUTREACH</small></span></a><span>Research thoughtfully. Reach responsibly.</span><span>© 2026 LeadHunter</span></footer>
+    <footer class="lh-wrap lh-footer"><a class="lh-logo" href="#"><span class="lh-logo-mark">LH</span><span>LeadHunter<small>LEAD GENERATION & OUTREACH</small></span></a><span><a href="#lhContact">Contact</a> · <a href="#lhPayment">Payments</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span><span>© 2026 LeadHunter</span></footer>
   </main>
 </section>
 <section id="authGate" class="auth-gate" hidden>
   <div class="auth-card"><button id="backToHomeBtn" class="back-home" type="button">← Back to home</button>
     <div class="brand-icon">LH</div>
     <h1>SCLOM LeadHunter</h1>
-    <p>Private workspace · Invitation only</p>
+    <p>Sign in or create your client account</p>
     <form id="loginForm">
       <label>Email address<input id="authEmail" type="email" value="naqvishahvlog@gmail.com" required autocomplete="email" placeholder="you@example.com"></label>
       <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="Your account password"></label>
       <button class="primary auth-submit" type="submit">Sign in</button>
     </form>
     <button id="adminMagicBtn" class="secondary auth-submit" type="button">Admin passwordless access</button>
+    <form id="registerForm" class="auth-register-form">
+      <h3>New client? Create an account</h3>
+      <label>Full name<input id="registerName" type="text" required maxlength="120" placeholder="Your full name"></label>
+      <label>Business name<input id="registerBusiness" type="text" maxlength="160" placeholder="Your business"></label>
+      <label>Email address<input id="registerEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Create password<input id="registerPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <button class="primary auth-submit" type="submit">Create client account</button>
+    </form>
     <form id="setPasswordForm" hidden>
       <label>Create your account password<input id="newAccountPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></label>
       <button class="primary auth-submit" type="submit">Set password and continue</button>
     </form>
-    <p id="authMessage" class="auth-message" role="status">Only invited users can sign in. New account creation is disabled.</p>
+    <p id="authMessage" class="auth-message" role="status">Sign in or register. New accounts require email verification and administrator approval before workspace access.</p>
   </div>
 </section>
 <section id="brandSplash" class="brand-splash" hidden aria-label="SCLOM LeadHunter loading">
@@ -263,6 +310,7 @@
       <div class="panel-head"><div><h2>Manage user access</h2><p>Only you can invite users or revoke their access.</p></div><span class="live-tag">ADMIN ONLY</span></div>
       <form id="inviteForm" class="invite-form"><label>Invite email address<input id="inviteEmail" type="email" required placeholder="person@example.com"></label><button class="primary" type="submit">Grant access & send invite</button><span id="inviteMessage" class="message" role="status"></span></form>
       <div class="admin-users"><h3>Accounts and permissions</h3><div id="adminUserList"><p class="empty">Loading users…</p></div></div>
+      <div class="admin-users"><h3>Client quote requests</h3><div id="quoteRequestList"><p class="empty">Loading quote requests…</p></div></div>
     </section>
     <section id="featureView" class="panel feature-view" hidden><div class="feature-icon">◌</div><h2 id="featureTitle">Coming soon</h2><p id="featureText">This section is not connected yet.</p><span class="not-ready">NOT CONFIGURED</span></section>
     <footer>SCLOM LeadHunter <span>·</span> Private workspace <span>·</span> Human-reviewed outreach</footer>
