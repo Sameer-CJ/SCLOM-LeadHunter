@@ -26,14 +26,14 @@ grant select,insert,update,delete on public.client_businesses to authenticated;
 
 create or replace function public.protect_client_business_status()
 returns trigger language plpgsql security definer set search_path=public
-as $
+as $$
 begin
   if not public.is_admin() and new.status is distinct from old.status then
     raise exception 'Only LeadHunter administrators can activate, pause or archive a business profile.';
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists protect_client_business_status_trigger on public.client_businesses;
 create trigger protect_client_business_status_trigger before update on public.client_businesses
 for each row execute function public.protect_client_business_status();
@@ -104,7 +104,7 @@ create index if not exists leads_subscription_delivery_idx on public.leads(subsc
 create or replace function public.admin_activate_lead_subscription(p_subscription_id uuid)
 returns public.lead_subscriptions
 language plpgsql security definer set search_path=public
-as $$
+as $$$
 declare s public.lead_subscriptions;
 begin
   if not public.is_admin() then raise exception 'Only an administrator can verify payment and activate a subscription.'; end if;
@@ -124,7 +124,7 @@ grant execute on function public.admin_activate_lead_subscription(uuid) to authe
 create or replace function public.admin_deliver_lead(p_lead_id uuid,p_subscription_id uuid,p_business_id uuid)
 returns public.leads
 language plpgsql security definer set search_path=public
-as $$
+as $$$
 declare s public.lead_subscriptions; l public.leads; b public.client_businesses;
 begin
   if not public.is_admin() then raise exception 'Only an administrator can deliver leads to a client.'; end if;
@@ -153,7 +153,7 @@ grant execute on function public.admin_deliver_lead(uuid,uuid,uuid) to authentic
 
 create or replace function public.expire_elapsed_lead_subscriptions()
 returns integer language plpgsql security definer set search_path=public
-as $$
+as $$$
 declare changed integer;
 begin
   update public.lead_subscriptions set status='Expired',updated_at=now()
