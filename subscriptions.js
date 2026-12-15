@@ -81,7 +81,7 @@ export function initLeadSubscriptions({supabase,getContext}){
       </section>
       ${admin?'<section class="ls-card"><h3>Set subscription price</h3><form id="lsPriceForm" class="ls-form"><label>Pending subscription<select name="subscription_id" required><option value="">Choose subscription</option>'+subscriptions.filter(x=>["Pending Payment","Pending Activation"].includes(x.status)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.package_name)+' · '+esc(x.client_user_id)+'</option>').join("")+'</select></label><label>Agreed amount<input name="amount" type="number" min="1" step="0.01" required placeholder="Enter agreed price"></label><button class="primary ls-wide" type="submit">Save subscription price</button></form></section>':""}
       <section class="ls-card"><h3>${admin?"All lead requests":"Your lead requests"}</h3>
-        ${ownRequests.length?ownRequests.map(q=>{const b=businesses.find(x=>x.id===q.business_id);return `<article class="ls-row"><div><strong>${esc(b?.business_name||"Business")} · ${q.requested_leads} requested</strong><small>${esc(JSON.stringify(q.targeting||{}))}</small></div><div>${statusPill(q.status)} ${admin&&q.status==="Submitted"?`<button data-request-status="Approved" data-id="${esc(q.id)}">Approve</button><button data-request-status="Rejected" data-id="${esc(q.id)}">Reject</button>`:""}</div></article>`}).join(""):'<p class="ls-empty">No lead requests submitted yet.</p>'}
+        ${ownRequests.length?ownRequests.map(q=>{const b=businesses.find(x=>x.id===q.business_id);return `<article class="ls-row"><div><strong>${esc(b?.business_name||"Business")} · ${q.requested_leads} requested</strong><small>${esc(JSON.stringify(q.targeting||{}))}</small></div><div>${statusPill(q.status)} ${admin&&q.status==="Submitted"?`<button data-request-status="Approved" data-id="${esc(q.id)}">Approve</button><button data-request-status="Rejected" data-id="${esc(q.id)}">Reject</button>`:""} ${admin&&q.status==="Approved"?`<button data-run-discovery="${esc(q.id)}">Run targeted discovery</button>`:""}</div></article>`}).join(""):'<p class="ls-empty">No lead requests submitted yet.</p>'}
       </section>
       ${admin?`<section class="ls-card"><h3>Deliver a verified lead</h3><p>Only assign a reviewed, unique lead to an active subscription.</p><form id="lsDeliverForm" class="ls-form">
         <label>Lead<select name="lead_id" required><option value="">Choose an unassigned lead</option>${allLeads.map(l=>`<option value="${esc(l.id)}">${esc(l.business_name)} · ${esc(l.workspace)} · ${esc(l.status)}</option>`).join("")}</select></label>
@@ -141,6 +141,14 @@ export function initLeadSubscriptions({supabase,getContext}){
     if(b.dataset.requestStatus){
       const {error}=await supabase.from("lead_requests").update({status:b.dataset.requestStatus}).eq("id",b.dataset.id);
       if(error){alert(error.message);return;}await show();
+    }
+    if(b.dataset.runDiscovery){
+      if(!confirm("Run targeted web discovery for this approved client request?"))return;
+      b.disabled=true;b.textContent="Searching…";
+      const {data,error}=await supabase.functions.invoke("client-lead-discovery",{body:{request_id:b.dataset.runDiscovery}});
+      if(error){alert(error.message||"Discovery function failed.");await show();return;}
+      alert("Discovery finished. "+(data?.inserted_count??0)+" new leads saved for admin review. "+(data?.duplicate_count??0)+" duplicates skipped.");
+      await show();
     }
   });
   async function show(){
