@@ -169,6 +169,7 @@
       <button class="nav-link active" data-nav="Dashboard"><span>▦</span>Dashboard</button>
       <button class="nav-link" data-nav="Businesses"><span>▣</span>Businesses</button>
       <button class="nav-link" data-nav="Reply Inbox"><span>↩</span>Reply Inbox</button>
+      <button class="nav-link" data-nav="Corporate Projects"><span>▣</span>Corporate Projects</button>
       <button class="nav-link" data-nav="Admin Access" id="adminNav" hidden><span>♙</span>Admin Access</button>
       <button class="nav-link" data-nav="AI Reply Prompts"><span>✳</span>AI Reply Prompts <em>Setup</em></button>
       <p class="nav-label">LEAD SOURCES</p>
@@ -306,6 +307,29 @@
         </form>
       </div>
       <div class="panel-inner"><div class="panel-head"><div><h3>Conversation history</h3><p>Replies are separated automatically by SCLOM and Bajwa Industries.</p></div><span id="replyInboxCount" class="live-tag">0 REPLIES</span></div><div id="replyInboxList" class="lead-list"><p class="empty">No incoming replies saved yet.</p></div></div>
+    </section>
+    <section id="corporateProjectsView" class="panel corporate-view" hidden>
+      <div class="panel-head"><div><h2>Corporate Services Workspace</h2><p>Projects, social content, approvals, deliverables, payment progress and performance reports.</p></div><span class="live-tag">CLIENT PORTAL</span></div>
+      <div id="corporateMessage" class="corp-message" role="status"></div>
+      <form id="corporateProjectForm" class="corp-create-form" hidden>
+        <div class="corp-form-heading"><div><h3>Create a client project</h3><p>Only active client accounts can be assigned. Do not enter passwords or private login details here.</p></div><span class="corp-admin-label">ADMIN ONLY</span></div>
+        <label>Client account<select id="corporateClientUser" name="client_user_id" required><option value="">Loading client accounts…</option></select></label>
+        <label>Business / brand<input name="business_name" required maxlength="160" placeholder="Client business name"></label>
+        <label>Project name<input name="project_name" required maxlength="180" placeholder="e.g. Monthly Social Media Management"></label>
+        <label>Services (comma separated)<input name="service_scope" placeholder="Social media marketing, Graphic design, YouTube management"></label>
+        <label>Billing model<select name="billing_model" required><option>Monthly</option><option>Per Project</option><option>Both</option></select></label>
+        <label>Deliverable target<input name="deliverable_target" type="number" min="0" max="10000" value="0"></label>
+        <label>Start date<input name="starts_on" type="date"></label>
+        <label>Due date<input name="due_on" type="date"></label>
+        <label>Project status<select name="project_status"><option>Planning</option><option>Active</option><option>On Hold</option><option>Completed</option><option>Cancelled</option></select></label>
+        <label>Agreed amount<input name="agreed_amount" type="number" min="0" step="0.01" value="0"></label>
+        <label>Currency<select name="currency"><option>PKR</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>
+        <label>Advance amount<input name="advance_amount" type="number" min="0" step="0.01" value="0"></label>
+        <label>Payment status<select name="payment_status"><option>Awaiting Payment</option><option>Advance Due</option><option>Partially Paid</option><option>Paid</option><option>Overdue</option></select></label>
+        <label class="corp-wide">Internal notes (admin only)<textarea name="internal_notes" rows="2" maxlength="3000" placeholder="Internal project notes"></textarea></label>
+        <button class="primary corp-wide" type="submit">Create & assign project</button>
+      </form>
+      <div id="corporateProjectList" class="corp-project-list"><p class="empty">Your projects will appear here.</p></div>
     </section>
     <section id="adminView" class="panel admin-view" hidden>
       <div class="panel-head"><div><h2>Manage user access</h2><p>Only you can invite users or revoke their access.</p></div><span class="live-tag">ADMIN ONLY</span></div>
