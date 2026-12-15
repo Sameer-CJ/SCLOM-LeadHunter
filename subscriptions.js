@@ -117,23 +117,24 @@ export function initLeadSubscriptions({supabase,getContext}){
       if(error){$("lsDeliverMsg").textContent=error.message;return;}
       await show();
     });
-    $("leadSubscriptionView")?.addEventListener("click",async e=>{
-      const b=e.target.closest("button");if(!b)return;
-      if(b.dataset.businessStatus){
-        const {error}=await supabase.from("client_businesses").update({status:b.dataset.businessStatus}).eq("id",b.dataset.id);
-        if(error){alert(error.message);return;}await show();
-      }
-      if(b.dataset.subActivate){
-        if(!confirm("Confirm you have received and verified this client's payment?"))return;
-        const {error}=await supabase.rpc("admin_activate_lead_subscription",{p_subscription_id:b.dataset.subActivate});
-        if(error){alert(error.message);return;}await show();
-      }
-      if(b.dataset.requestStatus){
-        const {error}=await supabase.from("lead_requests").update({status:b.dataset.requestStatus}).eq("id",b.dataset.id);
-        if(error){alert(error.message);return;}await show();
-      }
-    },{once:true});
+
   }
+  $("leadSubscriptionView")?.addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b||!isAdmin())return;
+    if(b.dataset.businessStatus){
+      const {error}=await supabase.from("client_businesses").update({status:b.dataset.businessStatus}).eq("id",b.dataset.id);
+      if(error){alert(error.message);return;}await show();
+    }
+    if(b.dataset.subActivate){
+      if(!confirm("Confirm you have received and verified this client's payment?"))return;
+      const {error}=await supabase.rpc("admin_activate_lead_subscription",{p_subscription_id:b.dataset.subActivate});
+      if(error){alert(error.message);return;}await show();
+    }
+    if(b.dataset.requestStatus){
+      const {error}=await supabase.from("lead_requests").update({status:b.dataset.requestStatus}).eq("id",b.dataset.id);
+      if(error){alert(error.message);return;}await show();
+    }
+  });
   async function show(){
     const root=$("leadSubscriptionView");if(!root)return;
     root.innerHTML='<section class="ls-card">Loading subscription workspace…</section>';
