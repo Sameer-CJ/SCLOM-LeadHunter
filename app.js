@@ -171,6 +171,10 @@ $("leadForm").addEventListener("submit",saveLead);$("leadList").addEventListener
 
 function applyWorkspaceAccess(){
   const isAdmin=currentProfile?.role==="admin";
+  const clientWorkspaceButton=document.querySelector('[data-workspace="BAJWA"]');
+  const workspaceCaption=document.querySelector(".workspace-switch>span");
+  if(clientWorkspaceButton)clientWorkspaceButton.textContent=isAdmin?"Bajwa Industries":"Client workspace";
+  if(workspaceCaption)workspaceCaption.textContent=isAdmin?"Business workspace":"Your workspace";
   document.querySelectorAll('[data-workspace="SCLOM"], [data-workspace-access="SCLOM"]').forEach(node=>{node.hidden=!isAdmin;});
   document.querySelectorAll('[data-workspace="BAJWA"], [data-workspace-access="BAJWA"]').forEach(node=>{node.hidden=false;});
   document.querySelectorAll("[data-workspace]").forEach(node=>node.classList.toggle("active",node.dataset.workspace===activeWorkspace));
@@ -180,6 +184,7 @@ function showAuth(text){$("brandSplash").hidden=true;$("appShell").hidden=true;$
 function openLogin(){ $("landingPage").hidden=true; $("authGate").hidden=false; $("authEmail").focus(); }
 $("landingLoginBtn").addEventListener("click",openLogin);
 $("landingGetStartedBtn").addEventListener("click",openLogin);
+$("previewLoginBtn")?.addEventListener("click",openLogin);
 $("landingCtaBtn").addEventListener("click",openLogin);
 $("backToHomeBtn").addEventListener("click",()=>{ $("authGate").hidden=true; $("landingPage").hidden=false; });
 function showBrandSplash(){
