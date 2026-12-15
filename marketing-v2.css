@@ -90,3 +90,5 @@
 .lh-contact-line{margin-top:22px;font-size:12px;color:#6e665a}
 .lh-site a{color:#a9431d}
 @media(max-width:600px){.lh-quote-form,.lh-payment-card{grid-template-columns:1fr}.lh-quote-form{padding:17px}.lh-wide{grid-column:auto}}
+
+.lh-preview-open{display:block;width:100%;margin:12px 0 0;padding:10px;border:1px solid #ded5c8;border-radius:8px;background:#f8e8dd;color:#9b492b;font-size:10px;font-weight:850;cursor:pointer}
