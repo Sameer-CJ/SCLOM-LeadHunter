@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { initReplyInbox, showReplyInbox } from "./reply-inbox.js";
 import { initCorporateProjects } from "./corporate-projects.js";
-import { initLeadSubscriptions } from "./subscriptions.js?v=20261215-final";
+import { initLeadSubscriptions } from "./subscriptions.js?v=20261215-client-discovery";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_EMAIL } from "./supabase-config.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
