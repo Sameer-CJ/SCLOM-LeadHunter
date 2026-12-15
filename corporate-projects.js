@@ -99,14 +99,18 @@ export function initCorporateProjects({supabase,getContext}){
       const title=prompt("Deliverable title (e.g. Instagram Reel 01):");if(!title?.trim())return;
       const type=prompt("Type: Video, Reel, Short, Graphic, Poster, Brand Asset, Campaign or Other","Reel")||"Reel";
       const platform=prompt("Platform: Instagram, Facebook, YouTube, TikTok, LinkedIn or Other","Instagram")||"Instagram";
+      const allowedTypes=["Video","Reel","Short","Graphic","Poster","Brand Asset","Campaign","Other"];
+      const allowedPlatforms=["Instagram","Facebook","YouTube","TikTok","LinkedIn","Other"];
+      if(!allowedTypes.includes(type)||!allowedPlatforms.includes(platform)){setMessage("Choose a valid deliverable type and platform.",true);return;}
       const due=prompt("Due date (YYYY-MM-DD), optional:","");
-      const {error}=await supabase.from("project_deliverables").insert({project_id:project.id,title:title.trim(),deliverable_type:type,platform,due_on:due||null});
+      const {error}=await supabase.from("project_deliverables").insert({project_id:project.id,title:title.trim(),deliverable_type:type,platform,due_on:/^\\d{4}-\\d{2}-\\d{2}$/.test(due||"")?due||null:null});
       if(error){setMessage("Could not add deliverable: "+error.message,true);return;}await load();return;
     }
     const edit=e.target.closest("[data-edit-deliverable]");
     if(edit&&isAdmin()){
       const d=deliverables.find(x=>x.id===edit.dataset.editDeliverable);if(!d)return;
       const status=prompt("Status: Pending, In Production, In Review, Revision Requested, Approved, Published / Delivered",d.status);if(status===null)return;
+      if(!["Pending","In Production","In Review","Revision Requested","Approved","Published / Delivered"].includes(status)){setMessage("Invalid deliverable status.",true);return;}
       const preview=prompt("Preview URL (https://...) — leave blank to clear:",d.preview_url||"");if(preview===null)return;
       const final=prompt("Final file URL (https://...) — leave blank to clear:",d.final_url||"");if(final===null)return;
       const views=prompt("Views (blank = not reported):",d.views??"");if(views===null)return;
@@ -114,6 +118,8 @@ export function initCorporateProjects({supabase,getContext}){
       const engagements=prompt("Engagements (blank = not reported):",d.engagements??"");if(engagements===null)return;
       const clicks=prompt("Clicks (blank = not reported):",d.clicks??"");if(clicks===null)return;
       const source=prompt("Metrics source: Not reported, Platform analytics, Client supplied, Manually verified",d.metrics_source||"Not reported");if(source===null)return;
+      const numbers=[views,reach,engagements,clicks].filter(x=>x!=="");
+      if(numbers.some(x=>!/^\\d+$/.test(x))||!["Not reported","Platform analytics","Client supplied","Manually verified"].includes(source)){setMessage("Enter non-negative whole-number metrics and a valid source.",true);return;}
       const {error}=await supabase.from("project_deliverables").update({status,preview_url:safeLink(preview),final_url:safeLink(final),views:views===""?null:Number(views),reach:reach===""?null:Number(reach),engagements:engagements===""?null:Number(engagements),clicks:clicks===""?null:Number(clicks),metrics_source:source,metrics_updated_at:source==="Not reported"?null:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",d.id);
       if(error){setMessage("Could not update deliverable: "+error.message,true);return;}await load();return;
     }
