@@ -34,3 +34,71 @@
 
 /* Admin user management actions */
 .admin-user{align-items:flex-start;flex-wrap:wrap}.admin-user-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.admin-user-actions button.delete-user{color:#ff9999;border-color:#593030}.admin-user-actions button:hover:not(:disabled){border-color:var(--lime)}@media(max-width:700px){.admin-user{align-items:flex-start}.admin-user-actions{width:100%;justify-content:flex-start}}
+
+
+/* Corporate client projects — LeadHunter orange / cream / ink */
+.corporate-view{margin-top:4px}
+.corp-message{font-size:10px;color:#b7ed3b;margin:0 0 12px;min-height:0}
+.corp-message.is-error{color:#ff9999}
+.corp-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:17px;margin:0 0 18px;background:#111;border:1px solid #34302b;border-radius:9px}
+.corp-form-heading{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.corp-form-heading h3{margin:0;font-size:13px}
+.corp-form-heading p{margin:4px 0 0;color:#999;font-size:10px}
+.corp-admin-label,.corp-eyebrow{font-size:8px;letter-spacing:1px;color:#e8794d}
+.corp-create-form label{font-size:10px;color:#c7bfb4}
+.corp-create-form input,.corp-create-form select,.corp-create-form textarea{background:#090909;border-color:#38332d;color:#f3eee3;padding:10px;font-size:11px}
+.corp-create-form input:focus,.corp-create-form select:focus,.corp-create-form textarea:focus{border-color:#d9541e}
+.corp-wide{grid-column:1/-1}
+.corp-create-form button{background:#d9541e;border-color:#d9541e;color:white}
+.corp-project-list{display:grid;gap:13px}
+.corp-project-card{background:#090909;border:1px solid #302b25;border-radius:9px;padding:16px;min-width:0}
+.corp-project-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.corp-project-head h3{font-size:15px;margin:4px 0}
+.corp-project-head p{font-size:10px;color:#999;margin:0}
+.corp-status{display:inline-block;white-space:nowrap;border:1px solid #544034;border-radius:20px;padding:4px 8px;color:#e8794d;font-size:8px}
+.corp-status.active,.corp-status.approved,.corp-status.published-delivered{color:#b7ed3b;border-color:#46572c}
+.corp-status.completed{color:#b7ed3b;border-color:#46572c}
+.corp-status.on-hold,.corp-status.revision-requested,.corp-status.overdue{color:#ffb17f;border-color:#70452f}
+.corp-project-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 8px}
+.corp-project-stats>div{background:#141414;border:1px solid #292929;border-radius:6px;padding:9px}
+.corp-project-stats strong,.corp-project-stats small{display:block}
+.corp-project-stats strong{font-size:18px}
+.corp-project-stats small{font-size:8px;color:#888}
+.corp-progress{height:5px;background:#26221e;border-radius:8px;overflow:hidden}
+.corp-progress span{display:block;height:100%;background:#d9541e;border-radius:8px}
+.corp-project-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:11px;color:#999;font-size:9px}
+.corp-project-meta strong{color:#f3eee3;margin-left:auto}
+.corp-internal-note{font-size:9px;color:#d9a48d}
+.corp-deliverables,.corp-reports{border-top:1px solid #28231f;margin-top:14px;padding-top:12px}
+.corp-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.corp-subhead h4,.corp-reports h4{font-size:11px;margin:0}
+.corp-subhead button,.corp-admin-tools button{background:#171310;border:1px solid #59402f;color:#f0a17f;border-radius:5px;padding:6px 9px;font-size:9px}
+.corp-muted{font-size:10px;color:#777}
+.corp-deliverable{background:#111;border:1px solid #292929;border-radius:7px;padding:12px;margin-top:9px}
+.corp-deliverable-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.corp-deliverable-head strong,.corp-deliverable-head small{display:block}
+.corp-deliverable-head strong{font-size:10px}
+.corp-deliverable-head small,.corp-source{font-size:8px;color:#888;margin-top:4px}
+.corp-copy,.corp-feedback{font-size:9px;color:#bbb;white-space:pre-wrap}
+.corp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.corp-links a{font-size:9px;color:#e8794d;text-decoration:none}
+.corp-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.corp-metrics span{font-size:8px;color:#888;background:#181818;padding:7px;border-radius:4px}
+.corp-metrics b{display:block;color:#eee;font-size:12px}
+.corp-approval-form{border-top:1px solid #2a2622;margin-top:10px;padding-top:10px}
+.corp-approval-form label{font-size:9px}
+.corp-approval-form textarea{width:100%;background:#090909;border:1px solid #38332d;color:#eee;border-radius:5px;padding:9px;font:inherit}
+.corp-approval-form>div{display:flex;gap:7px}
+.corp-approval-form button{background:#d9541e;border:1px solid #d9541e;color:white;border-radius:5px;padding:7px 10px;font-size:9px}
+.corp-approval-form button.corp-revision{background:#171310;border-color:#59402f;color:#f0a17f}
+.corp-admin-tools{display:flex;gap:7px;margin-top:10px}
+.corp-reports article{border-top:1px solid #262626;padding:8px 0}
+.corp-reports article strong{font-size:9px}
+.corp-reports article p{font-size:9px;color:#bbb;white-space:pre-wrap;margin:4px 0}
+.corp-history{margin-top:12px;color:#bbb;font-size:9px}
+.corp-history summary{cursor:pointer;color:#e8794d}
+.corp-history p{border-top:1px solid #252525;padding:7px 0;margin:0}
+.corp-history small{display:block;color:#777}
+.corp-empty{text-align:center;padding:35px 12px;border:1px dashed #3a332c;border-radius:8px;color:#eee}
+.corp-empty p{font-size:10px;color:#888}
+@media(max-width:650px){.corp-create-form{grid-template-columns:1fr;padding:12px}.corp-wide,.corp-form-heading{grid-column:auto}.corp-project-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-project-meta strong{margin-left:0;width:100%}.corp-project-head{flex-direction:column}}
