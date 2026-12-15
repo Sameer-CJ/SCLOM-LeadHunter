@@ -79,6 +79,7 @@ export function initLeadSubscriptions({supabase,getContext}){
       <section class="ls-card"><h3>${admin?"All subscriptions":"Your subscriptions"}</h3>
         ${ownSubs.length?ownSubs.map(s=>`<article class="ls-row"><div><strong>${esc(s.package_name)} · ${s.leads_delivered}/${s.lead_limit} leads</strong><small>${esc(s.client_user_id)} · ${esc(s.payment_reference||"No payment reference")} · ${s.expires_at?"Expires "+new Date(s.expires_at).toLocaleDateString():"Not activated"} · ${esc(s.currency)} ${Number(s.amount||0).toLocaleString()}</small></div><div>${statusPill(s.status)} ${admin&&["Pending Payment","Pending Activation"].includes(s.status)?`<button data-sub-activate="${esc(s.id)}">Verify & Activate</button>`:""}</div></article>`).join(""):'<p class="ls-empty">No subscriptions found.</p>'}
       </section>
+      ${admin?'<section class="ls-card"><h3>Set subscription price</h3><form id="lsPriceForm" class="ls-form"><label>Pending subscription<select name="subscription_id" required><option value="">Choose subscription</option>'+subscriptions.filter(x=>["Pending Payment","Pending Activation"].includes(x.status)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.package_name)+' · '+esc(x.client_user_id)+'</option>').join("")+'</select></label><label>Agreed amount<input name="amount" type="number" min="1" step="0.01" required placeholder="Enter agreed price"></label><button class="primary ls-wide" type="submit">Save subscription price</button></form></section>':""}
       <section class="ls-card"><h3>${admin?"All lead requests":"Your lead requests"}</h3>
         ${ownRequests.length?ownRequests.map(q=>{const b=businesses.find(x=>x.id===q.business_id);return `<article class="ls-row"><div><strong>${esc(b?.business_name||"Business")} · ${q.requested_leads} requested</strong><small>${esc(JSON.stringify(q.targeting||{}))}</small></div><div>${statusPill(q.status)} ${admin&&q.status==="Submitted"?`<button data-request-status="Approved" data-id="${esc(q.id)}">Approve</button><button data-request-status="Rejected" data-id="${esc(q.id)}">Reject</button>`:""}</div></article>`}).join(""):'<p class="ls-empty">No lead requests submitted yet.</p>'}
       </section>
@@ -106,8 +107,8 @@ export function initLeadSubscriptions({supabase,getContext}){
       await show();
     });
     $("lsRequestForm")?.addEventListener("submit",async e=>{
-      e.preventDefault();const f=new FormData(e.currentTarget);
-      const {error}=await supabase.from("lead_requests").insert({business_id:String(f.get("business_id")),client_user_id:getContext().user.id,subscription_id:String(f.get("subscription_id")||"")||null,requested_leads:Number(f.get("requested_leads")),targeting:{countries:String(f.get("countries")||""),buyers:String(f.get("buyers")||""),platforms:String(f.get("platforms")||""),instructions:String(f.get("instructions")||"")},status:"Submitted"});
+      e.preventDefault();const f=new FormData(e.currentTarget),sid=String(f.get("subscription_id")),sub=subscriptions.find(x=>x.id===sid&&x.client_user_id===getContext().user.id&&x.status==="Active"),count=Number(f.get("requested_leads"));if(!sub){$("lsRequestMsg").textContent="Choose an active subscription first.";return;}if(count<1||count>(sub.lead_limit-sub.leads_delivered)){$("lsRequestMsg").textContent="Requested leads exceed your remaining quota.";return;}
+      const {error}=await supabase.from("lead_requests").insert({business_id:String(f.get("business_id")),client_user_id:getContext().user.id,subscription_id:sid,requested_leads:count,targeting:{countries:String(f.get("countries")||""),buyers:String(f.get("buyers")||""),platforms:String(f.get("platforms")||""),instructions:String(f.get("instructions")||"")},status:"Submitted"});
       if(error){$("lsRequestMsg").textContent=error.message;return;}
       await show();
     });
@@ -119,6 +120,13 @@ export function initLeadSubscriptions({supabase,getContext}){
     });
 
   }
+  $("leadSubscriptionView")?.addEventListener("submit",async e=>{
+    const form=e.target.closest("#lsPriceForm");if(!form||!isAdmin())return;
+    e.preventDefault();const f=new FormData(form),amount=Number(f.get("amount")),id=String(f.get("subscription_id"));
+    if(!Number.isFinite(amount)||amount<=0){alert("Enter an amount greater than zero.");return;}
+    const {error}=await supabase.from("lead_subscriptions").update({amount}).eq("id",id);
+    if(error){alert(error.message);return;}await show();
+  });
   $("leadSubscriptionView")?.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b||!isAdmin())return;
     if(b.dataset.businessStatus){
