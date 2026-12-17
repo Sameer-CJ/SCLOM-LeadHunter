@@ -197,7 +197,7 @@ async function tavilySearch(query:string,domains:string[]) {
     method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
       api_key:TAVILY_API_KEY,query,topic:"general",search_depth:"basic",
-      max_results:10,include_answer:false,include_raw_content:false,
+      max_results:20,include_answer:false,include_raw_content:false,
       ...(domains.length?{include_domains:domains}:{})
     })
   });
