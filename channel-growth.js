@@ -156,6 +156,38 @@ export function initChannelGrowth({supabase,getContext}) {
   }
 
   searchLinks();
+  let seoApproved=false;
+  const seoFields=["seoFinalTitle","seoFinalDescription","seoFinalTags","seoFinalHashtags","seoThumbnail"];
+  function setSeoApproval(value){
+    seoApproved=value;
+    $("seoCopyBtn").disabled=!value;
+    $("seoApprovalMessage").textContent=value?"Approved by you. You can now copy the package and apply it manually in YouTube Studio.":"Nothing is approved yet. Review every field before approval.";
+  }
+  $("growthSeoBriefForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const brief={
+      topic:$("seoTopic").value.trim(),keyword:$("seoKeyword").value.trim(),
+      language:$("seoLanguage").value,format:$("seoFormat").value,
+      summary:$("seoSummary").value.trim()
+    };
+    const prompt="Act as a careful YouTube SEO strategist for my horror-story channel @naqvig72-sc. Target viewers: Pakistan, India and worldwide Urdu/Hindi horror audiences. Create a truthful, non-spammy SEO package for this video.\nVideo topic: "+brief.topic+"\nPrimary keyword researched in vidIQ: "+brief.keyword+"\nLanguage: "+brief.language+"\nFormat: "+brief.format+"\nStory summary: "+brief.summary+"\nReturn: 3 natural title options (each max 100 characters), one compelling accurate description with a strong first two lines, a concise set of relevant tags, 3-5 relevant hashtags, 2 thumbnail text/concept ideas, and one opening hook. Do not keyword-stuff, invent story facts, promise views, or use misleading clickbait. Explain which title best matches the keyword and audience. Keep metadata appropriate to the actual story.";
+    try{await navigator.clipboard.writeText(prompt);$("seoMessage").textContent="SEO brief copied. Paste it into ChatGPT, review the suggestions, then paste your chosen metadata into the fields below.";setSeoApproval(false);}
+    catch{$("seoMessage").textContent="Clipboard access blocked. Select and copy this prompt from the brief using the copy-enabled text area if needed.";}
+  });
+  seoFields.forEach(id=>$(id).addEventListener("input",()=>setSeoApproval(false)));
+  $("seoApproveBtn").addEventListener("click",()=>{
+    if(!$("seoFinalTitle").value.trim()||!$("seoFinalDescription").value.trim()){
+      $("seoApprovalMessage").textContent="Add at least a title and description before approval.";return;
+    }
+    if($("seoFinalTitle").value.trim().length>100){$("seoApprovalMessage").textContent="YouTube titles must be 100 characters or fewer.";return;}
+    setSeoApproval(true);
+  });
+  $("seoCopyBtn").addEventListener("click",async()=>{
+    if(!seoApproved)return;
+    const packageText="TITLE\n"+$("seoFinalTitle").value.trim()+"\n\nDESCRIPTION\n"+$("seoFinalDescription").value.trim()+"\n\nTAGS\n"+$("seoFinalTags").value.trim()+"\n\nHASHTAGS\n"+$("seoFinalHashtags").value.trim()+"\n\nTHUMBNAIL CONCEPT\n"+$("seoThumbnail").value.trim();
+    try{await navigator.clipboard.writeText(packageText);$("seoApprovalMessage").textContent="Approved SEO package copied. Open YouTube Studio and paste the fields into the matching video details.";}
+    catch{$("seoApprovalMessage").textContent="Clipboard unavailable in this browser. Copy each reviewed field manually.";}
+  });
   $("growthProfileForm").addEventListener("submit",saveProfile);
   $("growthLeadForm").addEventListener("submit",addLead);
   $("growthLeadList").addEventListener("change",e=>{const el=e.target.closest("[data-growth-status]");if(el)updateStatus(el.dataset.growthStatus,el.value);});
