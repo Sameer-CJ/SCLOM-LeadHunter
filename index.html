@@ -7,7 +7,9 @@
   <title>LeadHunter | Lead Generation & Multi-Channel Outreach</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4">
   <link rel="stylesheet" href="app.css">
-  <link rel="stylesheet" href="web-theme.css">\n  <link rel="stylesheet" href="marketing-v2.css">
+  <link rel="stylesheet" href="web-theme.css">
+  <link rel="stylesheet" href="channel-growth.css">
+  <link rel="stylesheet" href="marketing-v2.css">
   <script type="module" src="app.js?v=client-discovery-20261215"></script>
 </head>
 <body>
@@ -169,6 +171,7 @@
       <button class="nav-link active" data-nav="Dashboard"><span>▦</span>Dashboard</button>
       <button class="nav-link" data-nav="Businesses"><span>▣</span>Businesses</button>
       <button class="nav-link" data-nav="Lead Plans"><span>◈</span>Lead Plans</button>
+      <button class="nav-link" data-nav="My Channel Growth"><span>▶</span>My Channel Growth</button>
       <button class="nav-link" data-nav="Reply Inbox"><span>↩</span>Reply Inbox</button>
       <button class="nav-link" data-nav="Corporate Projects"><span>▣</span>Corporate Projects</button>
       <button class="nav-link" data-nav="Admin Access" id="adminNav" hidden><span>♙</span>Admin Access</button>
@@ -339,6 +342,54 @@
       <form id="inviteForm" class="invite-form"><label>Invite email address<input id="inviteEmail" type="email" required placeholder="person@example.com"></label><button class="primary" type="submit">Grant access & send invite</button><span id="inviteMessage" class="message" role="status"></span></form>
       <div class="admin-users"><h3>Accounts and permissions</h3><div id="adminUserList"><p class="empty">Loading users…</p></div></div>
       <div class="admin-users"><h3>Client quote requests</h3><div id="quoteRequestList"><p class="empty">Loading quote requests…</p></div></div>
+    </section>
+    <section id="channelGrowthView" class="channel-growth" hidden>
+      <div class="growth-hero"><h2>My Horror Channel Growth</h2><p id="growthChannelSummary">@naqvig72-sc · Horror Stories · Pakistan, India, Worldwide</p><div class="growth-actions"><button id="growthRefreshBtn" class="primary" type="button">Refresh workspace</button><a class="secondary" href="https://youtube.com/@naqvig72-sc" target="_blank" rel="noopener noreferrer">Open YouTube channel ↗</a></div></div>
+      <div class="growth-stats">
+        <article class="growth-stat"><small>Current subscribers</small><strong id="growthMetricSubs">0</strong></article>
+        <article class="growth-stat"><small>Current views</small><strong id="growthMetricViews">0</strong></article>
+        <article class="growth-stat"><small>Watch hours</small><strong id="growthMetricHours">0</strong></article>
+        <article class="growth-stat"><small>Saved growth leads</small><strong id="growthLeadTotal">0</strong></article>
+      </div>
+      <div class="growth-stats">
+        <article class="growth-stat"><small>Qualified opportunities</small><strong id="growthQualified">0</strong></article>
+        <article class="growth-stat"><small>Contacted opportunities</small><strong id="growthContacted">0</strong></article>
+        <article class="growth-stat"><small>Creator collaborations</small><strong id="growthCollabs">0</strong></article>
+        <article class="growth-stat"><small>Growth goals</small><strong>3</strong></article>
+      </div>
+      <div class="growth-columns">
+        <section class="growth-panel"><h3>Channel profile & baseline analytics</h3><p>Update your channel details and enter current figures from YouTube Studio. These figures are manual until an authorized YouTube Analytics connection is added.</p>
+          <form id="growthProfileForm" class="growth-form">
+            <label class="wide">YouTube channel URL<input id="growthChannelUrl" type="url" required></label>
+            <label>Channel handle<input id="growthHandle" maxlength="80"></label><label>Niche<input id="growthNiche" maxlength="100"></label>
+            <label class="wide">Target markets (comma separated)<input id="growthMarkets" placeholder="Pakistan, India, Worldwide"></label>
+            <label class="wide">Target languages (comma separated)<input id="growthLanguages" placeholder="Urdu, Hindi, English"></label>
+            <label>Current subscribers<input id="growthSubscribers" type="number" min="0" step="1"></label>
+            <label>Lifetime views<input id="growthViews" type="number" min="0" step="1"></label>
+            <label class="wide">Watch hours (enter the period shown in YouTube Studio)<input id="growthHours" type="number" min="0" step="0.01"></label>
+            <button class="primary wide" type="submit">Save channel profile</button>
+          </form>
+        </section>
+        <section class="growth-panel"><h3>Discover relevant growth opportunities</h3><p>Open targeted public searches for horror creators, promotion partners, communities, collaborators and sponsors. Review each result before saving it.</p>
+          <div id="growthDiscoveryLinks" class="growth-search-grid"></div>
+          <p class="growth-message" style="margin-top:12px">Search results are external public searches, not automatically verified leads.</p>
+        </section>
+      </div>
+      <section class="growth-panel"><h3>Save a growth opportunity</h3><p>Add a creator, community, promotion page or sponsor you discover. Keep personal channel opportunities separate from customer lead pipelines.</p>
+        <form id="growthLeadForm" class="growth-form">
+          <label>Opportunity category<select id="growthLeadCategory"><option>Creator Collaboration</option><option>Promotion Partner</option><option>Community</option><option>Voice-over Artist</option><option>Editor / Thumbnail Designer</option><option>Sponsor</option></select></label>
+          <label>Name<input id="growthLeadName" required maxlength="180" placeholder="Channel / page / brand"></label>
+          <label>Platform<select id="growthLeadPlatform"><option>YouTube</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Website</option><option>Other</option></select></label>
+          <label>Country<input id="growthLeadCountry" maxlength="80" placeholder="Pakistan / India"></label>
+          <label>Language<input id="growthLeadLanguage" maxlength="50" placeholder="Urdu / Hindi / English"></label>
+          <label>Public profile URL<input id="growthLeadUrl" type="url" placeholder="https://..."></label>
+          <label class="wide">Contact / collaboration URL<input id="growthLeadContact" type="url" placeholder="Public contact page or business email page"></label>
+          <label class="wide">Notes<textarea id="growthLeadNotes" rows="2" maxlength="2000" placeholder="Audience fit, collaboration idea, public contact details…"></textarea></label>
+          <button class="primary wide" type="submit">Save growth opportunity</button>
+        </form>
+      </section>
+      <section class="growth-panel"><h3>My growth leads</h3><p>Track discovery, qualification, outreach and confirmed collaborations.</p><div id="growthLeadList" class="growth-lead-list"><div class="growth-empty">Loading your private growth opportunities…</div></div></section>
+      <p id="growthMessage" class="growth-message" role="status"></p>
     </section>
     <section id="featureView" class="panel feature-view" hidden><div class="feature-icon">◌</div><h2 id="featureTitle">Coming soon</h2><p id="featureText">This section is not connected yet.</p><span class="not-ready">NOT CONFIGURED</span></section>
     <footer>SCLOM LeadHunter <span>·</span> Private workspace <span>·</span> Human-reviewed outreach</footer>
