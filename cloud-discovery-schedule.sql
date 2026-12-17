@@ -1,8 +1,8 @@
 -- Run once after enabling pg_cron, pg_net and Vault and creating
 -- the Vault secret named leadhunter_scheduler_secret.
 -- The Vault secret value must exactly match the Edge Function SCHEDULER_SECRET.
--- Four searches run every four hours: three for Bajwa Industries and one rotating SCLOM search.
--- Six runs per day x four searches per run x 30 days = approximately 720 basic searches per month.
+-- Five searches run every four hours: three for Bajwa Industries and two rotating SCLOM searches.
+-- Six runs per day x five searches per run x 30 days = approximately 900 basic searches per month.
 
 select cron.unschedule(jobid)
 from cron.job
