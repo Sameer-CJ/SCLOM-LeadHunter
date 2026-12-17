@@ -155,6 +155,7 @@ export function initChannelGrowth({supabase,getContext}) {
       </article>`).join("")||'<div class="growth-empty">No growth leads saved yet. Use the public discovery searches or add an opportunity you find.</div>';
   }
 
+  searchLinks();
   $("growthProfileForm").addEventListener("submit",saveProfile);
   $("growthLeadForm").addEventListener("submit",addLead);
   $("growthLeadList").addEventListener("change",e=>{const el=e.target.closest("[data-growth-status]");if(el)updateStatus(el.dataset.growthStatus,el.value);});
