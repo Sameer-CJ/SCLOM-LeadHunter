@@ -375,6 +375,27 @@
           <p class="growth-message" style="margin-top:12px">Search results are external public searches, not automatically verified leads.</p>
         </section>
       </div>
+      <section class="growth-panel"><h3>Video SEO review & publishing checklist</h3><p>Free-first workflow: research keywords in vidIQ, prepare the SEO package with ChatGPT, review every field, then paste it into YouTube Studio yourself.</p>
+        <div class="growth-tool-links"><a href="https://vidiq.com/youtube-seo-tool/" target="_blank" rel="noopener noreferrer">Open free vidIQ keyword research ↗</a><a href="https://vidiq.com/extension/" target="_blank" rel="noopener noreferrer">Install vidIQ browser extension ↗</a><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Studio ↗</a></div>
+        <form id="growthSeoBriefForm" class="growth-form">
+          <label class="wide">Video topic / story<input id="seoTopic" required maxlength="180" placeholder="e.g. Purani haveli mein raat 3 baje kya hua?"></label>
+          <label>Primary keyword (research in vidIQ)<input id="seoKeyword" required maxlength="100" placeholder="Urdu horror story"></label>
+          <label>Video language<select id="seoLanguage"><option>Urdu</option><option>Hindi</option><option>English</option><option>Urdu + Hindi</option></select></label>
+          <label>Video format<select id="seoFormat"><option>Long-form video</option><option>YouTube Short</option></select></label>
+          <label class="wide">Story summary / key details<textarea id="seoSummary" rows="3" maxlength="2500" placeholder="Paste a short summary. Mention the setting, main mystery and ending without revealing spoilers if needed."></textarea></label>
+          <button class="primary wide" type="submit">Create my SEO brief for ChatGPT</button>
+        </form>
+        <p class="growth-message" id="seoMessage" role="status">Step 1: Research your main keyword in vidIQ, then enter it above.</p>
+        <div class="growth-form">
+          <label class="wide">Reviewed title (max 100 characters)<input id="seoFinalTitle" maxlength="100" placeholder="Paste your chosen title here"></label>
+          <label class="wide">Reviewed description<textarea id="seoFinalDescription" rows="5" maxlength="5000" placeholder="Paste your optimized description here"></textarea></label>
+          <label class="wide">Tags (comma-separated)<textarea id="seoFinalTags" rows="2" maxlength="500" placeholder="urdu horror story, hindi horror story, ..."></textarea></label>
+          <label class="wide">Hashtags<input id="seoFinalHashtags" maxlength="300" placeholder="#HorrorStories #UrduHorror"></label>
+          <label class="wide">Thumbnail text / concept<input id="seoThumbnail" maxlength="180" placeholder="Short, curiosity-driven thumbnail text and visual idea"></label>
+        </div>
+        <div class="growth-actions"><button id="seoApproveBtn" class="primary" type="button">Approve SEO package</button><button id="seoCopyBtn" class="secondary" type="button" disabled>Copy approved package</button><a class="secondary" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Open Studio to apply ↗</a></div>
+        <p class="growth-message" id="seoApprovalMessage">Nothing is approved yet. Review the title, description, tags and thumbnail idea before approval.</p>
+      </section>
       <section class="growth-panel"><h3>Save a growth opportunity</h3><p>Add a creator, community, promotion page or sponsor you discover. Keep personal channel opportunities separate from customer lead pipelines.</p>
         <form id="growthLeadForm" class="growth-form">
           <label>Opportunity category<select id="growthLeadCategory"><option>Creator Collaboration</option><option>Promotion Partner</option><option>Community</option><option>Voice-over Artist</option><option>Editor / Thumbnail Designer</option><option>Sponsor</option></select></label>
