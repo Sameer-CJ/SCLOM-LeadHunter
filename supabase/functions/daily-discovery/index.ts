@@ -32,7 +32,11 @@ const sclomTargets = [
   {service:"Independent Fabric Sales",kind:"fabric",query:'("looking to buy knitted fabric" OR "need knitted fabric supplier" OR "fabric purchase requirement" OR "bulk knitted fabric order" OR "looking for fleece fabric" OR "rib fabric buyer")',keywords:["knitted fabric","fleece fabric","rib fabric","single jersey","interlock fabric","fabric sourcing","fabric requirement"],intent:["looking to buy","looking for","need","purchase","buy","buyer","sourcing","procurement","supplier","bulk order","requirement"]},
   {service:"Digital Marketing Specialist",kind:"service",query:'("looking for a digital marketing specialist" OR "need a digital marketer" OR "digital marketing project" OR "hire digital marketing expert")',keywords:["digital marketing","digital marketer","digital marketing specialist","online marketing"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
   {service:"Freelance Web Development",kind:"freelance",query:'("freelance web developer needed" OR "looking for freelance web developer" OR "web development freelance project" OR "hire freelance website developer")',keywords:["web development","web developer","website development","website developer"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]},
-  {service:"Freelance Digital Marketing",kind:"freelance",query:'("freelance digital marketer needed" OR "freelance digital marketing specialist" OR "digital marketing freelance project" OR "hire freelance digital marketer")',keywords:["digital marketing","digital marketer","digital marketing specialist"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]}
+  {service:"Freelance Digital Marketing",kind:"freelance",query:'("freelance digital marketer needed" OR "freelance digital marketing specialist" OR "digital marketing freelance project" OR "hire freelance digital marketer")',keywords:["digital marketing","digital marketer","digital marketing specialist"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]},
+  {service:"Business Promotion & Digital Marketing",kind:"service",query:'("looking for a company to promote my business" OR "need help promoting my business" OR "seeking business promotion services" OR "need digital marketing for my business" OR "looking for marketing agency")',keywords:["promote my business","business promotion","digital marketing","marketing agency","online promotion","business marketing"],intent:["looking for","need","seeking","recommend","hire","hiring","help promoting","services"]},
+  {service:"Social Media Management",kind:"service",query:'("looking for social media manager" OR "need social media management" OR "seeking social media agency" OR "manage our social media accounts")',keywords:["social media manager","social media management","social media agency","manage social media"],intent:["looking for","need","seeking","recommend","hire","hiring","required","services"]},
+  {service:"Advertising & Paid Campaigns",kind:"service",query:'("need someone to run Facebook ads" OR "looking for Google Ads expert" OR "need advertising agency" OR "seeking paid ads manager" OR "help with Instagram ads")',keywords:["facebook ads","google ads","advertising agency","paid ads","instagram ads","ad campaigns"],intent:["need","looking for","seeking","hire","hiring","recommend","required","help with"]},
+  {service:"Brand & Product Promotion",kind:"service",query:'("looking for brand promotion" OR "need product promotion services" OR "seeking influencer marketing agency" OR "promote my products online")',keywords:["brand promotion","product promotion","influencer marketing","promote my products","brand awareness"],intent:["looking for","need","seeking","hire","hiring","recommend","services"]}
 ];
 const bajwaTerms = [
   "fleece fabric","fleece knit fabric","rib fabric","rib knit fabric",
@@ -146,19 +150,21 @@ async function loadExistingKeys(workspace: string) {
 function makeQueries() {
   const out: Array<{workspace:"SCLOM"|"BAJWA";platform:string;service:string;query:string;domains:string[];target?:typeof sclomTargets[number]}> = [];
 
-  // SCLOM rotates only through the user's approved categories.
-  // One focused category is searched per four-hour run; MS Office vacancies
-  // include government/private and Pakistan/international/remote opportunities.
+  // Search two distinct SCLOM service categories per four-hour cycle.
+  // This raises SCLOM coverage from 6 to 12 searches/day while keeping
+  // total scheduled Tavily usage near 900 basic searches per 30-day month.
   const runSlot = Math.floor(Date.now()/14400000);
-  const target = sclomTargets[runSlot % sclomTargets.length];
-  const channel = channels[runSlot % channels.length];
   const globalRegion = '("Pakistan" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
   const jobRegion = '("Pakistan" OR "government" OR "public sector" OR "private sector" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
-  out.push({
-    workspace:"SCLOM", platform:channel.platform, service:target.service,
-    query:[target.query,target.kind==="job"?jobRegion:globalRegion].join(" "),
-    domains:channel.domains, target
-  });
+  for (let i=0;i<2;i++) {
+    const target = sclomTargets[(runSlot*2+i) % sclomTargets.length];
+    const channel = channels[(runSlot+i) % channels.length];
+    out.push({
+      workspace:"SCLOM", platform:channel.platform, service:target.service,
+      query:[target.query,target.kind==="job"?jobRegion:globalRegion].join(" "),
+      domains:channel.domains, target
+    });
+  }
 
   // Bajwa discovery remains separate and unchanged: social-first knitted-fabric buyers.
   const fabricQuery = "("+bajwaTerms.map(term => JSON.stringify(term)).join(" OR ")+")";
