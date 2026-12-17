@@ -19,7 +19,7 @@ const intent = [
   '"require"','"looking to source"','"need supplier"','"fabric sourcing"','"bulk requirement"'
 ];
 const excluded = [
-  "we provide","our services","service provider","digital agency","marketing agency",
+  "we provide","our services","service provider",
   "hire our team","we are a textile manufacturer","we manufacture","we supply","manufacturer of","exporter of",
   "our fabric collection","our products"
 ];
