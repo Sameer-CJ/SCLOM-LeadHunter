@@ -18,7 +18,7 @@ Open the Supabase project:
 
 Create or use a Tavily API key from [Tavily](https://app.tavily.com/). Keep it private.
 
-The cloud worker makes five basic searches every four hours: three for Bajwa Industries on Facebook, TikTok and Instagram, plus two rotating SCLOM service categories. SCLOM includes people actively seeking business promotion, digital marketing, social media management, advertising and brand/product promotion. Bajwa results must link to the matching public social platform; general Google/web results are not saved in the Bajwa workspace. That is 30 searches per day or approximately 900 basic-search credits in a 30-day month. Actual availability and pricing are controlled by Tavily.
+The cloud worker makes five basic searches every four hours: three for Bajwa Industries on Facebook, TikTok and Instagram, plus two rotating SCLOM service categories. SCLOM includes people actively seeking business promotion, digital marketing, social media management, advertising and brand/product promotion. Bajwa results must link to the matching public social platform; general Google/web results are not saved in the Bajwa workspace. That is 30 searches per day or approximately 900 basic-search credits in a 30-day month. Each search requests up to 20 public results, for up to 600 raw search hits/day before intent checks and duplicate filtering; this is not a promise of 100–200 unique qualified leads. Actual availability and pricing are controlled by Tavily.
 
 ## 3. Set Edge Function secrets
 
