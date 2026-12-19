@@ -42,7 +42,6 @@ function cleanLeadPreview(value){
     /log in to facebook/ig,/log in/ig,/forgotten account\\?/ig,/create new account/ig,
     /video home live reels explore/ig,/see more on facebook/ig,/see more on instagram/ig,
     /comments?\\s+see more/ig,/like\\s+comment\\s+share/ig,/password/ig,
-    /\\b(home|watch|marketplace|groups|gaming|notifications|messenger)\\b/ig
   ];
   let text=raw;
   for(const pattern of noise) text=text.replace(pattern," ");
