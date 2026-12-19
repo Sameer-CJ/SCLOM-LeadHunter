@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 
 .lead-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(35,29,21,.08)}
 .lead-card h3{font-size:12px;color:#242019}
 .lead-meta{color:#8c8275;font-size:9px}
-.lead-notes{color:#51493e}
+.lead-notes{color:#51493e}.lead-card>.lead-notes{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.5;max-height:6em}
 .lead-actions button,.lead-actions a{background:#f4eee4;color:#51483c;border:1px solid #e3d9ca;border-radius:8px;padding:7px 9px}
 .lead-actions button:hover,.lead-actions a:hover{background:#f9e8dd;color:#a9431d;border-color:#edcbb9}
 .lead-actions .generate{color:#a9431d}
