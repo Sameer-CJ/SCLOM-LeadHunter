@@ -37,15 +37,15 @@ async function createLeadFingerprint(workspace,sourceUrl,businessName,email){
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function cleanLeadPreview(value){
-  const raw=String(value??"").replace(/\\r/g," ").replace(/\\n/g," ");
+  const raw=String(value??"").replace(/\r/g," ").replace(/\n/g," ");
   const noise=[
-    /log in to facebook/ig,/log in/ig,/forgotten account\\?/ig,/create new account/ig,
+    /log in to facebook/ig,/log in/ig,/forgotten account\?/ig,/create new account/ig,
     /video home live reels explore/ig,/see more on facebook/ig,/see more on instagram/ig,
-    /comments?\\s+see more/ig,/like\\s+comment\\s+share/ig,/password/ig,
+    /comments?\s+see more/ig,/like\s+comment\s+share/ig,/password/ig,
   ];
   let text=raw;
   for(const pattern of noise) text=text.replace(pattern," ");
-  text=text.replace(/#{1,6}\\s*/g," ").replace(/\\s+/g," ").trim();
+  text=text.replace(/#{1,6}\s*/g," ").replace(/\s+/g," ").trim();
   if(!text || text.length<35) return "Source content needs manual review.";
   return text.length>420?text.slice(0,417).trimEnd()+"…":text;
 }
