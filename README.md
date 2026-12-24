@@ -4,11 +4,11 @@ A private, responsive SaaS-style web application for discovering public buyer op
 
 ## Discovery
 
-- Search buyer-intent phrases for all 13 SCLOM services.
+- Search buyer-intent phrases for SCLOM's 13 listed services, with priority given to business-promotion and LeadHunter lead-generation clients. Employment/job opportunities are excluded.
 - Target the United States, United Kingdom, Canada, Australia or Pakistan, or search across all supported countries.
 - Open six Google search views: general web, LinkedIn, Facebook, Instagram, TikTok and public business-email discovery. These are Google searches filtered toward public results; they do not log in to or crawl private platform data.
 - Scan the currently open supported public page for visible prospect information.
-- Search phrases prioritize active buyer requests and exclude common seller/agency/fabric-supplier advertising language. The extension cross-checks buyer-intent wording and seller signals before saving; results remain unverified prospects and must be reviewed.
+- Search phrases prioritize individual business owners, founders, creators and people posting that they need promotion, marketing, leads, customers or one of SCLOM's listed services. Government jobs, private jobs, vacancies, recruitment, CV/resume requests and other employment posts are excluded from SCLOM discovery. The extension/cloud worker cross-check buyer intent and seller signals; results remain unverified prospects and must be reviewed.
 
 ## SCLOM services
 
@@ -32,7 +32,7 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 
 - Signed-in users save leads, message drafts and status changes to the Supabase `leads` table; each account can access only its own records. Existing browser-local leads are migrated on first cloud load when the cloud account has no leads yet.
 - The scheduled discovery worker searches public web results through Tavily. It does not log in to or scrape private LinkedIn, Facebook, TikTok or Instagram content. All collected prospects are saved as **Needs Review** and must be checked by a person.
-- Cloud discovery runs every four hours, around the clock. Each cycle makes five basic searches: three for Bajwa Industries (Facebook, TikTok and Instagram) and two rotating SCLOM service searches. SCLOM now includes business-promotion, digital-marketing, social-media-management, paid-advertising and brand/product-promotion intent. This allocates 60% of scheduled searches to Bajwa and 40% to SCLOM: 18 Bajwa and 12 SCLOM searches per day, approximately 900 basic-search credits in a 30-day month. Each search requests up to 20 public results (up to 600 raw search hits/day before relevance checks and deduplication); actual saved leads will be lower and are not guaranteed.
+- Cloud discovery runs every four hours, around the clock. Each cycle makes five basic searches: three for Bajwa Industries (Facebook, TikTok and Instagram) and two for SCLOM. One SCLOM search is always dedicated to either business-promotion clients or LeadHunter lead-generation/customer-acquisition clients (alternating each cycle); the second rotates through SCLOM's remaining services. This allocates 60% of scheduled searches to Bajwa and 40% to SCLOM: 18 Bajwa and 12 SCLOM searches per day, approximately 900 basic-search credits in a 30-day month. Each search requests up to 20 public results; actual saved leads will be lower and are not guaranteed.
 - Bajwa searches target fleece, rib, single jersey, interlock, knitted fabrics, 100–500 GSM, hoodie and garment fabric buyers, sourcing teams, apparel brands and garment manufacturers. The worldwide query is not restricted to a fixed country list; additional searches focus on Pakistan/South Asia and international markets.
 - Duplicate protection checks saved leads in the same workspace using normalized email, source URL, website and business name before inserting. Database fingerprint uniqueness provides an additional safeguard.
 - Tavily's existing free tier information lists 1,000 API credits per month; actual pricing and availability are controlled by Tavily. See [Tavily pricing](https://www.tavily.com/pricing) and [Tavily API credits](https://docs.tavily.com/documentation/api-credits).
@@ -43,9 +43,9 @@ For click-by-click activation steps, follow [`CLOUD_SETUP.md`](CLOUD_SETUP.md).
 
 ## Daily buyer discovery campaigns
 
-- SCLOM and Bajwa Industries have separate dashboard workspaces. The cloud worker prioritizes worldwide Bajwa fabric buyers and keeps SCLOM searches separate.
+- SCLOM and Bajwa Industries have separate dashboard workspaces. The cloud worker prioritizes worldwide Bajwa fabric buyers and keeps SCLOM searches separate. SCLOM discovery is for potential clients/customers, not job seekers or employers advertising vacancies.
 - The popup can run either workspace independently or enable a combined daily 9:00 AM local-time schedule (Chrome must be running).
-- The cloud schedule runs six cycles per day. Each cycle makes three Bajwa buyer searches and two rotating SCLOM service searches. The Chrome extension's local campaign controls remain a separate feature.
+- The cloud schedule runs six cycles per day. Each cycle makes three Bajwa buyer searches, one dedicated SCLOM business-promotion/LeadHunter client search, and one rotating SCLOM service search. The Chrome extension's local campaign controls remain a separate feature.
 - Bajwa cloud discovery targets public Facebook, TikTok and Instagram results for Pakistan and worldwide buyers of commercial knitting, fabric dyeing and finishing, ready-to-use fabrics, fleece, rib, single jersey, interlock, 100–500 GSM, hoodie fabric and garment manufacturing. Each saved social lead carries its original public post/profile URL.
 - For Bajwa cloud discovery, public Facebook, TikTok and Instagram URLs are searched directly through the public search index; results are accepted only when the source URL belongs to the requested platform and the title/snippet shows buyer intent. Private accounts and private inboxes are not accessed.
 - New prospects are saved with a source link and marked **Needs Review**. A draft is created only when a valid public email or a supported public social-post URL is found; drafts remain pending approval and are never sent automatically.
