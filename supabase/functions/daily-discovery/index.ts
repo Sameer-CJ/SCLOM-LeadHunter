@@ -15,28 +15,37 @@ const countryNames = [
   "Egypt","Nigeria","Kenya","Morocco","Brazil","Mexico","Chile","Argentina"
 ];
 const intent = [
-  '"looking for"','"need a"','"seeking"','"any recommendations"','"looking to hire"',
-  '"require"','"looking to source"','"need supplier"','"fabric sourcing"','"bulk requirement"'
+  '"looking for"','"need a"','"seeking"','"any recommendations"','"need help with"',
+  '"my business"','"our business"','"my company"','"our company"','"small business"'
 ];
 const excluded = [
-  "we provide","our services","service provider",
-  "hire our team","we are a textile manufacturer","we manufacture","we supply","manufacturer of","exporter of",
+  "we provide","our services","service provider","hire our team",
+  "we are a textile manufacturer","we manufacture","we supply","manufacturer of","exporter of",
   "our fabric collection","our products"
 ];
+// Employment and recruitment content is never a valid SCLOM prospect.
+const jobExclusions = [
+  "job vacancy","job vacancies","jobs in","job opening","job openings","career opportunity",
+  "career opportunities","apply for this job","apply now","walk in interview","walk-in interview",
+  "government job","govt job","public sector job","private job","private sector job",
+  "salary package","employment opportunity","full time position","part time position",
+  "vacancy available","vacancies available","recruitment drive","job alert","job post",
+  "we are hiring","urgent hiring","staff required","employee required","candidates required",
+  "send your cv","submit your cv","resume required","job description","internship opportunity"
+];
 const sclomTargets = [
-  {service:"Web Design",kind:"service",query:'("looking for a web designer" OR "need a website designer" OR "website design project" OR "website redesign required")',keywords:["web design","web designer","website design","website redesign"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
-  {service:"Web Development",kind:"service",query:'("looking for a web developer" OR "need website development" OR "website development project" OR "hire a developer")',keywords:["web development","web developer","website development","website developer"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
-  {service:"Data Entry",kind:"service",query:'("data entry work required" OR "need a data entry operator" OR "data entry project" OR "data entry freelancer needed")',keywords:["data entry","data entry operator","data entry specialist","data processing"],intent:["looking for","need a","hiring","hire","required","project","vacancy","job","seeking"]},
-  {service:"MS Office Jobs",kind:"job",query:'("MS Office job vacancy" OR "Microsoft Office operator required" OR "MS Excel jobs" OR "MS Word jobs" OR "computer operator vacancy" OR "office assistant jobs")',keywords:["microsoft office","ms office","ms excel","ms word","excel","word","powerpoint","computer operator","office assistant"],intent:["job","jobs","vacancy","vacancies","hiring","recruitment","recruiting","required","career","apply","position","government","govt","private sector","remote"]},
-  {service:"Medical Billing",kind:"service",query:'("medical billing specialist required" OR "medical billing freelancer" OR "medical billing services needed" OR "revenue cycle management hiring")',keywords:["medical billing","medical biller","medical billing specialist","revenue cycle management","rcm"],intent:["looking for","need a","hiring","hire","required","project","seeking","freelancer"]},
-  {service:"Independent Fabric Sales",kind:"fabric",query:'("looking to buy knitted fabric" OR "need knitted fabric supplier" OR "fabric purchase requirement" OR "bulk knitted fabric order" OR "looking for fleece fabric" OR "rib fabric buyer")',keywords:["knitted fabric","fleece fabric","rib fabric","single jersey","interlock fabric","fabric sourcing","fabric requirement"],intent:["looking to buy","looking for","need","purchase","buy","buyer","sourcing","procurement","supplier","bulk order","requirement"]},
-  {service:"Digital Marketing Specialist",kind:"service",query:'("looking for a digital marketing specialist" OR "need a digital marketer" OR "digital marketing project" OR "hire digital marketing expert")',keywords:["digital marketing","digital marketer","digital marketing specialist","online marketing"],intent:["looking for","need a","hiring","hire","required","project","seeking"]},
-  {service:"Freelance Web Development",kind:"freelance",query:'("freelance web developer needed" OR "looking for freelance web developer" OR "web development freelance project" OR "hire freelance website developer")',keywords:["web development","web developer","website development","website developer"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]},
-  {service:"Freelance Digital Marketing",kind:"freelance",query:'("freelance digital marketer needed" OR "freelance digital marketing specialist" OR "digital marketing freelance project" OR "hire freelance digital marketer")',keywords:["digital marketing","digital marketer","digital marketing specialist"],intent:["freelance","freelancer","project","looking for","need","hiring","hire","required"]},
-  {service:"Business Promotion & Digital Marketing",kind:"service",query:'("looking for a company to promote my business" OR "need help promoting my business" OR "seeking business promotion services" OR "need digital marketing for my business" OR "looking for marketing agency")',keywords:["promote my business","business promotion","digital marketing","marketing agency","online promotion","business marketing"],intent:["looking for","need","seeking","recommend","hire","hiring","help promoting","services"]},
-  {service:"Social Media Management",kind:"service",query:'("looking for social media manager" OR "need social media management" OR "seeking social media agency" OR "manage our social media accounts")',keywords:["social media manager","social media management","social media agency","manage social media"],intent:["looking for","need","seeking","recommend","hire","hiring","required","services"]},
-  {service:"Advertising & Paid Campaigns",kind:"service",query:'("need someone to run Facebook ads" OR "looking for Google Ads expert" OR "need advertising agency" OR "seeking paid ads manager" OR "help with Instagram ads")',keywords:["facebook ads","google ads","advertising agency","paid ads","instagram ads","ad campaigns"],intent:["need","looking for","seeking","hire","hiring","recommend","required","help with"]},
-  {service:"Brand & Product Promotion",kind:"service",query:'("looking for brand promotion" OR "need product promotion services" OR "seeking influencer marketing agency" OR "promote my products online")',keywords:["brand promotion","product promotion","influencer marketing","promote my products","brand awareness"],intent:["looking for","need","seeking","hire","hiring","recommend","services"]}
+  {service:"Business Promotion & Digital Marketing",kind:"priority",query:'("I need to promote my business" OR "looking for someone to promote my business" OR "need help growing my business" OR "looking for a marketing agency" OR "need digital marketing for my company" OR "how can I promote my small business")',keywords:["promote my business","business promotion","grow my business","marketing agency","digital marketing for my business","promote my company","business marketing"],intent:["looking for","need","seeking","help","recommend","my business","our business","my company"]},
+  {service:"LeadHunter – Leads & Customer Acquisition",kind:"priority",query:'("I need leads for my business" OR "looking for qualified leads" OR "need customers for my business" OR "looking for B2B leads" OR "need customer acquisition" OR "how to get more clients for my business" OR "looking for lead generation service")',keywords:["need leads for my business","qualified leads","b2b leads","lead generation","customer acquisition","get more clients","find customers","leads for my company"],intent:["looking for","need","seeking","my business","our business","my company","customers","clients"]},
+  {service:"Social Media Management",kind:"service",query:'("I need someone to manage my social media" OR "looking for social media management for my business" OR "need help with Instagram and Facebook page" OR "seeking social media manager for my brand")',keywords:["social media management","manage my social media","social media manager","instagram page","facebook page"],intent:["looking for","need","seeking","my business","my brand","my company","help"]},
+  {service:"Advertising & Paid Campaigns",kind:"service",query:'("need Facebook ads for my business" OR "looking for Google Ads expert for my company" OR "need someone to run Instagram ads" OR "seeking paid ads manager for my brand")',keywords:["facebook ads","google ads","instagram ads","paid ads","ad campaigns","advertising"],intent:["need","looking for","seeking","my business","my company","my brand","help"]},
+  {service:"Brand & Product Promotion",kind:"service",query:'("need product promotion for my business" OR "looking for brand promotion" OR "want to promote my products online" OR "need help marketing my product")',keywords:["brand promotion","product promotion","promote my products","brand awareness","market my product"],intent:["looking for","need","seeking","my business","my products","my brand","help"]},
+  {service:"Web Design",kind:"service",query:'("need a website for my business" OR "looking for website designer for my company" OR "need website redesign for my business")',keywords:["web design","website design","website redesign","website designer"],intent:["looking for","need","my business","my company","my brand","seeking"]},
+  {service:"Web Development",kind:"service",query:'("need website development for my business" OR "looking for web developer for my company" OR "need an ecommerce website")',keywords:["web development","website development","web developer","ecommerce website"],intent:["looking for","need","my business","my company","my store","seeking"]},
+  {service:"Data Entry",kind:"service",query:'("need data entry services for my business" OR "looking for data entry support for my company" OR "need product data uploaded to my store")',keywords:["data entry","data processing","product data upload","data management"],intent:["looking for","need","my business","my company","my store","seeking"]},
+  {service:"Medical Billing",kind:"service",query:'("need medical billing services for my clinic" OR "looking for medical billing company" OR "need revenue cycle management services")',keywords:["medical billing","medical biller","revenue cycle management","rcm services"],intent:["looking for","need","my clinic","our clinic","my practice","seeking"]},
+  {service:"PDF Conversion & Document Formatting",kind:"service",query:'("need PDF conversion service" OR "looking for document formatting help" OR "need documents converted to PDF for my business")',keywords:["pdf conversion","document formatting","convert documents","excel to pdf"],intent:["looking for","need","my business","my company","help"]},
+  {service:"Copy Paste, Typing & Microsoft Office",kind:"service",query:'("need typing services" OR "looking for Excel data formatting service" OR "need MS Office document work done" OR "need copy paste data service")',keywords:["typing service","excel formatting","ms office services","copy paste service","word document formatting"],intent:["looking for","need","my business","my company","help","service"]},
+  {service:"Account & Online Media Management",kind:"service",query:'("need account management services for my business" OR "looking for online media management" OR "need help managing business accounts")',keywords:["account management","online media management","manage business accounts","media management"],intent:["looking for","need","my business","my company","help"]}
 ];
 const bajwaTerms = [
   "fleece fabric","fleece knit fabric","rib fabric","rib knit fabric",
@@ -149,19 +158,18 @@ async function loadExistingKeys(workspace: string) {
 }
 function makeQueries() {
   const out: Array<{workspace:"SCLOM"|"BAJWA";platform:string;service:string;query:string;domains:string[];target?:typeof sclomTargets[number]}> = [];
-
-  // Search two distinct SCLOM service categories per four-hour cycle.
-  // This raises SCLOM coverage from 6 to 12 searches/day while keeping
-  // total scheduled Tavily usage near 900 basic searches per 30-day month.
   const runSlot = Math.floor(Date.now()/14400000);
   const globalRegion = '("Pakistan" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
-  const jobRegion = '("Pakistan" OR "government" OR "public sector" OR "private sector" OR "United States" OR "United Kingdom" OR "Canada" OR "Australia" OR "remote" OR "international")';
-  for (let i=0;i<2;i++) {
-    const target = sclomTargets[(runSlot*2+i) % sclomTargets.length];
-    const channel = channels[(runSlot+i) % channels.length];
+
+  // One dedicated high-priority search for people/business owners seeking promotion
+  // or lead generation, plus one rotating search for the remaining SCLOM services.
+  const priority = sclomTargets[runSlot % 2];
+  const serviceTarget = sclomTargets[2 + (runSlot % (sclomTargets.length - 2))];
+  const channel = channels[runSlot % channels.length];
+  for (const target of [priority,serviceTarget]) {
     out.push({
       workspace:"SCLOM", platform:channel.platform, service:target.service,
-      query:[target.query,target.kind==="job"?jobRegion:globalRegion].join(" "),
+      query:[target.query,globalRegion].join(" "),
       domains:channel.domains, target
     });
   }
@@ -248,6 +256,7 @@ Deno.serve(async(req)=>{
             const link=validHttpUrl(hit.url||"");
             const combined=title+" "+snippet;
             if(!title||!snippet||!link||isSeller(combined))continue;
+            if(item.workspace==="SCLOM"&&jobExclusions.some(term=>combined.toLowerCase().includes(term)))continue;
             if(item.workspace==="BAJWA"&&!isBuyerSnippet(combined))continue;
             if(item.workspace==="SCLOM"&&(!item.target||!matchesSclomTarget(combined,item.target)||!hasSclomIntent(combined,item.target)))continue;
             if(item.workspace==="BAJWA"&&!matchesPlatformUrl(link,item.platform))continue;
