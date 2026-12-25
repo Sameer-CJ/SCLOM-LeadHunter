@@ -233,7 +233,7 @@ async function importEmailOutreachCsv(file){
     const inserted=data||[];
     leads=[...inserted,...leads];
     const skipped=invalid+duplicates+(records.length-inserted.length)+Math.max(0,dataRows.length-500);
-    message("leadMessage","Imported "+inserted.length+" email leads into "+activeWorkspace+". Skipped "+skipped+" invalid or duplicate rows.");
+    message("leadMessage","Imported "+inserted.length+" email leads into "+activeWorkspace+". Skipped "+skipped+" invalid, duplicate or over-limit rows (500-row import limit).");
     renderLeads();
   }catch(error){
     message("leadMessage",error.message||"CSV import failed.",true);
