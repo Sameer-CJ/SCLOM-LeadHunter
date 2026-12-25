@@ -187,7 +187,7 @@ async function importEmailOutreachCsv(file){
   try{
     const matrix=parseCsvRows(await file.text());
     if(matrix.length<2)throw new Error("CSV has no contact rows.");
-    const headers=matrix[0].map(x=>String(x||"").replace(/^\\uFEFF/,"").trim().toLowerCase());
+    const headers=matrix[0].map(x=>{const value=String(x||"");return (value.charCodeAt(0)===0xFEFF?value.slice(1):value).trim().toLowerCase();});
     const col=(...names)=>headers.findIndex(x=>names.includes(x));
     const nameCol=col("name","contact name","business","business name");
     const emailCol=col("email","email address");
