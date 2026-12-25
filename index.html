@@ -279,6 +279,11 @@
       <div class="panel-head"><div><h2>Businesses & lead workspace</h2><p>Choose the business workspace and add buyer prospects for it.</p></div></div>
       <div class="business-cards"><button class="business-card active" data-workspace-access="SCLOM"><span>SC</span><strong>SCLOM Services</strong><small>Office, web and digital services</small></button><button class="business-card" data-workspace-access="BAJWA"><span>BI</span><strong>Bajwa Industries</strong><small>Knitted fabrics and textile buyers</small></button></div>
       <div class="panel-inner"><h3>Add a business lead</h3><p class="muted">Manually save a prospect found through public information or your own research.</p>
+        <div class="form-actions email-import-actions">
+          <button id="importEmailCsvBtn" class="primary" type="button">Import Email Outreach CSV</button>
+          <input id="emailOutreachCsv" type="file" accept=".csv,text/csv" hidden>
+          <span class="message">Upload the CSV prepared by Sclom Email Outreach (Email and Name columns).</span>
+        </div>
         <form id="leadForm" class="lead-form">
           <label>Business / contact name<input id="businessName" required maxlength="180" placeholder="Business name"></label>
           <label>Platform<select id="platform"><option value="LinkedIn">LinkedIn</option><option value="Facebook">Facebook</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Google">Google / Website</option><option value="Email">Public business email</option></select></label>
