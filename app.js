@@ -187,7 +187,7 @@ async function importEmailOutreachCsv(file){
   try{
     const matrix=parseCsvRows(await file.text());
     if(matrix.length<2)throw new Error("CSV has no contact rows.");
-    const headers=matrix[0].map(x=>String(x||"").trim().toLowerCase());
+    const headers=matrix[0].map(x=>String(x||"").replace(/^\\uFEFF/,"").trim().toLowerCase());
     const col=(...names)=>headers.findIndex(x=>names.includes(x));
     const nameCol=col("name","contact name","business","business name");
     const emailCol=col("email","email address");
@@ -197,8 +197,10 @@ async function importEmailOutreachCsv(file){
     const serviceCol=col("service","product","requirement");
     const notesCol=col("notes","note","description");
     const seen=new Set(),records=[];
+    const dataRows=matrix.slice(1);
+    const rowsToImport=dataRows.slice(0,500);
     let invalid=0,duplicates=0;
-    for(const cells of matrix.slice(1,501)){
+    for(const cells of rowsToImport){
       const value=i=>i<0?"":String(cells[i]??"").trim();
       const email=value(emailCol).toLowerCase();
       const name=value(nameCol);
@@ -230,7 +232,7 @@ async function importEmailOutreachCsv(file){
     if(error)throw error;
     const inserted=data||[];
     leads=[...inserted,...leads];
-    const skipped=invalid+duplicates+(records.length-inserted.length);
+    const skipped=invalid+duplicates+(records.length-inserted.length)+Math.max(0,dataRows.length-500);
     message("leadMessage","Imported "+inserted.length+" email leads into "+activeWorkspace+". Skipped "+skipped+" invalid or duplicate rows.");
     renderLeads();
   }catch(error){
